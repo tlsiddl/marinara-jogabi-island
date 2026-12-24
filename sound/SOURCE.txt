@@ -21,6 +21,7 @@ shop.mp3     Welcome to the Item Shop (congusbongus) · https://opengameart.org/
 
 ■ 둘레 소리와 효과음 (around/ · fx/) — 아래 녹음을 자르고 섞어서 만듦
 pickup · made · cooked · gift · day의 하프와 마림바는 위의 VCSL (CC0) · coin의 종도 VCSL · toy는 직접 만든 소리 · sit과 lie는 fabric-rustling과 직접 만든 소리
+emote-laugh · music · question의 오카리나와 idea의 마림바 · 글로켄슈필은 위의 VCSL · emote의 물방울 · 뿅 · 뿌우는 직접 만든 소리 · sweat은 둘 다
 Kenney (www.kenney.nl) Impact Sounds · RPG Audio (step-grass는 Impact Sounds의 footstep_grass)
 https://freesound.org/s/731645/ (Megashot12 · 고무장갑)
 https://opengameart.org/content/ 뒤에 붙는 이름:
@@ -64,3 +65,10 @@ https://opengameart.org/content/ 뒤에 붙는 이름:
   mild-wind-background-noise
   fireplace-sound-loop
   forest-bird-sounds
+
+■ 기념일 노래 (music/feast-*) — 저작권이 끝난 옛 가락을 새로 편곡하거나 새로 지어서 연주함
+feast-xmas.mp3  Jingle Bells (James Pierpont, 1857) · Deck the Halls (웨일스 옛 가락 Nos Galan) · Joy to the World (Lowell Mason, 1839)
+feast-new.mp3   별을 세는 밤 · 새로 지음(옛 가락 아님)
+feast-seol.mp3  두근두근 새해 · 새로 지음(옛 가락 아님)
+feast-party.mp3 섬의 여름 축제 · feast-party-night.mp3 불꽃놀이 보는 밤 · 새로 지음(봉고와 셰이커도 VCSL)
+악기 녹음: 위의 FreePats 기타(CC0)와 VCSL(CC0)의 하프 · 마림바 · 글로켄슈필 · 핸드차임 · 리코더 · 카혼. 썰매 방울은 직접 만든 소리

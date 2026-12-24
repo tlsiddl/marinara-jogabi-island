@@ -488,8 +488,8 @@ function gameCode(location) {
       const t = w.tool, pull = !!t && t.k === "slingshot" && !t.hit; if (t !== tool) { if (tool?.k === "slingshot") cut("pull"); tool = t; if (pull) play("pull"); else if (t?.k === "net") play("netted"); } else if (on.pull && !pull) cut("pull");
       if ((w.drops || []).some((d) => d.h && d.t >= 0.42 && d.t < 0.62) && !lately("fruit", 0.7)) play("fruit"); room = w.in?.at || "";
     }
-    function tick(dt, w, { quiet = false } = {}) {
-      if (!live()) return; early(dt, w); watch(w);   { const n = w.me.moving && !w.me.sit ? Math.floor((w.me.walk / R().STRIDE - 1) / 4) : -1; if (n > foot && !lately(floorOf(w), 0.15)) play(floorOf(w), 0.9); foot = n; }
+    function tick(dt, w, { quiet = false, still = false } = {}) {
+      if (!live()) return; if (!still) { early(dt, w); watch(w); }   { const n = !still && w.me.moving && !w.me.sit ? Math.floor((w.me.walk / R().STRIDE - 1) / 4) : -1; if (n > foot && !lately(floorOf(w), 0.15)) play(floorOf(w), 0.9); foot = n; }
       if (soft !== quiet) { soft = quiet; for (const g in L) level(L[g].cur, loud(g), 0.6); } if ((clock -= dt) > 0) return; clock = 0.5; for (const [g, of] of [["music", sceneOf], ["around", aroundOf]]) { const l = L[g]; if (l.wait > 0) { l.wait -= 0.5; continue; } let k = opt[g].on && any(g) ? of(w) : ""; if (k && !has(g, k)) k = g === "music" && has(g, "day") ? "day" : ""; if (k !== l.k) { if (k) void start(g, k, w.day); else stop(l); } else if (k) ahead(g); }
     }
     function hush(yes) { if (off === yes) return; off = yes; if (yes) { cut("pull"); for (const g in L) { for (const c of L[g].ch) if (c !== L[g].cur && c.at) rest(c, true); stop(L[g], 0, true); } try { ac?.suspend?.(); } catch {   } session(false); } else if (ac) wake(); }
@@ -668,6 +668,15 @@ function gameCode(location) {
     const L = []; if (w.pal && w.pal.on !== false && !w.pal.rod) L.push(w.pal); for (const p of w.crew || []) if (calm(w, p) && !p.rod && !p.eat) L.push(p);
     let b = null; for (const p of L) { const q = R.posOf(p), d = Math.hypot(q.x - w.me.x, q.y - w.me.y), e = d - (p === w.focus ? 6 : 0); if (e < max && (!b || e < b.e)) b = { p, d, e }; } w.focus = b ? b.p : null; return b && { p: b.p, d: b.d, first: b.p === w.pal };
   }
+  const HEAR = { in: 112  , out: 170  , side: 44  , step: 24  , stay: 6   };
+  function whom(w, cur = "", on = () => true) {
+    if (!w.crew?.length || R.away(w)) return ""; const me = R.posOf(w.me), far = (p) => { const q = R.posOf(p); return Math.hypot(q.x - me.x, (q.y - me.y) * 1.1); }, p0 = w.pal, L = [];
+    if (p0?.cid && p0.on !== false && !p0.off && !p0.ghost && !p0.ride && !(p0.wait > 0) && !(p0.inn > 0)) L.push(p0); for (const p of w.crew) if (p.cid && shown(w, p) && p.st === "here" && !p.land && (!(p.sulk > 0) || p.cid === cur)) L.push(p);
+    const D = L.map((p) => ({ p, d: far(p) })).sort((a, b) => a.d - b.d), now = D.find((o) => o.p.cid === cur && o.d < HEAR.out), n = D.find((o) => o.d < HEAR.in && on(o.p)); if (!now || !n || n === now) return (now || n)?.p.cid || "";
+    const at = w.talkAt, moved = !at || Math.hypot(at.x - me.x, at.y - me.y) > HEAR.step; return (moved && n.d < HEAR.side && now.d - n.d > 20 ? n : now).p.cid;
+  }
+  const talked = (w) => { const q = R.posOf(w.me); w.talkAt = { x: q.x, y: q.y }; };
+  function heed(w, cids) { const me = R.posOf(w.me); for (const p of [w.pal, ...(w.crew || [])]) { if (!p || !cids.includes(p.cid) || p.sit || p.rod || p.ride || p.path?.length || p.task?.tool) continue; const x = me.x - p.x, y = me.y - p.y; p.dir = Math.abs(x) >= Math.abs(y) ? (x < 0 ? "l" : "r") : y < 0 ? "b" : "f"; if (p.crew && !p.task) p.idle = Math.max(p.idle || 0, HEAR.stay); } }
   function hi(w, id, rnd = Math.random) { const p = (w.crew || []).find((q) => q.id === id); if (!p || !calm(w, p)) return false; as(w, p, () => P.hi(w, rnd)); return true; }
   const TALL = new Set(["lamp", "sign", "heart-sign", "bird-feeder"]), T = R.T;
   function zones(w) { const Z = []; for (const l of w.lots || []) for (const c of [l.man, l.door]) if (c) Z.push({ x: c.x - 15, y: c.y - 7, w: 30, h: 28 }); for (const h of R.HOUSES) { const d = R.doorOf(h); Z.push({ x: d.x - 12, y: d.y - 4, w: 24, h: 20 }); } for (const it of w.items) if (TALL.has(it.k)) Z.push({ x: it.x * T - 3, y: it.y * T - 14, w: (R.ITEMS[it.k].w || 1) * T + 6, h: 24 }); return Z; }
@@ -814,7 +823,7 @@ function gameCode(location) {
   function call(w, cid) { const s = saved(w, cid); if (!s || s.st !== "sent" || R.away(w) || find(w, cid) || lives(w, cid)) return false; s.st = "boat"; s.back = w.day; const p = person(w, s); w.crew.push(p); sail(w, p, w.boats.filter((b) => !b.out && b.who?.ride).length * GAP); if (w.cast0) p.off = false; return true; }
   const mine = (w, cid) => !!cid && (first(w)?.cid === cid || w.pal?.cid === cid || !!saved(w, cid));
   const sent = (w) => (box(w)?.list || []).filter((s) => s.st === "sent" && !lives(w, s.cid));
-  const X = { MAXN, HOLD, early, NEAR0, NEED, NO, WAVE, CASES, open, keep, first, need, find, saved, shown, bagged, calm, near, hi, zones, inZone, sync, boot, attend, stand, lead, send, call, sent, mine, lives, visits, folk, turns, meet, together, SEAT, seats, company, table, pairSeat, chat, stand1, SIDE, TURN, step, as, leave, sail, dock, deck };
+  const X = { MAXN, HOLD, early, NEAR0, NEED, NO, WAVE, CASES, open, keep, first, need, find, saved, shown, bagged, calm, near, hi, HEAR, whom, talked, heed, zones, inZone, sync, boot, attend, stand, lead, send, call, sent, mine, lives, visits, folk, turns, meet, together, SEAT, seats, company, table, pairSeat, chat, stand1, SIDE, TURN, step, as, leave, sail, dock, deck };
   root.IslandCrew = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
@@ -2357,7 +2366,7 @@ function gameCode(location) {
   function scene(w, names = {}) {
     const p = w.pal, me = (names.me || "나").slice(0, 20), pal = (names.pal || p?.name || "상대").slice(0, 20), h = R.hourOf(w.t), wa = (s) => s + (end(s) ? "과" : "와"), when = `${w.season === "winter" ? "겨울 " : ""}${h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤"}`, at = (q) => { const L = R.HOUSES.findIndex((o) => Math.hypot(q.x - o.x, q.y - o.y) < 52); return w.in?.at === "shop" ? "상점 안" : w.in?.at === "hall" ? "동사무소 안" : w.in?.at === "villa" ? `${(node ? require("./folk.js") : root.IslandFolk)?.info(w, w.in.who)?.name || "주민"}의 집 안` : w.in?.at === "pal" ? `${pal}의 집 안` : w.in ? `${me}의 집 안${w.in.at === "main" ? "" : "(옆방)"}` : w.trip ? "비행기로 놀러 온 다른 섬" : R.onPier(q.x, q.y) ? "선착장" : L >= 0 ? (L ? pal : me) + "의 집 앞" : R.pondQ(q.x, q.y) < 1.9 ? "연못가" : R.turf(q.x, q.y) ? "풀밭" : "바닷가"; };
     const fire = ["campfire", "hearth"].some((k) => R.near(w, k, R.posOf(w.me), 80)?.on), one = (q, n, doing) => `${n}: ${at(R.posOf(q))}에서 ${doing}`, out = [`${when}.`, R.together(w) ? `${wa(me)} ${pal}: 나란히 ${posed(w.me)}${!!w.me.sit.lie === !!p.sit.lie ? "" : `(${pal}${end(pal) ? "은" : "는"} ${p.sit.lie ? "누움" : "앉음"})`}.` : [one(w.me, me, posed(w.me) || (w.fish ? "낚시하는 중" : "서 있음")), p?.on && one(p, pal, posed(p) || (w.in?.at === "villa" && p.task?.k === "tend" ? "방을 구경하는 중" : DO[p.task?.k]) || "서 있음")].filter(Boolean).join(" · ") + "."]; if (fire) out.push(w.in ? "가까이에 벽난로가 켜져 있음." : "가까이에 모닥불이 켜져 있음."); { const o = ON()?.line(w, me, pal); if (o) out.push(o); }
-    const tail = can(w).some((k) => k === "chop" || k === "dig") ? ASK : "", max = N.state - (tail ? tail.length + 1 : 0), e = w.eye && Math.abs(w.eye.t - w.t) < 90 ? w.eye : null; for (const [i, a] of ((node ? require("./looks.js") : root.IslandLooks)?.around(w, e, (id) => (node ? require("./folk.js") : root.IslandFolk)?.info(w, id)?.name || "") || []).slice(0, 2).entries()) { const s = `${i ? "근처" : me + (end(me) ? "이" : "가") + " 보고 있는 것"}: ${a.name || "무언가"}(${a.look}).`; if ([...out, s].join(" ").length <= max) out.push(s); }
+    const tail = !names.plain && can(w).some((k) => k === "chop" || k === "dig") ? ASK : "", max = N.state - (tail ? tail.length + 1 : 0), e = w.eye && Math.abs(w.eye.t - w.t) < 90 ? w.eye : null; for (const [i, a] of ((node ? require("./looks.js") : root.IslandLooks)?.around(w, e, (id) => (node ? require("./folk.js") : root.IslandFolk)?.info(w, id)?.name || "") || []).slice(0, 2).entries()) { const s = `${i ? "근처" : me + (end(me) ? "이" : "가") + " 보고 있는 것"}: ${a.name || "무언가"}(${a.look}).`; if ([...out, s].join(" ").length <= max) out.push(s); }
     const gag = root.IslandBelt?.line(w, me, pal) || "";
     return out.join(" ").slice(0, max) + (gag ? " " + gag.slice(0, 120) : "") + (tail ? " " + tail : "");
   }
@@ -2424,7 +2433,7 @@ function gameCode(location) {
       let e = null; try { e = F.step(dt, { busy: !!(shell.fold || shell.kb || shell.gen) || !ready() || !!host.saying?.("me") || guiding(), on: (p) => spotOf(p).on }); } catch {   }
       if (e) try { root.parent.dispatchEvent(new root.parent.CustomEvent("shell:island-first", { detail: { ...e, src: root } })); } catch {   }
     }, 1000);
-    return (root.__islandFirst = {   spot: (cid) => { const p = find(cid); return p && ready() ? spotOf(p) : null; }, lead: () => w.pal?.cid || "", here: (cid) => find(cid) !== null,   aim: (cid) => { aim = cid || ""; }, aimed: () => (aim && aim !== w.pal?.cid ? find(aim) : null), F });
+    return (root.__islandFirst = {   spot: (cid) => { const p = find(cid); return p && ready() ? spotOf(p) : null; }, lead: () => w.pal?.cid || "", here: (cid) => find(cid) !== null,   known: (cid) => [w.pal, w.lead, ...(w.crew || []), ...(w.rest.crew?.list || [])].some((p) => p?.cid === cid),   near: (cur) => root.IslandCrew?.whom(w, cur, (p) => spotOf(p).on) || "", talked: () => root.IslandCrew?.talked(w),   aim: (cid) => { aim = cid || ""; }, aimed: () => (aim && aim !== w.pal?.cid ? find(aim) : null), F });
   }
   const X = { N, KIND, make, boot, like, big, days };
   if (node) module.exports = X; else root.IslandFirst = X;
@@ -3839,7 +3848,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     const L = (w.crew || []).filter((p) => p.name && !p.sit   && CREW.shown(w, p) && near(p) && !p.task?.tool && !MV.mood(p) && !(MV.mood(w.me) && Math.abs(w.me.x - p.x) < 48 && Math.abs(w.me.y - p.y) < 26)   && !saying(p.key)).map((p) => ({ p, x: X(p.x) / dpr, y: Y(p.y - 33) / dpr, low: Y(p.y + 3) / dpr })).filter((o) => o.x > -30 && o.x < innerWidth + 30 && o.y > 0 && o.y < innerHeight + 40 && !under(o.y)).sort((a, b) => a.y - b.y);
     while (CTAG.length < L.length) { const e = document.createElement("div"); e.className = "ctag"; e.setAttribute("aria-hidden", "true"); $("tag").after(e); CTAG.push(e); } const HT = 19, put = TAGB = first ? [{ x: first.x - first.w / 2, y: first.y - HT, w: first.w, h: HT }] : [], hit = (x, y, wd, r) => x < r.x + r.w + 2 && x + wd + 2 > r.x && y < r.y + r.h + 1 && y + HT + 1 > r.y;
     CTAG.forEach((e, i) => { const o = L[i]; show(e, !!o); if (!o) return; if (e.textContent !== o.p.name) { e.textContent = o.p.name; e.wide = 0; } e.classList.toggle("on", o.p === TARGET); const wd = (e.wide ||= e.offsetWidth || 40), x = o.x - wd / 2, free = (y) => !put.some((r) => hit(x, y, wd, r)) && !B.some((r) => r.p !== o.p && hit(x, y, wd, r));
-      let y = o.y - HT; if (!free(y)) { if (free(o.low)) y = o.low;   else for (let n = 0; n < 10 && !free(y); n++) y -= 7; } put.push({ x, y, w: wd, h: HT }); TAGB = put; e.style.transform = `translate(${Math.round(o.x)}px,${Math.round(y + HT)}px) translate(-50%,-100%)`; });
+      let y = HOLD && o.p === TARGET && free(o.low) ? o.low   : o.y - HT; if (!free(y)) { if (free(o.low)) y = o.low;   else for (let n = 0; n < 10 && !free(y); n++) y -= 7; } put.push({ x, y, w: wd, h: HT }); TAGB = put; e.style.transform = `translate(${Math.round(o.x)}px,${Math.round(y + HT)}px) translate(-50%,-100%)`; });
   }
   const napSay = () => { const s = w.me.sit, L = s && R.ITEMS[s.it.k].lie; return L && !L.only && L.at[s.i] ? (s.lie ? "앉기" : "눕기") : ""; };
   let warmed = ""; const end1 = (n) => { const c = n.charCodeAt(n.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
@@ -4003,17 +4012,18 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     let i = input; if (keys.size) { i = { x: 0, y: 0 }; for (const k of keys) { i.x += KEYS[k][0]; i.y += KEYS[k][1]; } } if (!$("sheet").hidden) i = { x: 0, y: 0 };
     if (HOLD) i = { x: 0, y: 0 }; away = w.fish?.st === "wait" && !btn.classList.contains("down") && Math.hypot(i.x, i.y) > 0.7 ? away + dt : 0; if (away > 0.35) { away = 0; R.press(w, true); R.press(w, false); }
     if (!$("sheet").hidden) { soon(); hud(dt); draw(dt); labels(); return; }
-    if (HOLD) { PAL.wait(w, dt, HOLD === 1); BELT.step(w, dt); HOLD = 2; }   else { w.nestHold = deco.on || !!TOUR.lot;   window.IslandFlaunt.step(w, dt); R.step(w, dt, i); CREW.step(w, dt); if (nestAsk && $("sheet").hidden && !deco.on && !TOUR.busy() && !TOUR.talk && !w.in && !w.trip && !w.fish && !w.tool && !GUIDE.busy() && !NAMING.busy() && !w.rest.nameAsk && !band() && !(toastT > 0) && (!NOTE.busy() || w.study.mode === "do")) { const n = nestAsk; nestAsk = null; OFFICE.full(n); } } CHAT.step(w, dt); window.IslandMemo.step(w, dt); for (const f of w.flowers) if (w.me.moving && Math.hypot(f.x * 16 + 8 - w.me.x, f.y * 16 + 12 - w.me.y) < 8 && !wob.has(f.x + "," + f.y)) wob.set(f.x + "," + f.y, 0.4); for (const [k, v] of wob) v > dt ? wob.set(k, v - dt) : wob.delete(k);
+    if (HOLD) { const to = AIM(); if (to && HOLD === 1) { w.pal.come = false; to.moving = false; CREW.heed(w, [to.cid]); } PAL.wait(w, dt, HOLD === 1 && !to  ); BELT.step(w, dt); HOLD = 2; }   else { w.nestHold = deco.on || !!TOUR.lot;   window.IslandFlaunt.step(w, dt); R.step(w, dt, i); CREW.step(w, dt); if (nestAsk && $("sheet").hidden && !deco.on && !TOUR.busy() && !TOUR.talk && !w.in && !w.trip && !w.fish && !w.tool && !GUIDE.busy() && !NAMING.busy() && !w.rest.nameAsk && !band() && !(toastT > 0) && (!NOTE.busy() || w.study.mode === "do")) { const n = nestAsk; nestAsk = null; OFFICE.full(n); } } CHAT.step(w, dt); window.IslandMemo.step(w, dt); for (const f of w.flowers) if (w.me.moving && Math.hypot(f.x * 16 + 8 - w.me.x, f.y * 16 + 12 - w.me.y) < 8 && !wob.has(f.x + "," + f.y)) wob.set(f.x + "," + f.y, 0.4); for (const [k, v] of wob) v > dt ? wob.set(k, v - dt) : wob.delete(k);
     for (const k of ["me", "pal"]) if (DO[k] && ((DO[k].t += dt) > 1 || w[k]?.moving)) DO[k] = null; widen(dt); FIELD.step(dt); events(); tell(); if (!LOCK) { if (GUIDE.busy()) { GUIDE.frame(dt); NOTE.reset(); } else NOTE.frame(dt); NAMING.frame(dt); fitHint(dt); } { const s = LOCK || GUIDE.busy() || NOTE.busy() || NAMING.busy() ? "" : TIPS.step(w, dt, $("sheet").hidden && $("card").hidden && !LINE.wait() && $("fitAsk").hidden && !deco.on && !HOLD && !w.lift && !(toastT > 0) && !TOUR.busy() && !TOUR.talk && !saying("me") && !saying("pal")); if (s) { toast(s, TIPS.SHOW); tipUp = true; } } TOUR.step(); BRAG.frame(dt); hud(dt); draw(dt); labels(); if ((autoT += dt) > 15) { autoT = 0; save(); }
   }
   const rest = () => SCREEN.rest({ idle: w.idle, full: full(), gen: !!shell.gen, busy: w.me.moving || !!w.fish || !!window.IslandFlaunt.now(w) || !!w.lift || !!HOLD || TOUR.busy(), show: !!w.me.eat || !!w.feed || !!w.pal?.eat || (w.folks || []).some((f) => f.eat) || !!w.me.gag || !!w.pal?.gag || !!w.pal?.task?.tool || saying("me") || saying("pal") || !!DO.me || !!DO.pal || !!MV.mood(w.me) || !!(w.pal?.on && (w.pal.show || MV.mood(w.pal) || w.pal.rod?.st === "fight")), walk: !!(w.pal?.on && w.pal.moving && seen(w.pal.x, w.pal.y)) || (w.folks || []).some((f) => f.moving && seen(f.x, f.y)), fly: pops.length + puffs.length + rings.length > 0 || !!(w.pal?.on && w.pal.rod) || !$("tok").hidden || (w.season === "winter" && w.snow) || (w.bugs || []).some((b) => seen(b.x, b.y - b.h, 24)) });
-  const loop = (t) => { if (dead) return; const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t; if (document.hidden || (shell.kb && !HOLD) || shell.fold) { held = 0; if (blank && !document.hidden && !shell.fold) draw(0);   } else if (++skip >= rest()) { SND.tick(dt + held, w, { quiet: !!shell.gen }); frame(Math.min(0.1, dt + held)); skip = 0; held = 0; } else held += dt; requestAnimationFrame(loop); };
-  addEventListener("islandhost", (e) => { Object.assign(shell, e.detail || {}); if (Number.isFinite(e.detail?.safe)) { const t = Math.max(0, Math.min(120, Math.round(e.detail.safe))) + "px"; if (app.style.getPropertyValue("--top") !== t) app.style.setProperty("--top", t); } { const k = [app.style.getPropertyValue("--top"), !!shell.full].join(); if (k !== fitAt) { fitAt = k; resize(); } }   SND.hush(!!shell.fold || !!shell.kb || document.hidden); if (shell.kb || shell.fold) { drop(); up(); if (shell.fold) { MV.cancel(w); hold(false); } saveNow(); } });
-  addEventListener("visibilitychange", () => { SND.hush(!!shell.fold || !!shell.kb || document.hidden); if (document.hidden) saveNow(); last = performance.now(); }); addEventListener("pagehide", saveNow); window.__islandPause = () => { saveNow(); dead = true; SND.close(); };
+  const loop = (t) => { if (dead) return; const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t; if (document.hidden || (shell.kb && !HOLD) || shell.fold) { held = 0; if (blank && !document.hidden && !shell.fold) draw(0);   if (!document.hidden && !shell.fold) SND.tick(dt, w, { quiet: true, still: true });   } else if (++skip >= rest()) { SND.tick(dt + held, w, { quiet: !!shell.gen || !!shell.talk }); frame(Math.min(0.1, dt + held)); skip = 0; held = 0; } else held += dt; requestAnimationFrame(loop); };
+  addEventListener("islandhost", (e) => { Object.assign(shell, e.detail || {}); if (Number.isFinite(e.detail?.safe)) { const t = Math.max(0, Math.min(120, Math.round(e.detail.safe))) + "px"; if (app.style.getPropertyValue("--top") !== t) app.style.setProperty("--top", t); } { const k = [app.style.getPropertyValue("--top"), !!shell.full].join(); if (k !== fitAt) { fitAt = k; resize(); } }   SND.hush(!!shell.fold || document.hidden); if (shell.kb || shell.fold) { drop(); up(); if (shell.fold) { MV.cancel(w); hold(false); } saveNow(); } });
+  addEventListener("visibilitychange", () => { SND.hush(!!shell.fold || document.hidden); if (document.hidden) saveNow(); last = performance.now(); }); addEventListener("pagehide", saveNow); window.__islandPause = () => { saveNow(); dead = true; SND.close(); };
   Promise.all([...["grass", "trees", "plants"].map((k) => load(k, `../assets/sprout/${k}.png`)), load("deco", "../assets/deco/deco.png"), ...PARTS.png.filter((k) => !window.IslandWares.LATE.has(k)).map((k) => load(k, `../assets/parts/${k}.png`))]).then(() => { bake(); WARE.need(WARE.used()).catch(() => 0); resize(); addEventListener("resize", resize); if (!LOCK) crewSync(); if (!LOCK && !MANUAL) first(); if (!LOCK && Array.isArray(host.cast) && host.cast.length > CAST.length) crewSync(host.cast.slice());   if (!LOCK) { const t = window.IslandSpare?.swapped(host, w); if (t) toast(t, 5); }
-    const spots = () => { const k = cv.getBoundingClientRect(), z = k.width / cv.width, at = (p) => { const q = R.posOf(p), x = k.left + ((q.x * D) - ox) * z, y = k.top + ((q.y - 29) * D - oy) * z; return { x: Math.round(x), y: Math.round(y), on: x > 0 && x < k.right && y > topIn && y < k.bottom }; }, box = (id) => { const e = $(id); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; }; return { ok: ready(), me: at(w.me), pal: w.pal?.on ? at(w.pal) : null, w: Math.round(k.width), h: Math.round(k.height), tall: Math.round(30 * D * z), mood: !!MV.mood(w.me)  , avoid: [...["stick", "actBtn", "seedBtn", "moveBtn", "emoBtn", "guide", "naming"].map((k) => (HOLD && k !== "naming" ? null : box(k))), ...(w.crew || []).filter((p) => CREW.shown(w, p)).map((p) => { const q = at(p), wd = Math.round(18 * D * z); return q.on ? { x: q.x - wd / 2, y: q.y, w: wd, h: Math.round(20 * D * z), ...(p.sit ? { face: 1 } : {}) } : null; })  ].filter(Boolean), talkTo: w.crew?.length ? (AIM() || w.pal)?.name || "" : ""   }; };
-    let poke = null; cv.addEventListener("pointerdown", (e) => { poke = e.isPrimary && !HOLD && ready() ? [e.clientX, e.clientY, e.timeStamp] : null; }); cv.addEventListener("pointerup", (e) => { const o = poke; poke = null; if (!o || !host.openTalk || e.timeStamp - o[2] > 500 || Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 10 || !ready()) return; const q = spots(), tall = q.tall, on = (p) => p && Math.abs(e.clientX - p.x) < 22 && e.clientY > p.y - 8 && e.clientY < p.y + tall + 6; if (!on(q.me) && !on(q.pal)) return;   GUIDE.talked();   try { host.openTalk(); } catch {   } }); cv.addEventListener("pointercancel", () => { poke = null; });
-    window.__islandRP = { can: () => (LOCK ? [] : CHAT.can(w)), say: (m) => { if (LOCK) return false; if (m?.who === "pal") window.IslandNaming.hear(w, m.text); if (m?.id) SND.talk(String(m.id)); return CHAT.say(w, m); }, scene: () => (LOCK ? "" : [CHAT.scene(w, { me: host.me?.name, pal: w.pal?.name }), window.IslandNaming.line(w, (w.pal?.name || "상대").slice(0, 20)), window.IslandVisit.line(w)].filter(Boolean).reduce((a, s) => (a.length + s.length < 400 ? (a ? a + " " : "") + s : a), ""))  , tapAt: (x, y) => NAMING.tapAt(x, y), took: (ids) => CHAT.took(w, ids),   memo: { list: () => (LOCK ? [] : window.IslandMemo.list(w)), del: (id) => !LOCK && window.IslandMemo.del(w, id) && (saveNow(), true), star: (id, on = true) => !LOCK && window.IslandMemo.star(w, id, on) && (saveNow(), true), edit: (id, text) => !LOCK && window.IslandMemo.edit(w, id, text) && (saveNow(), true) }, spots, hold, prompt: () => (LOCK ? "" : (window.IslandHome.arrive(w), window.IslandRP.situation(w, { me: host.me?.name, pal: w.pal?.name }))), sent: () => { window.IslandRP.sent(w); saveNow(); }, reply: (m) => { if (!LOCK) window.IslandHome.arrive(w); const n = LOCK ? 0 : window.IslandRP.reply(w, m || {}); saveNow(); return n; } };
+    const spots = () => { const k = cv.getBoundingClientRect(), z = k.width / cv.width, at = (p) => { const q = R.posOf(p), x = k.left + ((q.x * D) - ox) * z, y = k.top + ((q.y - 29) * D - oy) * z; return { x: Math.round(x), y: Math.round(y), on: x > 0 && x < k.right && y > topIn && y < k.bottom }; }, box = (id) => { const e = $(id); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; }; return { ok: ready(), spot: at, me: at(w.me), pal: w.pal?.on ? at(w.pal) : null, w: Math.round(k.width), h: Math.round(k.height), tall: Math.round(30 * D * z), mood: !!MV.mood(w.me)  , avoid: [...["stick", "actBtn", "seedBtn", "moveBtn", "emoBtn", "guide", "naming"].map((k) => (HOLD && k !== "naming" ? null : box(k))), ...(w.crew || []).filter((p) => CREW.shown(w, p)).map((p) => { const q = at(p), wd = Math.round(18 * D * z); return q.on ? { x: q.x - wd / 2, y: q.y, w: wd, h: Math.round(20 * D * z), ...(p.sit ? { face: 1 } : {}) } : null; })  ].filter(Boolean), talkTo: w.crew?.length ? (AIM() || w.pal)?.name || "" : ""   }; };
+    let poke = null; cv.addEventListener("pointerdown", (e) => { poke = e.isPrimary && !HOLD && ready() ? [e.clientX, e.clientY, e.timeStamp] : null; }); cv.addEventListener("pointerup", (e) => { const o = poke; poke = null; if (!o || !host.openTalk || e.timeStamp - o[2] > 500 || Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 10 || !ready()) return; const q = spots(), tall = q.tall, on = (p) => p && Math.abs(e.clientX - p.x) < 22 && e.clientY > p.y - 8 && e.clientY < p.y + tall + 6; const hit = on(q.me) || on(q.pal) || w.crew?.length ? [[q.me, ""], [q.pal, w.pal?.cid], ...(w.crew || []).filter((p) => CREW.calm(w, p)).map((p) => [q.spot(p), p.cid])].filter(([p]) => on(p)).map(([p, c]) => [Math.hypot(e.clientX - p.x, e.clientY - p.y - tall / 2), c]).sort((a, b) => a[0] - b[0])[0] : null; if (!hit) return;   GUIDE.talked();   try { opened = host.openTalk("", hit[1] || "") !== false; } catch {   } }); let opened = false; cv.addEventListener("touchend", (e) => { if (opened && e.cancelable) e.preventDefault(); opened = false; }, { passive: false });   cv.addEventListener("pointercancel", () => { poke = null; });
+    const sceneOf = (p) => CREW.as(w, p, () => CHAT.scene(w, { me: host.me?.name, pal: p.name, plain: true }));
+    window.__islandRP = { can: () => (LOCK ? [] : CHAT.can(w)), say: (m) => { if (LOCK) return false; if (m?.who === "pal") window.IslandNaming.hear(w, m.text); if (m?.id) SND.talk(String(m.id)); return CHAT.say(w, m); }, scene: (cid) => (LOCK ? "" : cid && cid !== w.pal?.cid && CREW.find(w, cid) ? sceneOf(CREW.find(w, cid)) : [CHAT.scene(w, { me: host.me?.name, pal: w.pal?.name }), window.IslandNaming.line(w, (w.pal?.name || "상대").slice(0, 20)), window.IslandVisit.line(w)].filter(Boolean).reduce((a, s) => (a.length + s.length < 400 ? (a ? a + " " : "") + s : a), ""))  , tapAt: (x, y) => NAMING.tapAt(x, y), took: (ids) => CHAT.took(w, ids),   memo: { list: () => (LOCK ? [] : window.IslandMemo.list(w)), del: (id) => !LOCK && window.IslandMemo.del(w, id) && (saveNow(), true), star: (id, on = true) => !LOCK && window.IslandMemo.star(w, id, on) && (saveNow(), true), edit: (id, text) => !LOCK && window.IslandMemo.edit(w, id, text) && (saveNow(), true) }, spots, hold, prompt: () => (LOCK ? "" : (window.IslandHome.arrive(w), window.IslandRP.situation(w, { me: host.me?.name, pal: w.pal?.name }))), sent: () => { window.IslandRP.sent(w); saveNow(); }, reply: (m) => { if (!LOCK) window.IslandHome.arrive(w); const n = LOCK ? 0 : window.IslandRP.reply(w, m || {}); saveNow(); return n; } };
     if (!LOCK && !MANUAL) window.IslandFirst?.boot({ w, cv, view: () => ({ ox, oy, D }), ready, shell, host });
     if (MANUAL) w.bugT = w.skyT = 1e9;
     window.__island = { NOTE, BRAG, NEST: window.IslandNest, CREW, crewSync, host, toast, BUGS, rodAt, CAST, first, askPal, w, R, P: PAL, MV, DO, get TOWN() { return TOWN; }, TOUR, TRIP: window.IslandTrip, LOOKS: window.IslandLooks, FOLK: window.IslandFolk, SHOP: window.IslandShop, ONION: window.IslandOnion, MARKET, HALL: window.IslandHall, OFFICE, GUIDE, TEACH: window.IslandGuide, HOME: window.IslandHome, DEN: window.IslandDen, ROOM, STORE, WARE, AV, dressUp, fromPhoto, wear, BODY, deco, decoMode, isle, NAMING, NAME: window.IslandNaming, dress, shell, PIC, frame, input, down, up, resize, saveNow, view: () => ({ ox, oy }), tone: () => GROUND.tone, ground: () => GROUND, info: () => ({ D, VW, VH, cw: cv.width, ch: cv.height }), rest }; if (LOCK) {   const e = $("talk"), t = document.createElement("p"), r = document.createElement("div"), b = document.createElement("button"); t.textContent = "이 확장보다 새 판에서 놀던 섬이에요. 조가비섬을 새 판으로 올리면 열려요. 섬은 그대로 있어요."; t.style.margin = "0 0 8px"; r.style.flex = "1"; b.type = "button"; b.className = "chip btn main"; b.textContent = "다시 열어 보기"; b.addEventListener("click", () => location.reload()); r.append(t, b); e.replaceChildren(r); e.hidden = false; } if (MANUAL) frame(0); else requestAnimationFrame((t) => { last = t; loop(t); }); }).catch((e) => { toast("그림을 못 읽었어요: " + e.message, 99); });
@@ -4437,10 +4447,10 @@ function talkRoom({ chatId, palId = () => "", to = () => ""  , rp = () => null, 
     if (st.busy && !flying && !dead) timer = setTimeout(load, poll);
     return true;
   };
-  const now = () => { const r = rp(), safe = (f, d) => { try { return f() ?? d; } catch { return d; } }; return { can: safe(() => r?.can?.(), []), scene: safe(() => r?.scene?.(), ""), pal: String(safe(palId, "") || "") }; };
+  const now = (who = ""  ) => { const r = rp(), safe = (f, d) => { try { return f() ?? d; } catch { return d; } }; return { can: safe(() => r?.can?.(), []), scene: safe(() => (who ? r?.scene?.(who) : r?.scene?.()), ""), pal: String(safe(palId, "") || "") }; };
   const nowPal = () => { try { return String(palId() || ""); } catch { return ""; } }, aim = (prefer) => { try { return String(to(prefer) || "") || nowPal(); } catch { return nowPal(); } }, wire = () => dids.map(({ id, by, text, c }) => ({ id, by, text, ...(c ? { c } : {}) }));
   const post = async (line) => {
-    const n = now(), pal = aim(line.c);   line.c = pal; flying++; onChange();
+    const pal = aim(line.c), n = now(pal !== nowPal() ? pal : "");   line.c = pal; flying++; onChange();
     try { take(await api("POST", `${url}/say`, { id: line.id, text: line.t, memo: 1  , ...n, ...(pal !== n.pal ? { pal, can: []   } : {}), did: wire() })); return true; }
     catch (e) {
       if (dead) return false;
@@ -4714,10 +4724,11 @@ function firstTalk({ chatId, room, over, frame = () => null, ok = () => true, sh
   host.addEventListener("shell:island-first", onEvent);
   void load();
   const here = (cid) => !!safe(() => isle()?.here?.(cid), false), lead = () => safe(() => isle()?.lead?.(), "") || "";
-  const free = () => { if (target && (now() > target.until || !here(target.cid))) target = null; return target?.cid || ""; };
+  const free = () => { if (target && (now() > target.until || !here(target.cid))) target = null; const c = safe(() => isle()?.near?.(target?.cid || ""), null) ?? target?.cid ?? ""; return c === lead() ? "" : c; };
+  const keep = (c) => { target = { cid: c || lead(), until: now() + TO_MS }; safe(() => isle()?.talked?.()); };
   function to(prefer = "") {
     if (prefer && here(prefer)) return prefer;
-    if (safe(drafting, false)) { lock ??= free(); if (lock && !here(lock)) lock = ""; } else lock = null;
+    if (safe(drafting, false)) { lock ??= free(); if (lock && !here(lock)) lock = free(); } else lock = null;
     const c = lock ?? free(); safe(() => isle()?.aim?.(c)); return c;
   }
   const tick = () => {
@@ -4743,23 +4754,25 @@ function firstTalk({ chatId, room, over, frame = () => null, ok = () => true, sh
   return {
     heard(l) {
       const c = l?.c || "", first = lead(); if (dead || !c || !first) return false;
-      if (c === first) { target = null; to(); return false; }
+      if (c === first) { keep(c); to(); return false; }
+      if (!here(c) && safe(() => isle()?.known?.(c), false)) return "gone";
       if (!here(c)) return false;
-      target = { cid: c, until: now() + TO_MS }; to();
+      keep(c); to();
       const name = room.st.names?.[c] || "";
-      if (show() && l.t) put1(c, h("div.isl-said.pal.isl-first-b", { role: "button", hidden: true, onclick: () => onTap() }, ...(name ? [h("b", name)] : []), String(l.t)), stay(l.t) + ([...shown.values()].some((b) => !b.dots) ? 900 : 0));
+      if (show() && l.t) put1(c, h("div.isl-said.pal.isl-first-b", { role: "button", hidden: true, onclick: () => onTap(c) }, ...(name ? [h("b", name)] : []), String(l.t)), stay(l.t) + ([...shown.values()].some((b) => !b.dots) ? 900 : 0));
       return true;
     },
     to,
-    sent(c) { lock = null; target = c && c !== lead() ? { cid: c, until: now() + TO_MS } : null; to(); },
-    toLead() { target = null; lock = null; to(); },
+    sent(c) { lock = null; keep(c); to(); },
+    toLead() { target = null; lock = ""; safe(() => isle()?.aim?.("")); },
+    choose(c) { if (!c || !here(c)) return; lock = c === lead() ? "" : c; safe(() => isle()?.aim?.(lock)); },
     waiting(on) {
       const c = on ? room.waitee?.() || "" : "", mine = !!c && here(c), k = mine ? `${c}|${room.st.slow}` : "";
       if (k !== waits) {
         const was = waits.split("|")[0]; waits = k; if (was && shown.get(was)?.dots) drop(was);
         if (mine && show()) { const name = room.st.names?.[c] || "상대"; put1(c, h("div.isl-said.pal.dots.isl-first-b", { "aria-label": `${name}의 답을 기다리는 중`, hidden: true }, h("i"), h("i"), h("i"), ...(room.st.slow ? [h("button", { type: "button", onclick: () => void room.stop() }, "그만두기")] : [])), Infinity, true); }
       }
-      return mine;
+      return mine || (!!c && safe(() => isle()?.known?.(c), false));
     },
     saying(who) { const c = /^m:/.test(who) ? who.slice(2) : ""; return !c ? null : shown.get(c) && !shown.get(c).el.hidden ? true : safe(drafting, false) && to() === c ? false : null; },
     setting: () => firstSetting({ get: () => load(true), put }),
@@ -4802,7 +4815,7 @@ const SLOW = (t) => 500 + t.length * 50, TWO = 72;
 function islandKeys(el, { frame, onChange } = {}) {
   const bar = el.querySelector(".mod-top-bar"), vv = window.visualViewport, body = el.querySelector(".mod-full-body");
   if (!bar || !vv || !body) return { up: () => false, wait: () => false, join() {}, did() {}, traits: () => Promise.reject(new Error("이 화면에서는 못 해요")), traitsInfo: () => null, saying: () => false, open() {}, safe() {}, end() {} };
-  let on = false, up = false, dead = false, writing = false, raf = 0, away = 0, top = HUD, room = null, log = null, wasWait = false, chosen = null;
+  let on = false, up = false, dead = false, writing = false, raf = 0, away = 0, top = HUD, room = null, log = null, wasWait = false, chosen = null, palNow = null;
   let tookOn = null, conns = null, list = null, first = null;
   const later = [], me = { t: "", until: 0, id: "" }, pal = { queue: [], lines: [], next: 0, wait: false, seen: 0, asked: false };
   try { chosen = localStorage.getItem(KEY); } catch {   }
@@ -4825,9 +4838,9 @@ function islandKeys(el, { frame, onChange } = {}) {
   function show(v) { if (!log) return; if (v) write(false); log.show(v); open.setAttribute("aria-expanded", String(v)); open.classList.remove("new"); }
   function join({ chatId, who, palId, face, people, models, cost, carry }) {
     if (dead || room) return;
-    list = models; room = talkRoom({ chatId, palId, to: (c) => first?.to(c)  , rp: api, onChange: redraw, onPal: (l) => {
+    palNow = palId; list = models; room = talkRoom({ chatId, palId, to: (c) => first?.to(c)  , rp: api, onChange: redraw, onPal: (l) => {
       const m = me.id && room.lines().find((x) => x.id === me.id); if (m && !m.fail && m.n < l.n) { me.t = ""; me.until = 0; }
-      if (first?.heard(l)) { pal.asked = false; if (!log.open && !on) open.classList.add("new"); return; }
+      const other = first?.heard(l); if (other) { pal.asked = false; if (!log.open && (!on || other === "gone")) open.classList.add("new"); return; }
       if (pal.asked) { pal.asked = pal.full = false; pal.lines = []; pal.next = 0; } pal.queue.push(...parts(l.t));
       if (!log.open && !on) open.classList.add("new");
       try { api()?.say?.({ id: l.id, who: "pal", text: l.t, act: l.act || null }); } catch {   }
@@ -4835,7 +4848,7 @@ function islandKeys(el, { frame, onChange } = {}) {
     } });
     log = talkLog({ room, who, face, people, models, cost, carry, first: () => first?.setting() ?? null, isle: () => api()?.memo || null, bubble: { get: () => on, set(v) { chosen = v ? "1" : "0"; try { localStorage.setItem(KEY, chosen); } catch {   } auto(); }, auto }, onClose: () => show(false) });
     el.append(log.el);
-    first = firstTalk({ chatId, room, over, frame: () => frame?.()?.contentWindow, onTap: () => tap(), show: () => on, drafting: () => writing || !!field.value.trim(), ok: () => on && !writing && !log.open && el.isConnected && !(document.documentElement.classList.contains("sh-top-fold") && el.classList.contains("mod-top-on")) });
+    first = firstTalk({ chatId, room, over, frame: () => frame?.()?.contentWindow, onTap: (c) => tap(c), show: () => on, drafting: () => writing || !!field.value.trim(), ok: () => on && !writing && !log.open && el.isConnected && !(document.documentElement.classList.contains("sh-top-fold") && el.classList.contains("mod-top-on")) });
     void room.load().then(() => { if (dead) return; auto(); if (room.st.memo) void room.sets().catch(() => {}); });
     tookOn = (e) => { if (e.detail?.chatId !== chatId) return; void room.load(); const ids = room.lines().filter((l) => l.who === "did" && l.n <= e.detail.upto).map((l) => l.id); if (ids.length) try { api()?.took?.(ids); } catch {   } };
     window.addEventListener("shell:island-took", tookOn);
@@ -4860,10 +4873,10 @@ function islandKeys(el, { frame, onChange } = {}) {
     try { api()?.hold?.(v); } catch {   }
     fit();
   }
-  const tap = () => { if (room && room.st.ready && !room.st.connectionId) { show(true); log.setting(true); } else write(true); };
+  const tap = (cid = ""  ) => { if (room && room.st.ready && !room.st.connectionId) { show(true); log.setting(true); } else { if (typeof cid === "string") first?.choose(cid); write(true); } };
   dot.addEventListener("click", tap);
   const flush = () => { if (!pal.queue.length || heard.hidden) return false; pal.next = 0; pal.all = pal.full = true; if (on) place(); return true; };
-  heard.addEventListener("click", (e) => { if (!e.target.closest("button") && !flush()) tap(); });
+  heard.addEventListener("click", (e) => { if (!e.target.closest("button") && !flush()) tap(palNow?.() || ""); });
   said.addEventListener("click", (e) => { if (!e.target.closest("button")) tap(); });
   let touched = null; const listen = () => { const w = frame?.()?.contentWindow; if (w && w !== touched) try { w.addEventListener("pointerdown", () => { flush(); }, { capture: true, passive: true }); touched = w; } catch {   } };
   heard.addEventListener("pointerdown", (e) => { if (writing) e.preventDefault(); });
@@ -4964,13 +4977,13 @@ function islandKeys(el, { frame, onChange } = {}) {
     traitsInfo() { const left = room?.traitsLeft() ?? null; if (left === null) return null; if (!conns) { conns = []; list().then((l) => { conns = l || []; }, () => { conns = null; }); } const c = (conns || []).find((x) => x.id === room.st.connectionId); return { model: String(c?.name || c?.model || "수다에서 고른 모델"), left }; },
     saying: (who) => !dead && (first?.saying(who) ?? (who === "me" ? !say.hidden || !said.hidden : !heard.hidden || writing)),
     hush() { if (dead) return; pal.queue.length = 0; pal.lines = []; if (!me.fail) { me.t = ""; me.until = 0; } if (on) place(); },
-    open(draft = "") {
+    open(draft = "", cid = ""  ) {
       const t = typeof draft === "string" ? draft.replace(/\s+/g, " ").trim().slice(0, 300) : "";
       if (dead || !room) return false;
       if (t) first?.toLead();
       if (t && room.st.ready && (!on || !room.st.connectionId)) { show(true); log.setting(true); return false; }
       if (t && !field.value.trim()) { field.value = given = t; field.setSelectionRange(t.length, t.length); if (writing) grow();   }
-      if (!writing) tap(); else if (t) place();
+      if (!writing) tap(cid); else if (t) place();
       return writing;
     },
     safe(v) { top = (Number(v) || 0) + HUD; },
@@ -5544,7 +5557,7 @@ async function open({ chatId } = {}) {
       body.append(restartPanel({ where: { room: got.chat?.id || room, group: got.chat?.groupId || null }, pal: palNow().name, keep: () => window.IslandRules.keep(localStorage.getItem(k)),
         lost: (what) => { if (shut || !own.mine() || sync.gone()) return; late = what; if (frame) sayLate(); }  ,
         ready: async (what) => { touched = Date.now(); if (told?.id === got.id && told.what === what && Date.now() - told.at < TOLD) { await sync.idle(); return true; } await sync.check();   for (let i = 0; i < 3; i++) { await sync.push(); if (sync.saved()) return true; } return false; }  , done: (t, forever) => void again(t).then(() => forever && window.__islandHost?.id !== got.id && forget(k))   }));
-    } : undefined; }, id: got.id, get cast() { return got.cast; }  ,   unsure: () => unsure, cards: got.cards, me: { name: String(me) }, photo: (who, cid) => photo(who, cid), did: (x) => keys?.did(x), traits: (cid) => keys.traits(cid), traitsInfo: () => keys?.traitsInfo() ?? null, openTalk: (draft) => keys?.open(draft) ?? false, hush: () => keys?.hush(), saying: (who) => !!keys?.saying(who),   spare: () => sync?.spare() ?? null, takeSpare: () => change?.(), mine: () => own?.mine() ?? true   };
+    } : undefined; }, id: got.id, get cast() { return got.cast; }  ,   unsure: () => unsure, cards: got.cards, me: { name: String(me) }, photo: (who, cid) => photo(who, cid), did: (x) => keys?.did(x), traits: (cid) => keys.traits(cid), traitsInfo: () => keys?.traitsInfo() ?? null, openTalk: (draft, cid) => keys?.open(draft, cid) ?? false, hush: () => keys?.hush(), saying: (who) => !!keys?.saying(who),   spare: () => sync?.spare() ?? null, takeSpare: () => change?.(), mine: () => own?.mine() ?? true   };
   let firstId = ""; try { const l = got.chat?.characterIds; firstId = String((typeof l === "string" ? JSON.parse(l) : l)?.[0] || ""); } catch {   }
   const palNow = () => { let P = null; try { P = frame?.contentWindow?.__island?.w?.pal; } catch {   } return got.cast.find((c) => c.id === P?.cid) || got.cast[0] || { id: firstId, name: P?.name || "상대" }; };
   let mine = { id: got.chat?.personaId || null, name: String(me), avatar: null };

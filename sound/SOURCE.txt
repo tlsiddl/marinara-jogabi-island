@@ -1,0 +1,66 @@
+소리
+====
+소리 — 모두 CC0 1.0 (퍼블릭 도메인 헌정 · https://creativecommons.org/publicdomain/zero/1.0/)
+
+■ 음악 (music/)
+day.mp3      Quiet Village 4 (HoliznaCC0) · https://opengameart.org/content/quiet-village-collection
+day2.mp3     Peaceful Theme (pebonius) · https://opengameart.org/content/peaceful-theme
+evening.mp3  Sunset on the beach (Komiku) · 앨범 Poupi's incredible adventures · https://opengameart.org/content/poupis-incredible-adventures-full-album
+night.mp3    Dreaming of you (Komiku) · https://opengameart.org/content/dreaming-of-you
+winter.mp3   Remember the time we use to play (Komiku) · https://opengameart.org/content/remember-the-time-we-use-to-play
+office.mp3   Village, 2018 (Komiku) · https://opengameart.org/content/village-2018
+trip.mp3     Friends, 2018 (Komiku) · https://opengameart.org/content/friends-2018
+dawn.mp3     First Light Particles (Yoiyami) · https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track
+home.mp3     A Small Fire Will Do (Trex0n) · https://opengameart.org/content/a-small-fire-will-do-calming-loop
+shop.mp3     Welcome to the Item Shop (congusbongus) · https://opengameart.org/content/welcome-to-the-item-shop
+바꾼 것: 모두 크기를 맞추고 mp3 192kbps로. evening · winter · office · trip은 멜로디를 두고 악기를 바꿔 다시 연주함
+  (winter · office · trip은 곡 페이지의 악보 파일로, evening은 녹음에서 음을 받아 적어서)
+악기 녹음: 기타 FreePats Spanish Classical Guitar (CC0) · https://github.com/freepats/spanish-classical-guitar
+          하프 · 오카리나 · 마림바 · 셰이커 VCSL (CC0) · https://github.com/sgossner/VCSL
+          evening의 건반은 직접 만든 소리
+
+■ 둘레 소리와 효과음 (around/ · fx/) — 아래 녹음을 자르고 섞어서 만듦
+pickup · made · cooked · gift · day의 하프와 마림바는 위의 VCSL (CC0) · coin의 종도 VCSL · toy는 직접 만든 소리 · sit과 lie는 fabric-rustling과 직접 만든 소리
+Kenney (www.kenney.nl) Impact Sounds · RPG Audio (step-grass는 Impact Sounds의 footstep_grass)
+https://freesound.org/s/731645/ (Megashot12 · 고무장갑)
+https://opengameart.org/content/ 뒤에 붙는 이름:
+  different-steps-on-wood-stone-leaves-gravel-and-mud
+  object-dropping-into-water-0
+  water-drops
+  6-short-water-splashes
+  footsteps-0
+  swish-bamboo-stick-weapon-swhoshes
+  cat-flapping-ears-sound
+  apple-bite
+  grasshopper
+  fire-crackling
+  20-rustles-dry-leaves
+  water-splash-and-sand-footsteps
+  woodcutting
+  wooden-dice-on-wodden-table-roll
+  wood-wobbling-rattling
+  10-clicks-and-switches
+  a-slide-pop-sound
+  pop-effect-sounds
+  bubble-sound-effects
+  swishes-sound-pack
+  squeak-toy-sounds
+  rotating-bicycle-bell
+  door-open-door-close-set
+  coin-sounds-1
+  childrens-xylophone
+  kalimba-two-notes
+  liquid-bottle-drink-set
+  shovel-sound
+  fabric-rustling
+  100-cc0-metal-and-wood-sfx
+  stonecutter-sfx
+  40-cc0-water-splash-slime-sfx
+  beach-ocean-waves
+  water-waves
+  solo-seagull-sound-effects
+  cricket-sounds
+  park-ambiences
+  mild-wind-background-noise
+  fireplace-sound-loop
+  forest-bird-sounds

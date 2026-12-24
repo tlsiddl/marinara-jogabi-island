@@ -226,7 +226,8 @@ Heyo! Thanks for downloading the Sprout Lands Sorry Pack, thank you for your pat
 소리 — 모두 CC0 1.0 (퍼블릭 도메인 헌정 · https://creativecommons.org/publicdomain/zero/1.0/)
 
 ■ 음악 (music/)
-day.mp3      De l'herbe sous les pieds (Komiku / Loyalty Freak Music) · https://opengameart.org/content/de-lherbe-sous-les-pieds
+day.mp3      Quiet Village 4 (HoliznaCC0) · https://opengameart.org/content/quiet-village-collection
+day2.mp3     Peaceful Theme (pebonius) · https://opengameart.org/content/peaceful-theme
 evening.mp3  Sunset on the beach (Komiku) · 앨범 Poupi's incredible adventures · https://opengameart.org/content/poupis-incredible-adventures-full-album
 night.mp3    Dreaming of you (Komiku) · https://opengameart.org/content/dreaming-of-you
 winter.mp3   Remember the time we use to play (Komiku) · https://opengameart.org/content/remember-the-time-we-use-to-play
@@ -235,15 +236,15 @@ trip.mp3     Friends, 2018 (Komiku) · https://opengameart.org/content/friends-2
 dawn.mp3     First Light Particles (Yoiyami) · https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track
 home.mp3     A Small Fire Will Do (Trex0n) · https://opengameart.org/content/a-small-fire-will-do-calming-loop
 shop.mp3     Welcome to the Item Shop (congusbongus) · https://opengameart.org/content/welcome-to-the-item-shop
-바꾼 것: 모두 크기를 맞추고 mp3 192kbps로. day · evening · winter · office · trip은 멜로디를 두고 악기를 바꿔 다시 연주함
-  (winter · office · trip은 곡 페이지의 악보 파일로, day · evening은 녹음에서 음을 받아 적어서)
+바꾼 것: 모두 크기를 맞추고 mp3 192kbps로. evening · winter · office · trip은 멜로디를 두고 악기를 바꿔 다시 연주함
+  (winter · office · trip은 곡 페이지의 악보 파일로, evening은 녹음에서 음을 받아 적어서)
 악기 녹음: 기타 FreePats Spanish Classical Guitar (CC0) · https://github.com/freepats/spanish-classical-guitar
-          하프 · 피리 · 오카리나 · 마림바 · 셰이커 VCSL (CC0) · https://github.com/sgossner/VCSL
-          day와 evening의 건반은 직접 만든 소리
+          하프 · 오카리나 · 마림바 · 셰이커 VCSL (CC0) · https://github.com/sgossner/VCSL
+          evening의 건반은 직접 만든 소리
 
 ■ 둘레 소리와 효과음 (around/ · fx/) — 아래 녹음을 자르고 섞어서 만듦
 pickup · made · cooked · gift · day의 하프와 마림바는 위의 VCSL (CC0) · coin의 종도 VCSL · toy는 직접 만든 소리 · sit과 lie는 fabric-rustling과 직접 만든 소리
-Kenney (www.kenney.nl) Impact Sounds · RPG Audio
+Kenney (www.kenney.nl) Impact Sounds · RPG Audio (step-grass는 Impact Sounds의 footstep_grass)
 https://freesound.org/s/731645/ (Megashot12 · 고무장갑)
 https://opengameart.org/content/ 뒤에 붙는 이름:
   different-steps-on-wood-stone-leaves-gravel-and-mud

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>조가비섬 소개</title>
+<meta name="claude:search" content="마리나라 확장 게임 「조가비섬」을 소개하는 웹페이지예요. 내 캐릭터들과 작은 도트 섬에서 같이 살며 수다, 낚시, 밭, 요리, 집, 계절을 즐기는 모습을 움직이는 그림으로 보여 주고, 까는 법과 자주 묻는 것을 알려 줘요. 물빛과 산호색의 파스텔 도트 그림이에요.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="내 캐릭터랑 같이 사는 작은 섬. 마리나라 엔진 확장 게임.">
+<link rel="icon" href="jogabi-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+<style>
+@font-face{font-family:Galmuri;src:url(Galmuri11.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--sea:#a9cbe9;--deep:#4b77a8;--sand:#fdf7ea;--grass:#d3e2b2;--coral:#f4a7a4;--shell:#fde3df;--ink:#463f5c;--night:#49527f}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.7 "Gowun Dodum","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-x:clip}
+h1,h2,h3,.px{font-family:Galmuri,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.25;margin:0}
+h2{font-size:clamp(28px,4.4vw,44px);text-wrap:balance}h3{font-size:22px}p{margin:0;max-width:34em}img{max-width:100%;height:auto;display:block}h2+p{margin-top:12px}h3+p{margin-top:6px}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.pic{border-radius:18px;border:4px solid #fff;box-shadow:0 6px 0 rgba(70,63,92,.12)}.dot{image-rendering:pixelated}
+a{color:inherit}a:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.soon{display:inline-block;vertical-align:.25em;margin-left:10px;padding:3px 10px;border-radius:9px;background:var(--ink);color:#fff;font:14px/1.5 Galmuri,sans-serif;white-space:nowrap}</style></head><body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--sand);border-bottom:3px solid #eee0c8}
+nav div{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:6px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:10px 12px;font-size:16px;border-radius:12px}nav a:hover{background:var(--shell)}
+nav img{width:32px;height:32px}nav .home{padding:6px 8px 6px 0}
+.hero{background:var(--sea)}.hero>img{width:100%;height:max(50vw,270px);max-height:76vh;object-fit:cover}
+.lead{background:var(--coral);padding:28px max(5vw,16px) 34px}
+.lead .in{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.lead p{font-size:clamp(18px,2.2vw,22px);line-height:1.6;color:#3b2f4a}
+.btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-family:Galmuri,sans-serif;font-size:19px;padding:15px 24px;border-radius:16px;box-shadow:0 5px 0 rgba(70,63,92,.35)}
+.btn:hover{transform:translateY(2px);box-shadow:0 3px 0 rgba(70,63,92,.35)}
+</style>
+<nav aria-label="둘러보기"><div><a class="home" href="index.html"><img class="dot" src="jogabi-icon.png" alt="조가비섬 처음"></a><a href="#talk">수다</a><a href="neighbors.html">이웃</a><a href="#feast">기념일</a><a href="#together">같이 살기</a><a href="#farm">밭과 요리</a><a href="#season">계절</a><a href="#install">깔기</a></div></nav>
+<header class="hero"><img class="dot" src="jogabi-cover.png" width="1280" height="640" alt="조가비섬. 내 캐릭터랑 같이 사는 작은 섬. 조개 지붕 상점과 유리 온실 앞에서 섬 사람들이 낚시하고, 옥수수를 먹고, 벤치에 앉아 있는 도트 그림">
+<div class="lead"><div class="in"><p>마리나라 방에 있는 내 캐릭터들이 가방을 들고 섬으로 와요. 같이 낚시하고, 밭을 갈고, 밥을 먹고, 말을 걸면 그 캐릭터답게 대답해요.</p><a class="btn" href="#install">섬으로 가기</a></div></div></header>
+
+<style>
+.talk{background:#fff}.talk .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.talk .txt{display:grid;gap:22px}.talk ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}.talk li b{font-family:Galmuri,sans-serif;font-weight:400;font-size:19px;display:block}
+.talk .txt img{max-width:520px;width:100%}
+@media(max-width:700px){.talk .in{grid-template-columns:1fr}.talk .in>img{max-width:300px;margin:auto}}
+</style>
+<section class="band talk" id="talk"><div class="in"><img class="pic" src="talk.webp" width="393" height="737" alt="섬에서 세온에게 말하자 머리 위 말풍선으로 고맙다고 답하는 화면">
+<div class="txt"><h2>말을 걸면, 내 캐릭터가 대답해요</h2>
+<p>캐릭터 카드를 읽고 말해요. 지금 섬이 저녁인지, 방금 뭘 잡았는지, 옆에 누가 있는지도 알아요.</p>
+<img class="pic" src="first.webp" width="646" height="304" loading="lazy" alt="빵집언니가 먼저 빵 냄새 안 나? 방금 구웠는데 하고 말을 거는 화면">
+<ul><li><b>먼저 말을 걸기도 해요</b>큰 물고기를 잡았을 때, 저녁이 됐을 때, 오래 같이 걸었을 때요. 처음에는 꺼져 있어요.</li>
+<li><b>섬의 추억을 기억해요</b>같이 한 일을 짧게 적어 두고, 나중에 문득 꺼내요.</li>
+<li><b>성격도 카드대로</b>부지런한지, 장난스러운지, 겁이 많은지를 카드에 맞춰 주면 노는 모습까지 달라져요.</li></ul></div></div></section>
+
+<style>
+.tog{background:var(--grass)}.tog .in{display:grid;gap:34px}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 22px}
+.g figure{margin:0;display:grid;gap:12px;align-content:start;grid-column:span 2}.g .big{grid-column:span 3}
+.g img{width:100%;aspect-ratio:1;object-fit:cover}figcaption{line-height:1.55}figcaption b{font-family:Galmuri,sans-serif;font-weight:400;font-size:20px;display:block}
+@media(max-width:700px){.g figure,.g .big{grid-column:1/-1}}
+</style>
+<section class="band tog" id="together"><div class="in"><div><h2>한 명도, 여럿도 같이 살아요</h2><p>방에 캐릭터가 여럿이면 모두 섬에서 같이 시작해요. 나중에 들어온 사람은 배를 타고 와요.</p></div>
+<div class="g">
+<figure class="big"><img class="pic" src="fire.webp" loading="lazy" width="540" height="540" alt="내가 모닥불 앞에 앉자 섬 사람들이 하나씩 와서 둘러앉는 모습"><figcaption><b>내가 앉으면 하나둘 와서 앉아요</b>모닥불, 돗자리, 평상, 벤치. 앉은 채로 다 같이 밥도 먹어요.</figcaption></figure>
+<figure class="big"><img class="pic" src="spa.webp" loading="lazy" width="540" height="540" alt="눈 오는 밤 노천탕에 나란히 들어간 섬 사람들"><figcaption><b>눈 오는 날엔 노천탕</b>나란히 앉아 콧노래를 불러요. 나 없이 둘이서 놀기도 해요.</figcaption></figure>
+<figure><img class="pic" src="boat.webp" loading="lazy" width="590" height="750" alt="짐 가방을 든 사람이 배를 타고 선착장에 닿는 모습"><figcaption><b>배를 타고 와요</b>선착장에 마중 나가 볼까요?</figcaption></figure>
+<figure><img class="pic" src="house.webp" loading="lazy" width="393" height="620" alt="집터를 고른 다음 날 아침 집이 서는 모습"><figcaption><b>집터는 스스로 골라요</b>물가, 과일나무 옆, 내 집 곁. 성격대로 골라요.</figcaption></figure>
+<figure><img class="pic" src="mat.webp" loading="lazy" width="540" height="540" alt="돗자리에 넷이 앉아 수박을 먹는 모습"><figcaption><b>먹을 때는 다 같이</b>하나를 꺼내면 모두 냠냠이에요.</figcaption></figure>
+</div></div></section>
+
+<style>
+.farm{background:var(--sand)}.farm .in{display:grid;gap:clamp(36px,5vw,64px)}
+.row{display:grid;grid-template-columns:minmax(0,300px) minmax(0,300px) minmax(0,1fr);gap:28px clamp(20px,4vw,48px);align-items:center}
+.row>img{width:100%;aspect-ratio:3/4.4;object-fit:cover;object-position:50% 18%}.row .txt{display:grid;gap:16px}.foods{width:100%;max-width:392px;aspect-ratio:7/1}
+.glass{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px;align-items:end}.glass div{display:grid;gap:14px}
+@media(max-width:860px){.row{grid-template-columns:1fr 1fr}.row .txt{grid-column:1/-1;order:-1}}
+@media(max-width:700px){.glass{grid-template-columns:1fr}}
+</style>
+<section class="band farm" id="farm"><div class="in">
+<div class="row"><img class="pic" src="farm.webp" loading="lazy" width="786" height="1548" alt="열두 칸 밭에 다 익은 채소"><img class="pic" src="eat.webp" loading="lazy" width="786" height="1548" alt="섬 사람들과 이웃이 모여 요리를 먹는 모습">
+<div class="txt"><h2>심고, 거두고, 끓여서, 나눠 먹어요</h2><p>삽으로 원하는 만큼 땅을 갈아요. 작물은 열 가지예요. 물을 안 줘도 시들지 않고, 날마다 주면 세 배로 거둬요.</p>
+<img class="dot foods" src="foods.png" loading="lazy" width="112" height="16" alt="빵, 채소 수프, 샐러드, 구운 옥수수, 호박 파이, 생선 채소찜, 채소 볶음밥">
+<p>낚시, 벌레 잡기, 나무 흔들기, 가구 만들기, 양파 장사도 있어요. 처음이라면 동사무소의 유자가 하나씩 알려 줘요.</p></div></div>
+<div class="glass"><div><h3>작은 온실 안에 넓은 밭<span class="soon">곧 와요</span></h3><p>겨울에도 온실 안에서는 뭐든 자라요. 돈을 모으면 안이 네 단계까지 넓어져요.</p><img class="pic" src="glass-out.webp" loading="lazy" width="636" height="660" alt="눈 쌓인 유리 온실"></div><img class="pic" src="glass-in.webp" loading="lazy" width="2000" height="1280" alt="온실 안 가득한 작물과 꽃바구니"></div>
+</div></section>
+
+<style>
+.season{background:var(--sea)}.season .in{display:grid;gap:30px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.four figure{margin:0;text-align:center}.four img{width:100%;aspect-ratio:353/413;object-fit:cover}.four figcaption{font-family:Galmuri,sans-serif;font-size:20px;margin-top:10px}
+@media(max-width:700px){.four{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band season" id="season"><div class="in"><div><h2>시계는 내가 맞춰요<span class="soon">곧 와요</span></h2><p>몇 년 몇 월 며칠 몇 시인지 정하면 거기서부터 진짜처럼 흘러요. 벚꽃이 보고 싶으면 4월로 맞추면 돼요. 하루가 10분인 빠른 시계도 있어요.</p></div>
+<div class="four"><figure><img class="pic" src="spring.webp" loading="lazy" width="440" height="515" alt="벚꽃잎이 날리는 봄 섬"><figcaption>봄</figcaption></figure><figure><img class="pic" src="summer.webp" loading="lazy" width="353" height="413" alt="풀빛이 짙은 여름 섬"><figcaption>여름</figcaption></figure><figure><img class="pic" src="fall.webp" loading="lazy" width="440" height="515" alt="단풍잎이 떨어지는 가을 섬"><figcaption>가을</figcaption></figure><figure><img class="pic" src="winter.webp" loading="lazy" width="353" height="413" alt="눈 덮인 겨울 섬"><figcaption>겨울</figcaption></figure></div></div></section>
+
+<style>
+.folk{background:var(--shell)}.folk .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(26px,5vw,60px);align-items:center}.folk .btn{display:inline-block;margin-top:24px}.folk .pic{width:100%}
+@media(max-width:760px){.folk .in{grid-template-columns:1fr}}
+</style>
+<section class="band folk" id="folk"><div class="in"><div><h2>이웃은 일흔여섯</h2><p>비행기를 타고 다른 섬에 가서 마음에 드는 이웃을 데려와요. 내 캐릭터 카드를 이웃으로 부를 수도 있어요. 섬에 자리가 모자라면 유자에게 말해서 섬을 넓혀요.</p><a class="btn" href="neighbors.html">이웃 모두 만나기</a></div><img class="pic" src="walk.webp" loading="lazy" width="1104" height="1112" alt="이웃 일흔여섯이 제자리에서 걸으며 앞, 옆, 뒤를 보여 주는 모습"></div></section>
+
+<style>
+.feast{background:var(--night);color:#fff}.feast .in{display:grid;gap:40px}.feast .strip{width:100%;border-radius:14px}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 22px}.six figure{margin:0;display:grid;gap:12px;align-content:start}.six img{width:100%;aspect-ratio:8/5;object-fit:cover}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:center}.cat img{width:100%;background:var(--grass)}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 26px;margin:18px 0 0;padding:0;list-style:none}.cal li{border-top:3px solid #7d87b8;padding-top:10px;line-height:1.6}.cal i{font:20px Galmuri,sans-serif;display:block;color:#ffd9a8}.cal b{font-weight:400;color:#ffc9c4}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center}
+.next{background:var(--grass)}
+@media(max-width:860px){.six{grid-template-columns:1fr 1fr}.cal{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.cat,.two{grid-template-columns:1fr}}
+@media(max-width:520px){.six{grid-template-columns:1fr}}
+</style>
+<section class="band feast" id="feast"><div class="in"><div><h2>일 년 내내 기념일이 있어요<span class="soon">곧 와요</span></h2><p>큰 기념일 여섯에는 그날만 하는 놀이가 있고, 다른 날에도 작은 인사와 선물이 있어요. 지금 하나씩 만들고 있어요. 시계를 보고 싶은 날로 맞추면 아무 때나 볼 수 있어요.</p></div>
+<picture><source media="(max-width:700px)" srcset="xmas-m.webp"><img class="strip" src="xmas.webp" loading="lazy" alt="산타 모자와 전구로 꾸민 섬 건물들의 밤"></picture>
+<div class="six"><figure><img class="pic" src="f-xmas.webp" loading="lazy" alt="트리 아래 선물이 쌓인 크리스마스 아침"><figcaption><b>크리스마스</b>선물을 포장해 이웃에게 나눠 주고, 저녁에는 트리 앞에 모여 같이 풀어 봐요.</figcaption></figure><figure><img class="pic" src="f-new.webp" loading="lazy" alt="등을 켜 놓고 나란히 해돋이를 보는 둘"><figcaption><b>새해</b>자정 십 초 전부터 다 같이 숫자를 세고 불꽃을 봐요. 아침에는 나란히 해돋이를 봐요.</figcaption></figure><figure><img class="pic" src="f-yut.webp" loading="lazy" alt="꽃과 유자 말이 놓인 윷판"><figcaption><b>설날</b>나와 상대가 한 편, 유자와 단잠이 한 편. 윷을 던지고 떡국을 먹어요.</figcaption></figure><figure><img class="pic" src="f-love.webp" loading="lazy" alt="하트 초콜릿 상자를 사이에 둔 둘"><figcaption><b>밸런타인</b>초콜릿을 만들어 이웃집 문 앞에 몰래 두고 와요. 들키면 웃으며 직접 줘요.</figcaption></figure><figure><img class="pic" src="f-moon.webp" loading="lazy" alt="보름달 아래 모인 섬 사람들"><figcaption><b>추석</b>큰 보름달 아래 둥글게 서서 강강술래를 돌아요. 송편도 직접 빚어요.</figcaption></figure><figure><img class="pic" src="f-hall.webp" loading="lazy" alt="분장한 이웃들과 호박 등, 꼬마 유령"><figcaption><b>할로윈</b>마녀, 호박, 유령, 박쥐, 고양이. 분장하고 이웃집 문을 두드리면 사탕을 줘요.</figcaption></figure></div>
+<div class="cat"><div><h3>고양이의 날에는 모두 냥냥</h3><p>말끝마다 「냥」이 붙고 귀와 꼬리가 생겨요. 아예 고양이로 변할 수도 있어요. 강아지의 날에는 「멍」이에요.</p></div><img class="pic" src="f-cat.webp" loading="lazy" alt="고양이와 강아지의 귀와 꼬리가 생긴 섬 사람들"></div>
+<div><h3>섬 달력</h3><ul class="cal"><li><i>1월</i><b>1일 새해</b></li><li><i>2월</i>4일쯤 입춘 · <b>14일 밸런타인</b> · <b>설날</b> · 정월대보름</li><li><i>3월</i>14일 화이트데이 · 23일 강아지의 날</li><li><i>4월</i>1일 만우절 · 5일 나무 심는 날 · 10일 벚꽃 소풍</li><li><i>5월</i>5일 어린이날 · 8일 고마운 날</li><li><i>6월</i>단오 · 21일쯤 하지</li><li><i>7월</i>복날</li><li><i>8월</i>8일 고양이의 날 · 13일 별똥별 밤 · 칠석</li><li><i>9월</i><b>추석</b></li><li><i>10월</i>9일 한글날 · 25일 단풍 소풍 · <b>31일 할로윈</b></li><li><i>11월</i>11일 막대과자의 날 · 22일 김장하는 날</li><li><i>12월</i>1일 첫눈 오는 날 · 22일쯤 동지 · 24일 이브 · <b>25일 크리스마스</b></li></ul><p style="margin-top:20px">섬의 생일, 내 생일과 상대의 생일, 둘만의 기념일도 적어 두면 챙겨 줘요.</p></div>
+<picture><source media="(max-width:700px)" srcset="hall-m.webp"><img class="strip" src="hall.webp" loading="lazy" alt="호박 등과 박쥐 장식을 단 섬 건물들의 밤"></picture></div></section>
+<section class="band next"><div class="in two"><img class="pic" src="chorus.webp" loading="lazy" width="590" height="438" alt="모닥불에서 한마디 하자 두 사람이 이어서 답하는 모습"><div><h2>곧, 다 같이 수다</h2><p>모닥불에 둘러앉아 한마디 하면, 곁에 있던 사람들이 서로 이어서 대답해요. 지금 만들고 있어요.</p></div></div></section>
+
+<style>
+.inst{background:#fff}.inst .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+ol{margin:22px 0 26px;padding:0;list-style:none;counter-reset:n;display:grid;gap:20px}ol li{counter-increment:n;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px}
+ol li::before{content:counter(n);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--coral);display:grid;place-items:center;font:20px Galmuri,sans-serif}
+ol b{font-family:Galmuri,sans-serif;font-weight:400;font-size:19px}ol span{grid-column:2}code{background:var(--sand);padding:2px 7px;border-radius:7px;font-size:15px;overflow-wrap:anywhere}
+dl{margin:8px 0 0}dt{margin-top:18px;font-family:Galmuri,sans-serif;font-size:19px}dd{margin:2px 0 0;max-width:34em}
+@media(max-width:860px){.inst .in{grid-template-columns:1fr}}
+footer{background:var(--ink);color:#fff;padding:34px max(5vw,16px)}footer .in{display:grid;gap:8px;font-size:15px}footer p{max-width:none}
+</style>
+<section class="band inst" id="install"><div class="in"><div><h2>섬 깔기</h2><p>아직 시험판이에요. 마리나라 2.5.1 이상에서 돼요. 「곧 와요」가 붙은 것은 만드는 중이라 아직 섬에 없어요.</p>
+<ol><li><b>남이 만든 확장을 허락하기</b><span>마리나라 폴더의 <code>.env</code> 파일에 <code>ENABLE_EXTERNAL_EXTENSIONS=true</code>를 넣고 마리나라를 다시 시작해요.</span></li>
+<li><b>설정에서 한 번 더 켜기</b><span>Settings → Advanced → Danger Zone에서 Allow third-party extension imports를 켜요.</span></li>
+<li><b>조가비섬 가져오기</b><span>저장소에서 <code>jogabi-island.personal-extension.zip</code>을 받아요. 압축은 풀지 않아요. Settings → Addons → External Extensions의 Import Extension File로 그 파일을 골라요.</span></li>
+<li><b>확인하고 켜기</b><span>목록의 「조가비섬」에서 Enable을 누르고, 물어보면 Run Exact Code를 눌러요. 채팅방을 열면 분홍 조개가 있어요.</span></li></ol>
+<a class="btn" href="https://github.com/tlsiddl/marinara-jogabi-island">깃허브 저장소 열기</a></div>
+<div><h2>자주 묻는 것</h2><dl>
+<dt>돈이 드나요?</dt><dd>섬에서 노는 것은 공짜예요. 수다를 떨 때만 내가 고른 연결로 모델을 불러요. 고르기 전에는 한 번도 안 부르고, 하루 횟수도 정해져 있어요.</dd>
+<dt>내 채팅이 어디로 가나요?</dt><dd>내 마리나라와 내가 고른 연결 말고는 아무 데도 안 가요.</dd>
+<dt>섬은 어디에 저장되나요?</dt><dd>지금 쓰는 브라우저에요. 폰과 컴퓨터의 섬은 따로예요. 가끔 「메뉴」의 「내보내기」로 파일을 남겨 두세요.</dd>
+<dt>폰에서도 되나요?</dt><dd>네. 화면을 끌면 그쪽으로 걸어요.</dd></dl></div></div></section>
+<footer><div class="in"><p class="px" style="font-size:20px">조가비섬</p><p>마리나라 엔진의 비공식 확장이에요. 그림 속 캐릭터는 모두 지어냈어요. 비상업으로만 써 주세요.</p><p>나무 · 작물 · 풀 무늬: Assets - From: Sprout Lands - By: <a href="https://cupnooble.itch.io/sprout-lands-asset-pack">Cup Nooble</a> · 글꼴: 갈무리11(SIL OFL 1.1), 고운돋움(SIL OFL 1.1) · 음악과 소리: CC0</p></div></footer>
+
+</body></html>

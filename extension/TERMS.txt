@@ -1,0 +1,387 @@
+그림
+====
+Assets - From: Sprout Lands - By: Cup Nooble (https://cupnooble.itch.io)
+이 확장의 그림 가운데 일부는 Cup Nooble의 Sprout Lands 팩에서 왔어요(풀밭 · 나무 · 꽃 · 돌 · 화분 · 깔개 · 가구 일부 · 상자 · 벌통 등). 자르거나 색을 바꾼 것도 있어요.
+Some of the assets in this project are made by Cup Nooble. The licensing terms are below.
+일부가 비상업 조건의 팩에서 왔으므로, 이 확장 전체를 비상업으로만 써 주세요. 그림만 따로 꺼내 나누거나 팔 수 없고, NFT와 AI 학습에 쓸 수 없어요.
+나머지 그림은 이 게임을 위해 새로 그렸어요.
+
+---- Sprout Lands Basic pack · read_me.txt ----
+Heyo! Thanks for downloading the Sprout Lands Basic pack !!! 
+ - Made by: Cup Nooble 
+
+ This asset pack is the start of a series of different asset packs, 
+ so let me know if there are any specific sprites you'd like to be added in future packs.
+
+-------------------------------------------------------------------------------------------------------------
+
+ >>> License - Basic Pack
+
+ ----------
+
+ - You can modify the assets. 
+
+ [ Feel free to get creative and make your own sprites in this style or use them as reference for your own ]
+ [ Making additional sprites in the same style or using them as reference for your own project is also allowed ]
+ 
+ ----------
+
+ - You can use these assets in any kind of non-commercial projects. 
+
+ [ Except anything to do with NFTs or AI training is not allowed ]
+
+ ----------
+
+ - You can not redistribute the asset pack itself or resell it on other platforms, even if it is slightly modified.
+
+ [ Of course, you can redistribute your own projects made with these assets like games, software, or other ]
+ [ Making your project opensource is also allowed ]
+ [ For open source projects include a note that says some or all assets are made by Cup Nooble together with the licensing terms ]
+
+ ----------
+
+ - Credit is required : (Cup Nooble) 
+
+ [ Credit example : Assets -From : Sprout Lands -By : Cup Nooble ]
+ [ If you share your game on itch.io a link to the Asset Packs page would be very appreciated ]
+ [ But feel free to credit in whatever way fits your project best ]
+ [ Thanks a lot for reading ^^ ]
+
+ ----------
+
+ ~ And most importantly hope you have fun with your project !!!
+ 
+ ? And if you have questions or need/want different licensing terms please reach out to me and I can work with you on a license that suits your needs.
+ My Discord : cup_nooble
+
+-------------------------------------------------------------------------------------------------------------
+
+ >>> See updates here :
+
+ - Discord server :
+   Join The Sprout Lands Discord for any hotfixes and updates or for any questions
+   Link - https://discord.gg/PyDwcnPY
+
+ - Twitter :
+   Link - https://twitter.com/Sprout_Lands
+
+-------------------------------------------------------------------------------------------------------------
+ 
+ >>> Support 
+
+ If you enjoy this asset pack consider leaving a rating and a comment. 
+ It really helps to support the future of this project ^u^!
+
+ ----------
+
+ Want to find more from Cup Nooble ?
+ check out their link tree - cupnooble.carrd.co
+
+---- Sprout Lands Premium pack · read_me.txt ----
+Heyo! Thanks for downloading the Sprout Lands Premium pack !!! 
+ - Made by: Cup Nooble 
+
+ This asset pack is the start of a series of different asset packs, 
+ so let me know if there are any specific sprites you'd like to be added in future packs.
+
+-------------------------------------------------------------------------------------------------------------
+
+ >>> License - Premium Pack
+
+ ----------
+
+ - You can modify the assets. 
+
+ [ Feel free to get creative and make your own sprites in this style or use them as reference for your own ]
+ [ Making additional sprites in the same style or using them as reference for your own project is also allowed ]
+ 
+ ----------
+
+ - You can use these assets in any kind of non-commercial and commercial projects. 
+
+ [ Except anything to do with NFTs or AI training is not allowed ]
+
+ ----------
+
+ - You can not redistribute the asset pack itself or resell it on other platforms, even if it is slightly modified.
+
+ [ Of course, you can redistribute your own projects made with these assets like games, software, or other ]
+ [ Making your project opensource is also allowed ]
+ [ For open source projects include a note that says some or all assets are made by Cup Nooble together with the licensing terms ]
+
+ ----------
+
+ - Credit is required : (Cup Nooble) 
+
+ [ Credit example : Assets -From : Sprout Lands -By : Cup Nooble ]
+ [ If you share your game on itch.io a link to the Asset Packs page would be very appreciated ]
+ [ But feel free to credit in whatever way fits your project best ]
+ [ Thanks a lot for reading ^^ ]
+
+ ----------
+
+ ~ And most importantly hope you have fun with your project !!!
+ 
+ ? And if you have questions or need/want different licensing terms please reach out to me and I can work with you on a license that suits your needs.
+ My Discord : cup_nooble
+
+-------------------------------------------------------------------------------------------------------------
+
+ >>> See updates here :
+
+ - Discord server :
+   Join The Sprout Lands Discord for any hotfixes and updates or for any questions
+   Link - https://discord.gg/PyDwcnPY
+
+ - Twitter :
+   Link - https://twitter.com/Sprout_Lands
+
+-------------------------------------------------------------------------------------------------------------
+ 
+ >>> Support 
+
+ If you enjoy this asset pack consider leaving a rating and a comment. 
+ It really helps to support the future of this project ^u^!
+
+ ----------
+
+ Want to find more from Cup Nooble ?
+ check out their link tree - cupnooble.carrd.co
+
+---- Sprout Lands Sorry pack · read_me.txt ----
+Heyo! Thanks for downloading the Sprout Lands Sorry Pack, thank you for your patients and support of my work.
+ it means the world to me. 
+ - Made by: Cup Nooble 
+
+ This asset pack is the start of a series of different asset packs, 
+ so let me know if there are any specific sprites you'd like to be added in future packs.
+
+-------------------------------------------------------------------------------------------------------------
+
+ >>> License - Basic Pack
+
+ ----------
+
+ - You can modify the assets. 
+
+ [ Feel free to get creative and make your own sprites in this style or use them as reference for your own ]
+ [ Making additional sprites in the same style or using them as reference for your own project is also allowed ]
+ 
+ ----------
+
+ - You can use these assets in any kind of non-commercial projects. 
+
+ [ Except anything to do with NFTs or AI training is not allowed ]
+
+ ----------
+
+ - You can not redistribute the asset pack itself or resell it on other platforms, even if it is slightly modified.
+
+ [ Of course, you can redistribute your own projects made with these assets like games, software, or other ]
+ [ Making your project opensource is also allowed ]
+ [ For open source projects include a note that says some or all assets are made by Cup Nooble together with the licensing terms ]
+
+ ----------
+
+ - Credit is required : (Cup Nooble) 
+
+ [ Credit example : Assets -From : Sprout Lands -By : Cup Nooble ]
+ [ If you share your game on itch.io a link to the Asset Packs page would be very appreciated ]
+ [ But feel free to credit in whatever way fits your project best ]
+ [ Thanks a lot for reading ^^ ]
+
+ ----------
+
+ ~ And most importantly hope you have fun with your project !!!
+ 
+ ? And if you have questions or need/want different licensing terms please reach out to me and I can work with you on a license that suits your needs.
+ My Discord : cup_nooble
+
+-------------------------------------------------------------------------------------------------------------
+
+ >>> See updates here :
+
+ - Discord server :
+   Join The Sprout Lands Discord for any hotfixes and updates or for any questions
+   Link - https://discord.gg/PyDwcnPY
+
+ - Twitter :
+   Link - https://twitter.com/Sprout_Lands
+
+-------------------------------------------------------------------------------------------------------------
+ 
+ >>> Support 
+
+ If you enjoy this asset pack consider leaving a rating and a comment. 
+ It really helps to support the future of this project ^u^!
+
+ ----------
+
+ Want to find more from Cup Nooble ?
+ check out their link tree - cupnooble.carrd.co
+
+
+소리
+====
+소리 — 모두 CC0 1.0 (퍼블릭 도메인 헌정 · https://creativecommons.org/publicdomain/zero/1.0/)
+
+■ 음악 (music/)
+day.mp3      Quiet Village 4 (HoliznaCC0) · https://opengameart.org/content/quiet-village-collection
+day2.mp3     Peaceful Theme (pebonius) · https://opengameart.org/content/peaceful-theme
+evening.mp3  Sunset on the beach (Komiku) · 앨범 Poupi's incredible adventures · https://opengameart.org/content/poupis-incredible-adventures-full-album
+night.mp3    Dreaming of you (Komiku) · https://opengameart.org/content/dreaming-of-you
+winter.mp3   Remember the time we use to play (Komiku) · https://opengameart.org/content/remember-the-time-we-use-to-play
+office.mp3   Village, 2018 (Komiku) · https://opengameart.org/content/village-2018
+trip.mp3     Friends, 2018 (Komiku) · https://opengameart.org/content/friends-2018
+dawn.mp3     First Light Particles (Yoiyami) · https://opengameart.org/content/first-light-particles-%E2%80%93-cc0-atmospheric-pianoambient-track
+home.mp3     A Small Fire Will Do (Trex0n) · https://opengameart.org/content/a-small-fire-will-do-calming-loop
+shop.mp3     Welcome to the Item Shop (congusbongus) · https://opengameart.org/content/welcome-to-the-item-shop
+바꾼 것: 모두 크기를 맞추고 mp3 192kbps로. evening · winter · office · trip은 멜로디를 두고 악기를 바꿔 다시 연주함
+  (winter · office · trip은 곡 페이지의 악보 파일로, evening은 녹음에서 음을 받아 적어서)
+악기 녹음: 기타 FreePats Spanish Classical Guitar (CC0) · https://github.com/freepats/spanish-classical-guitar
+          하프 · 오카리나 · 마림바 · 셰이커 VCSL (CC0) · https://github.com/sgossner/VCSL
+          evening의 건반은 직접 만든 소리
+
+■ 둘레 소리와 효과음 (around/ · fx/) — 아래 녹음을 자르고 섞어서 만듦
+pickup · made · cooked · gift · day의 하프와 마림바는 위의 VCSL (CC0) · coin의 종도 VCSL · toy는 직접 만든 소리 · sit과 lie는 fabric-rustling과 직접 만든 소리
+Kenney (www.kenney.nl) Impact Sounds · RPG Audio (step-grass는 Impact Sounds의 footstep_grass)
+https://freesound.org/s/731645/ (Megashot12 · 고무장갑)
+https://opengameart.org/content/ 뒤에 붙는 이름:
+  different-steps-on-wood-stone-leaves-gravel-and-mud
+  object-dropping-into-water-0
+  water-drops
+  6-short-water-splashes
+  footsteps-0
+  swish-bamboo-stick-weapon-swhoshes
+  cat-flapping-ears-sound
+  apple-bite
+  grasshopper
+  fire-crackling
+  20-rustles-dry-leaves
+  water-splash-and-sand-footsteps
+  woodcutting
+  wooden-dice-on-wodden-table-roll
+  wood-wobbling-rattling
+  10-clicks-and-switches
+  a-slide-pop-sound
+  pop-effect-sounds
+  bubble-sound-effects
+  swishes-sound-pack
+  squeak-toy-sounds
+  rotating-bicycle-bell
+  door-open-door-close-set
+  coin-sounds-1
+  childrens-xylophone
+  kalimba-two-notes
+  liquid-bottle-drink-set
+  shovel-sound
+  fabric-rustling
+  100-cc0-metal-and-wood-sfx
+  stonecutter-sfx
+  40-cc0-water-splash-slime-sfx
+  beach-ocean-waves
+  water-waves
+  solo-seagull-sound-effects
+  cricket-sounds
+  park-ambiences
+  mild-wind-background-noise
+  fireplace-sound-loop
+  forest-bird-sounds
+
+
+글꼴
+====
+갈무리11 (Galmuri11) · https://quiple.dev/galmuri · SIL Open Font License 1.1
+Copyright (c) 2019-2025 Lee Minseo (quiple@quiple.dev)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.

@@ -44,6 +44,13 @@ ENABLE_EXTERNAL_EXTENSIONS=true
 
 마리나라의 Settings → Advanced → Danger Zone을 열고, 맨 아래의 「Allow third-party extension imports」를 켜요.
 
+> **GitHub 확장 관리자를 쓰고 있다면** 아래 3번과 4번 대신 이렇게 해도 돼요.
+> 1. 관리자에서 「확장 추가」를 누르고 `https://github.com/tlsiddl/marinara-jogabi-island`를 넣은 뒤 「패키지 찾기」를 눌러요.
+> 2. `extension/manifest.json`을 골라 내용을 확인하고 「설치」를 눌러요.
+> 3. 「조가비섬」을 켜고, 코드를 실행할지 물으면 읽어 보고 허락해요.
+>
+> 새 판도 관리자의 「업데이트 확인」으로 받을 수 있어요.
+
 **3. 파일 받기**
 
 이 화면 위쪽의 파일 목록에서 `jogabi-island.personal-extension.zip`을 눌러 내려받아요. 압축은 풀지 않아요.

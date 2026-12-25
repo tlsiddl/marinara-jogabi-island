@@ -3,7 +3,7 @@
   "version": 1,
   "config": {
     "name": "조가비섬",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "description": "연 채팅방의 캐릭터와 작은 섬에서 노는 게임이에요(비공식 · 시험판). 화면의 조개 단추로 열어요. 수다는 내가 고른 연결로만 불러요.",
     "runtime": "client",
     "capabilities": [
@@ -13,7 +13,8 @@
       "extension-1.js",
       "extension-2.js",
       "extension-3.js",
-      "extension-4.js"
+      "extension-4.js",
+      "extension-5.js"
     ],
     "cssPath": "extension.css",
     "enabled": false

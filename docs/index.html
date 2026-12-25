@@ -30,7 +30,7 @@ nav img{width:32px;height:32px}nav .home{padding:6px 8px 6px 0}
 .btn{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font-family:Galmuri,sans-serif;font-size:19px;padding:15px 24px;border-radius:16px;box-shadow:0 5px 0 rgba(70,63,92,.35)}
 .btn:hover{transform:translateY(2px);box-shadow:0 3px 0 rgba(70,63,92,.35)}
 </style>
-<nav aria-label="둘러보기"><div><a class="home" href="index.html"><img class="dot" src="jogabi-icon.png" alt="조가비섬 처음"></a><a href="#talk">수다</a><a href="neighbors.html">이웃</a><a href="#wear">옷가게</a><a href="#feast">기념일</a><a href="#together">같이 살기</a><a href="#farm">밭과 요리</a><a href="#season">계절</a><a href="#install">깔기</a></div></nav>
+<nav aria-label="둘러보기"><div><a class="home" href="index.html"><img class="dot" src="jogabi-icon.png" alt="조가비섬 처음"></a><a href="#talk">수다</a><a href="neighbors.html">이웃</a><a href="#wear">옷가게</a><a href="#feast">기념일</a><a href="#together">같이 살기</a><a href="#farm">밭과 요리</a><a href="#season">계절</a><a href="#how">노는 법</a><a href="#install">깔기</a></div></nav>
 <header class="hero"><img class="dot" src="jogabi-cover.png" width="1280" height="640" alt="조가비섬. 내 캐릭터랑 같이 사는 작은 섬. 조개 지붕 상점과 유리 온실 앞에서 섬 사람들이 낚시하고, 옥수수를 먹고, 벤치에 앉아 있는 도트 그림">
 <div class="lead"><div class="in"><p>마리나라 방에 있는 내 캐릭터들이 가방을 들고 섬으로 와요. 같이 낚시하고, 밭을 갈고, 밥을 먹고, 말을 걸면 그 캐릭터답게 대답해요.</p><a class="btn" href="#install">섬으로 가기</a></div></div></header>
 
@@ -127,6 +127,12 @@ nav img{width:32px;height:32px}nav .home{padding:6px 8px 6px 0}
 <div><h3>섬 달력</h3><ul class="cal"><li><i>1월</i><b>1일 새해</b></li><li><i>2월</i>4일쯤 입춘 · <b>14일 밸런타인</b> · <b>설날</b> · 정월대보름</li><li><i>3월</i>14일 화이트데이 · 23일 강아지의 날</li><li><i>4월</i>1일 만우절 · 5일 나무 심는 날 · 10일 벚꽃 소풍</li><li><i>5월</i>5일 어린이날 · 8일 고마운 날</li><li><i>6월</i>단오 · 21일쯤 하지</li><li><i>7월</i>복날</li><li><i>8월</i>8일 고양이의 날 · 13일 별똥별 밤 · 칠석</li><li><i>9월</i><b>추석</b></li><li><i>10월</i>9일 한글날 · 25일 단풍 소풍 · <b>31일 할로윈</b></li><li><i>11월</i>11일 막대과자의 날 · 22일 김장하는 날</li><li><i>12월</i>1일 첫눈 오는 날 · 22일쯤 동지 · 24일 이브 · <b>25일 크리스마스</b></li></ul><p style="margin-top:20px">섬의 생일, 내 생일과 상대의 생일, 둘만의 기념일도 적어 두면 챙겨 줘요.</p></div>
 <picture><source media="(max-width:700px)" srcset="hall2-m.webp"><img class="strip" src="hall2.webp" loading="lazy" alt="호박 등과 박쥐 장식을 단 섬 건물들의 밤"></picture></div></section>
 <section class="band next"><div class="in two"><img class="pic" src="chorus.webp" loading="lazy" width="590" height="438" alt="모닥불에서 한마디 하자 두 사람이 이어서 답하는 모습"><div><h2>한마디 하면, 둘이 이어서</h2><p>모닥불에 둘러앉아 모두에게 말해 보세요. 곁에 있던 사람 가운데 보통 한 명, 가끔 둘이 이어서 대답해요. 둘이 답하면 모델을 두 번 불러요. 설정에서 「한 명만」으로 바꿀 수 있어요.</p></div></div></section>
+
+<style>
+.how{background:var(--grass)}.how .hw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px;margin-top:28px}.how a{display:grid;align-content:start;text-decoration:none}.how img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}.how b{font:400 20px/1.35 Galmuri,sans-serif;margin-top:12px}.how a:hover b{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:860px){.how .hw{grid-template-columns:1fr 1fr;gap:26px 14px}}
+</style>
+<section class="band how" id="how"><div class="in"><h2>그림으로 보는 노는 법</h2><p>누르면 처음부터 끝까지 크게 볼 수 있어요.</p><div class="hw"><a href="how-talk.webp"><img class="pic" src="how-talk.webp" width="1440" height="3712" loading="lazy" alt="수다 떠는 법을 화면에 번호를 붙여 알려 주는 그림"><b>수다 떠는 법</b><span>모델을 고르고 처음 말을 걸 때까지</span></a><a href="how-fit.webp"><img class="pic" src="how-fit.webp" width="1440" height="4434" loading="lazy" alt="성격 맞추는 법을 화면에 번호를 붙여 알려 주는 그림"><b>성격 맞추는 법</b><span>봇카드에 어울리게 놀게 하기</span></a><a href="how-xmas.webp"><img class="pic" src="how-xmas.webp" width="1440" height="4278" loading="lazy" alt="크리스마스 보내는 법을 화면에 번호를 붙여 알려 주는 그림"><b>크리스마스 보내는 법</b><span>선물 나누기부터 풀어 보기까지</span></a><a href="how-onion.webp"><img class="pic" src="how-onion.webp" width="1440" height="3512" loading="lazy" alt="양파 장사하는 법을 화면에 번호를 붙여 알려 주는 그림"><b>양파 장사하는 법</b><span>언제 사고 언제 파는지</span></a></div></div></section>
 
 <style>
 .inst{background:#fff}.inst .in{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}

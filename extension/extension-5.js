@@ -291,6 +291,7 @@ function gameCode(location) {
     const later = root.IslandGuide?.on(w); if (!later) { const a = root.IslandFeast?.action(w); if (a) return a; }
     { const a = root.IslandFarm?.action(w); if (a) return a; }
     { const a = root.IslandBelt?.use(w); if (a) return a; }
+    { const a = root.IslandGab?.action(w, true); if (a) return a; }
     let bi = -1, bd = TREE_NEAR; TREES.forEach((t, i) => { const d = Math.hypot(t.x - w.me.x, (t.y - 3 - w.me.y) * 1.2); if (d < bd) { bd = d; bi = i; } });
       const seat = freeSeat(w, w.me, 24), [fire, fd] = Object.keys(ITEMS).filter((k) => ITEMS[k].fire).map((k) => near(w, k, w.me, 26 + 8 * (ITEMS[k].w || 1) - 8)).filter(Boolean).map((i) => [i, Math.max(0, Math.hypot(i.x * T + 8 * (ITEMS[i.k].w || 1) - w.me.x, i.y * T + 12 - w.me.y) - 8 * ((ITEMS[i.k].w || 1) - 1))]).sort((a, b) => a[1] - b[1])[0] || [null, 99], sd = seat ? seat.d : 99, thing = sd <= fd ? (seat ? { k: "sit", s: seat, say: ITEMS[seat.it.k].soak ? "들어가기" : ITEMS[seat.it.k].lie?.only ? "눕기" : "앉기" } : null) : { k: "fire", it: fire, say: fire.on ? "불 끄기" : "불 켜기" };
     { const q = root.IslandGifts?.near(w); if (q && q.d <= Math.min(sd, fd, bd)) return root.IslandGifts.action(w, q); }
@@ -303,6 +304,7 @@ function gameCode(location) {
     if (mine("rod") && castSpot(w)) return { k: "cast", say: "낚시" };
     if (job) return job;
     if (bi >= 0) return { k: "shake", i: bi, say: "흔들기" };
+    { const a = root.IslandGab?.action(w); if (a) return a; }
     if (w.crew?.length) { const c = root.IslandCrew.near(w, 30); if (c) return c.first ? { k: "hi", say: "인사", to: c.p.name || "" } : { k: "hi", say: "인사", to: c.p.name || "", id: c.p.id }; }
     else if (w.pal?.on !== false && w.pal && Math.hypot(w.pal.x - w.me.x, w.pal.y - w.me.y) < 30 && !w.pal.rod) return { k: "hi", say: "인사" };
     if (w.bag["s_" + w.seed] > 0 && canPlant(w, cx, cy)) return { k: "plant", x: cx, y: cy, say: "심기" };
@@ -310,7 +312,7 @@ function gameCode(location) {
   }
   function act(w, rnd = Math.random) {
     const a = action(w); if (!a) return null;
-    if (a.k === "farm") root.IslandFarm.act(w, a); else if (a.k === "feast") root.IslandFeast.act(w, a); else if (a.k === "toy") root.IslandGifts.act(w, a); else if (a.k === "ok") w.show = null; else if (a.k === "drop") { const why = root.IslandMoves.drop(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "shake") shake(w, a.i, rnd); else if (a.k === "pick") pick(w, a.f, rnd); else if (a.k === "water") wet(w, a.f); else if (a.k === "cast") cast(w, rnd); else if (a.k === "chop" || a.k === "dig") root.IslandCraft.start(w, a); else if (a.k === "plant") plant(w, a.x, a.y); else if (a.k === "sit") sit(w, w.me, a.s); else if (a.k === "stand") w.me.sit = null; else if (a.k === "fire") { a.it.on = !a.it.on; w.ev.push({ k: "fire", on: a.it.on }); } else if (a.k === "hi") { if (a.id) root.IslandCrew.hi(w, a.id, rnd); else root.IslandPal?.hi(w, rnd); } else if (a.k === "meet") root.IslandTrip.meet(w); else if (a.k === "seek") root.IslandVisit.meet(w); else if (a.k === "enter") { const why = root.IslandHome.enter(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "visit") { const why = root.IslandHome.visit(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "inside") { const why = root.IslandHome.drop(w, a.at); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "lodge") { const why = root.IslandHome.call(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "nest") { const why = root.IslandNest.visit(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "greet") { const q = root.IslandLodge.talk(w); if (q) w.ev.push({ k: "greet", ...q }); } else if (a.k === "ware") w.ev.push({ k: "ware", id: a.id, c: a.c }); else if (a.k === "wear") w.ev.push({ k: "wear", do: a.do, slot: a.slot }); else if (a.k === "out") root.IslandHome.leave(w); else if (a.k === "pass") root.IslandHome.pass(w, a.d); else if (a.k === "leave" || a.k === "air" || a.k === "shop" || a.k === "box" || a.k === "stall" || a.k === "hall" || a.k === "onions") w.ev.push({ k: a.k }); else if (a.k === "bang") { const g = root.IslandRecipe.talk(w, rnd); if (g) w.ev.push({ k: "bang", ...g }); } else if (a.k === "skip") root.IslandCraft.skip(w); else if (a.k === "eat") root.IslandCook.eat(w, a.it); else if (a.k === "cook") { w.me.moving = false; w.ev.push({ k: "cook", it: a.it }); } else if (a.k === "prank") root.IslandBelt.start(w, a); else if (a.k === "shoot") root.IslandCraft.shoot(w); else if (a.k === "catch") root.IslandBugs.swing(w); else if (a.k === "craft") { w.me.moving = false; w.ev.push({ k: "craft", it: a.it }); }
+    if (a.k === "farm") root.IslandFarm.act(w, a); else if (a.k === "feast") root.IslandFeast.act(w, a); else if (a.k === "toy") root.IslandGifts.act(w, a); else if (a.k === "ok") w.show = null; else if (a.k === "drop") { const why = root.IslandMoves.drop(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "shake") shake(w, a.i, rnd); else if (a.k === "pick") pick(w, a.f, rnd); else if (a.k === "water") wet(w, a.f); else if (a.k === "cast") cast(w, rnd); else if (a.k === "chop" || a.k === "dig") root.IslandCraft.start(w, a); else if (a.k === "plant") plant(w, a.x, a.y); else if (a.k === "sit") sit(w, w.me, a.s); else if (a.k === "stand") w.me.sit = null; else if (a.k === "fire") { a.it.on = !a.it.on; w.ev.push({ k: "fire", on: a.it.on }); } else if (a.k === "hi") { if (a.id) root.IslandCrew.hi(w, a.id, rnd); else root.IslandPal?.hi(w, rnd); } else if (a.k === "meet") root.IslandTrip.meet(w); else if (a.k === "seek") root.IslandVisit.meet(w); else if (a.k === "enter") { const why = root.IslandHome.enter(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "visit") { const why = root.IslandHome.visit(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "inside") { const why = root.IslandHome.drop(w, a.at); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "lodge") { const why = root.IslandHome.call(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "nest") { const why = root.IslandNest.visit(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "greet") { const q = root.IslandLodge.talk(w); if (q) w.ev.push({ k: "greet", ...q }); } else if (a.k === "ware") w.ev.push({ k: "ware", id: a.id, c: a.c }); else if (a.k === "gab") w.ev.push({ k: "gab", id: a.id }); else if (a.k === "wear") w.ev.push({ k: "wear", do: a.do, slot: a.slot }); else if (a.k === "out") root.IslandHome.leave(w); else if (a.k === "pass") root.IslandHome.pass(w, a.d); else if (a.k === "leave" || a.k === "air" || a.k === "shop" || a.k === "box" || a.k === "stall" || a.k === "hall" || a.k === "onions") w.ev.push({ k: a.k }); else if (a.k === "bang") { const g = root.IslandRecipe.talk(w, rnd); if (g) w.ev.push({ k: "bang", ...g }); } else if (a.k === "skip") root.IslandCraft.skip(w); else if (a.k === "eat") root.IslandCook.eat(w, a.it); else if (a.k === "cook") { w.me.moving = false; w.ev.push({ k: "cook", it: a.it }); } else if (a.k === "prank") root.IslandBelt.start(w, a); else if (a.k === "shoot") root.IslandCraft.shoot(w); else if (a.k === "catch") root.IslandBugs.swing(w); else if (a.k === "craft") { w.me.moving = false; w.ev.push({ k: "craft", it: a.it }); }
     return a.k;
   }
   const today = (w) => w.day - (w.rest?.past?.n || 0);
@@ -368,7 +370,7 @@ function gameCode(location) {
     rest.clock = { v: 1, on: false, fresh: "yes" };
     return { v: VER, ...(rest.crew ? { min: 3 } : {}), game: "island", name: "", named: false, theme: themeOf(null, "aqua"), ground: lay.ground, items: lay.items, ...(obj(s.pal) ? { pal: who(s.pal) } : {}), day: 1, t: 71, bag: { s_yellow: 3, s_pink: 3, s_white: 3 }, dex: {}, flowers: [], trees: {}, drops: [], since: [], rest };
   }
-  const toSave = (w) => { if (w.in) root.IslandHome.keep(w); root.IslandCrew?.keep(w); const s = pack(w), H = (w.trip || w.in)?.home; if (w.in?.late > 0 && s.pal && !w.lead) s.pal = { ...s.pal, on: true };   return H ? { ...s, ground: H.ground, items: H.items, flowers: H.flowers, trees: H.trees, drops: H.drops, me: H.me, pal: s.pal && H.pal && !w.lead   ? { ...s.pal, x: H.pal.x, y: H.pal.y, dir: H.pal.dir } : s.pal } : s; };
+  const toSave = (w) => { if (w.in) root.IslandHome.keep(w); root.IslandCrew?.keep(w); const s = pack(w), H = (w.trip || w.in)?.home; if ((w.in?.late > 0 || w.in?.apart) && s.pal && !w.lead) s.pal = { ...s.pal, on: true };   return H ? { ...s, ground: H.ground, items: H.items, flowers: H.flowers, trees: H.trees, drops: H.drops, me: H.me, pal: s.pal && H.pal && !w.lead   ? { ...s.pal, x: H.pal.x, y: H.pal.y, dir: H.pal.dir } : s.pal } : s; };
   const minOf = (w) => Math.max(real(w) ? 6 : 0, root.IslandGlass?.need(w) || 0, root.IslandWear?.need(w) || 0  , root.IslandDraw?.need(w) || 0  , root.IslandGifts?.need(w) || 0, w.rest.wide ? 4 : 0, root.IslandCrew?.need(w) || 0, Object.keys(w.rest.moved || {}).length ? 2 : 0), pack = (w) => (root.IslandSeason?.keep(w), { v: VER, ...(minOf(w) ? { min: minOf(w) } : {})  , game: "island", name: w.name, named: w.named, look: w.look, theme: w.theme, ...(w.season === "winter" ? { season: "winter" } : {}), ...(w.snow === false ? { snow: false } : {}), pace: w.pace, ground: [...w.ground].map(([k, v]) => [k % COLS, Math.floor(k / COLS), v]), items: w.items.map(({ k, x, y, by, on, c }) => ({ k, x, y, by, ...(on ? { on: true } : {}), ...(c ? { c } : {}) })), pal: w.pal && root.IslandPal ? root.IslandPal.toSave(w.lead || w.pal)   : w.palSaved, day: w.day, t: real(w) ? root.IslandClock.saveT(w) : w.rest.past ? (w.rest.past.t = Math.round(w.t * 10) / 10, (w.rest.past.far = Math.round(w.rest.past.far * 1000) / 1000)) : Math.round(w.t * 10) / 10, me: { x: Math.round(w.me.x), y: Math.round(w.me.y), dir: w.me.dir }, bag: w.bag, dex: w.dex, seed: w.seed, flowers: w.flowers, trees: Object.fromEntries(w.trees.map((t, i) => [TREES[i].id, { n: t.n, day: t.day }])), since: (w.since || []).slice(-40), turn: w.turn || null, drops: w.drops.map((d) => ({ it: d.it, x: Math.round(d.x), y: Math.round(d.y) })), rest: short(w.rest) }), short = (rest) => {   const o = { ...rest }; for (const k of ["farm", "glass"]) if (typeof o[k]?.toJSON === "function") o[k] = o[k].toJSON(); return o; };
   const R = { CAN, real, much, widen, wideOf, WIDE, STRIDE, INDOOR, FITS, OUTSIDE, away, GEAR, homeTree, setTrees, caught, SETS, DYES, WARES, HAND, THINGS, more, colorsOf, owns, lie, lieAt, alone, use, shape, CHART, LATER, benchAt, seatAt, posOf, taken, sitters, seatsOf, freeSeat, sit, together, near, ISLE, edge, pondQ, water, turf, HOUSES, doorOf, PATHS, ITEMS, cantPut, put, recolor, wipe, firstLook, rebuild, key, cellsOf, THEMES, SEASONS, shown, PARTS, themeOf, cleanName, cleanLook, BODY, DV, T, COLS, ROWS, W, H, SEA, SAND, GRASS, MAP, cell, PIER, POND, onPier, TREES, ROCKS, SOLID, START, FRUITS, FLOWERS, FISH, DAY, LIGHT, BITE, REGROW, PACE, paceOf, blocked, move, step, newDay, today, shownOf, hourOf, isNight, plant, canPlant, wet, pick, flowerAt, shake, give, take, cast, castSpot, press, rollFish, action, act, ahead, create, toSave, keep, KEY, keyOf, readLinks, islandOf, linkRoom, roomKey, openRoom, copyIsland, VER, look };
   if (typeof module === "object" && module.exports) module.exports = R; else root.IslandRules = R;
@@ -896,13 +898,13 @@ function gameCode(location) {
   function keep(w) {
     const c = box(w); if (!c || !w.crew) return; const still = R.away(w), put = (p, st) => { const i = c.list.findIndex((s) => s.cid === p.cid), old = i >= 0 ? c.list[i] : {}, s = { ...old, cid: p.cid, name: p.name, tr: p.tr, look: p.look, bag: p.bag, st, came: Math.max(1, Math.floor(num(p.came, num(old.came, 1)))), ...(p.case ? { case: p.case } : {}) };
       if ((!still && !p.off) || !Number.isFinite(old.x)) { const on = !p.ride && !p.land; s.x = Math.round(on ? p.x : R.PIER.x + 16); s.y = Math.round(on ? p.y : R.PIER.y0 - 8); s.dir = p.dir; } if (i >= 0) c.list[i] = s; else c.list.push(s); };
-    for (const p of w.crew) put(p, p.st === "boat" ? "boat" : p.st === "leave" ? "sent" : "here"); if (w.lead && w.pal && !w.pal.ghost && saved(w, w.pal.cid)) put(w.pal, "here");
+    for (const p of w.crew) if (!p.tmp) put(p, p.st === "boat" ? "boat" : p.st === "leave" ? "sent" : "here"); if (w.lead && w.pal && !w.pal.ghost && saved(w, w.pal.cid)) put(w.pal, "here");
   }
   const first = (w) => w.lead || w.pal;
   const NS = () => (node ? require("./nest.js") : root.IslandNest), need = (w) => (box(w)?.list.length ? (NS()?.any(w) ? NS().NEED : NEED) : 0);
   const find = (w, cid) => (w.crew || []).find((p) => p.cid === cid) || null;
   const shown = (w, p) => (!R.away(w) || !!w.in?.mates?.includes(p)  ) && p.on && !p.off && !p.ride && !(p.wait > 0) && !(p.inn > 0)  ;
-  const bagged = (w, p) => (NS() ? !NS().done(w, p.cid) : p.came >= w.day);
+  const bagged = (w, p) => !p.tmp && (NS() ? !NS().done(w, p.cid) : p.came >= w.day);
   const calm = (w, p) => shown(w, p) && p.st === "here" && !p.land && !(p.sulk > 0);
   function near(w, max = 30) {
     const L = []; if (w.pal && w.pal.on !== false && !w.pal.rod) L.push(w.pal); for (const p of w.crew || []) if (calm(w, p) && !p.rod && !p.eat) L.push(p);
@@ -910,18 +912,18 @@ function gameCode(location) {
   }
   const HEAR = { in: 112  , out: 170  , side: 44  , max: 3  , step: 24  , stay: 6   };
   function whom(w, cur = "", on = () => true) {
-    if (!w.crew?.length || R.away(w)) return ""; const me = R.posOf(w.me), far = (p) => { const q = R.posOf(p); return Math.hypot(q.x - me.x, (q.y - me.y) * 1.1); }, p0 = w.pal, L = [];
+    if (!w.crew?.length || (R.away(w) && !w.in?.mates?.length)) return ""; const me = R.posOf(w.me), far = (p) => { const q = R.posOf(p); return Math.hypot(q.x - me.x, (q.y - me.y) * 1.1); }, p0 = w.pal, L = [];
     if (p0?.cid && p0.on !== false && !p0.off && !p0.ghost && !p0.ride && !(p0.wait > 0) && !(p0.inn > 0)) L.push(p0); for (const p of w.crew) if (p.cid && shown(w, p) && p.st === "here" && !p.land && (!(p.sulk > 0) || p.cid === cur)) L.push(p);
     const D = L.map((p) => ({ p, d: far(p) })).sort((a, b) => a.d - b.d), now = D.find((o) => o.p.cid === cur && o.d < HEAR.out), n = D.find((o) => o.d < HEAR.in && on(o.p)); if (!now || !n || n === now) return (now || n)?.p.cid || "";
     const at = w.talkAt, moved = !at || Math.hypot(at.x - me.x, at.y - me.y) > HEAR.step; return (moved && n.d < HEAR.side && now.d - n.d > 20 ? n : now).p.cid;
   }
   const talked = (w) => { const q = R.posOf(w.me); w.talkAt = { x: q.x, y: q.y }; };
   function heed(w, cids) { const me = R.posOf(w.me); for (const p of [w.pal, ...(w.crew || [])]) { if (!p || !cids.includes(p.cid) || p.sit || p.rod || p.ride || p.path?.length || p.task?.tool) continue; const x = me.x - p.x, y = me.y - p.y; p.dir = Math.abs(x) >= Math.abs(y) ? (x < 0 ? "l" : "r") : y < 0 ? "b" : "f"; if (p.crew && !p.task) p.idle = Math.max(p.idle || 0, HEAR.stay); } }
-  function hear(w, { must = "", talk = false, on = () => true } = {}) {
+  function hear(w, { must = "", talk = false, keep = [], on = () => true } = {}) {
     if (!w.crew?.length) return null; const me = R.posOf(w.me), was = talk ? w.hears || [] : [], all = [];
-    const p0 = w.pal; if (p0 && p0.on !== false && !p0.off && !p0.ghost && !p0.ride && !(p0.wait > 0) && !(p0.inn > 0) && p0.cid) all.push(p0); for (const p of w.crew) if (p.cid && shown(w, p) && p.st === "here" && !p.land && (!(p.sulk > 0) || p.cid === must)) all.push(p);
-    const far = (p) => { const q = R.posOf(p); return Math.hypot(q.x - me.x, (q.y - me.y) * 1.1); }, rank = (p) => (p.cid === must ? 0 : was.includes(p.cid) ? 1 : 2);
-    const got = all.map((p) => ({ p, d: far(p) })).filter(({ p, d }) => p.cid === must || (d < HEAR.in && on(p)) || (was.includes(p.cid) && d < HEAR.out)).sort((a, b) => rank(a.p) - rank(b.p) || a.d - b.d).slice(0, HEAR.max).map((o) => o.p);
+    const p0 = w.pal; if (p0 && p0.on !== false && !p0.off && !p0.ghost && !p0.ride && !(p0.wait > 0) && !(p0.inn > 0) && p0.cid) all.push(p0); for (const p of w.crew) if (p.cid && shown(w, p) && p.st === "here" && !p.land && (!(p.sulk > 0) || p.cid === must || keep.includes(p.cid))) all.push(p);
+    const far = (p) => { const q = R.posOf(p); return Math.hypot(q.x - me.x, (q.y - me.y) * 1.1); }, rank = (p) => (p.cid === must ? 0 : keep.includes(p.cid) ? .5 : was.includes(p.cid) ? 1 : 2);
+    const got = all.map((p) => ({ p, d: far(p) })).filter(({ p, d }) => p.cid === must || keep.includes(p.cid) || (d < HEAR.in && on(p)) || (was.includes(p.cid) && d < HEAR.out)).sort((a, b) => rank(a.p) - rank(b.p) || a.d - b.d).slice(0, HEAR.max).map((o) => o.p);
     return (w.hears = all.filter((p) => got.includes(p)).map((p) => p.cid));
   }
   function hi(w, id, rnd = Math.random) { const p = (w.crew || []).find((q) => q.id === id); if (!p || !calm(w, p)) return false; as(w, p, () => P.hi(w, rnd)); return true; }
@@ -958,6 +960,17 @@ function gameCode(location) {
     if (w.pal?.on && !w.pal.ghost && !w.pal.sit && w.crew.some((p) => shown(w, p))) { ashore(w, w.pal, rnd); offPier(w, w.pal, rnd); if (!w.pal.rod && !w.pal.show && !w.pal.task?.tool && !(["follow", "come", "gift", "hi", "sit", "lie", "soak"].includes(w.pal.task?.k) && Math.hypot(w.pal.x - w.me.x, w.pal.y - w.me.y) < 44)) shoo(w, w.pal, Z); }
     apart(w, dt);
   }
+  function indoors(w, dt, rnd = Math.random) {
+    const L = (w.in.mates = w.in.mates.filter((p) => w.crew?.includes(p) && !p.off)); if (!L.length) return; const Z = roomZones(w); company(w, dt, rnd); chat(w, dt, rnd);
+    for (const p of L) { if (p.emoT > 0 && (p.emoT -= dt) <= 0) p.emo = null; if (root.IslandBelt?.folk(w, p, dt)) continue; if (p.eat) { p.moving = false; continue; } as(w, p, () => P.step(w, dt, rnd)); shoo(w, p, Z); }
+    if (w.pal?.on && !w.pal.sit && !w.pal.show && !["hi", "gift", "sit", "lie"].includes(w.pal.task?.k)) shoo(w, w.pal, Z); apart(w, dt);
+    const v = 36 * dt; L.forEach((p, i) => { if (p.sit || p.moving || p.path.length || p.eat || p.daze > 0 || p.task?.k === "hi") return; for (const a of [w.pal?.on ? w.pal : null, ...L.slice(0, i)]) { if (!a || a.sit || a.moving || Math.abs(p.x - a.x) >= 17 || Math.abs(p.y - a.y) >= 27) continue; p.aside ||= p.x < a.x || (p.x === a.x && p.x < w.me.x) ? -1 : 1; for (const d of [p.aside, -p.aside]) if (!R.blocked(p.x + d * 6, p.y, w)) { p.aside = d; p.x += d * v; p.walk += v; p.dir = d > 0 ? "r" : "l"; return; } } p.aside = 0; });
+  }
+  function roomZones(w) {
+    if (w.in.zoneAt === w.in.at) return w.in.zones; const H = node ? require("./home.js") : root.IslandHome, I = node ? require("./inside.js") : root.IslandInside, h = w.rest.home, at = w.in.at, D = H.doors(h, at), X = H.AT.x * T, Y = H.AT.y * T, Z = [], add = (x, y, a = 14, b = 12) => Z.push({ x: x - a, y: y - b, w: a * 2, h: b * 2 }), Q = I.ROOMS[at];
+    for (const d of ["out", "left", "right"]) if (D[d]) { const s = H.spot(h, at, d); add(s.x, s.y + (d === "out" ? 4 : 0), 17, 14); } if (Q) for (const [x, y] of [...Object.values(Q.stand || {}), ...(Q.stands || []).map((s) => s.at)]) add(X + x, Y + y); w.in.zoneAt = at; return (w.in.zones = Z);
+  }
+  function twin(w, f) { if (!f?.cid || f.on === false || f.ghost) return null; const p = Object.assign(person(w, { ...P.toSave(f), cid: f.cid, name: f.name, x: f.x, y: f.y }), { tr: f.tr, look: f.look, bag: f.bag, x: f.x, y: f.y, dir: f.dir, st: "here", tmp: true }); w.crew.push(p); return p; }
   const SOFT = new Set(["follow", "come", "play", "rest", "tend", "hi"]), goal = (q) => (q.path?.length ? q.path[q.path.length - 1] : q), drop = (p, rnd) => { Object.assign(p, { task: null, rod: null, show: null, path: [], moving: false, idle: 1 + rnd() * 2, seen: null }); };
   function clash(w, p, rnd, Z = []) {
     const t = p.task; if (!t || SOFT.has(t.k) || t.k === "sit"  ) { p.seen = t; return; } const g = goal(p); if (t !== p.seen && inZone(Z, g.x, g.y)) { drop(p, rnd); return; }   const hit = (q) => q && q !== p && q.on !== false && q.task && !SOFT.has(q.task.k) && q.task.k !== "sit" && Math.hypot(goal(q).x - g.x, goal(q).y - g.y) < 20;
@@ -1070,7 +1083,7 @@ function gameCode(location) {
   function call(w, cid) { const s = saved(w, cid); if (!s || s.st !== "sent" || R.away(w) || find(w, cid) || lives(w, cid)) return false; s.st = "boat"; s.back = w.day; const p = person(w, s); w.crew.push(p); sail(w, p, w.boats.filter((b) => !b.out && b.who?.ride).length * GAP); if (w.cast0) p.off = false; return true; }
   const mine = (w, cid) => !!cid && (first(w)?.cid === cid || w.pal?.cid === cid || !!saved(w, cid));
   const sent = (w) => (box(w)?.list || []).filter((s) => s.st === "sent" && !lives(w, s.cid));
-  const X = { MAXN, HOLD, early, NEAR0, NEED, NO, WAVE, CASES, open, keep, first, need, find, saved, shown, bagged, calm, near, hi, HEAR, hear, whom, talked, heed, zones, inZone, sync, boot, attend, stand, lead, send, call, sent, mine, lives, visits, folk, turns, meet, together, SEAT, seats, company, table, pairSeat, chat, stand1, SIDE, TURN, step, as, leave, sail, dock, deck };
+  const X = { indoors, roomZones, twin, MAXN, HOLD, early, NEAR0, NEED, NO, WAVE, CASES, open, keep, first, need, find, saved, shown, bagged, calm, near, hi, HEAR, hear, whom, talked, heed, zones, inZone, sync, boot, attend, stand, lead, send, call, sent, mine, lives, visits, folk, turns, meet, together, SEAT, seats, company, table, pairSeat, chat, stand1, SIDE, TURN, step, as, leave, sail, dock, deck };
   root.IslandCrew = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
@@ -1597,7 +1610,7 @@ function gameCode(location) {
       Object.assign(p, { x: b.me.x, y: b.me.y, dir: "f", moving: false, path: [], home: false, bed: false, idle: 1 }); if (b.bye > 0) { if ((b.bye -= dt) <= 0) pack(w); return; } if (!day) { pack(w); return; }
       const was = b.t, one = N.beat * N.hits + N.rest; b.t += dt; for (let i = 0; i < N.hits; i++) { const t = i * N.beat + N.up; if (Math.floor((was - t) / one) < Math.floor((b.t - t) / one)) w.ev.push({ k: "tok", x: b.x, y: b.y, far: Math.hypot(b.x - w.me.x, b.y - w.me.y) }); } return;
     }
-    if (!r.bang || r.bang.done || !day || w.tour || (w.bangT = (w.bangT || 0) - dt) > 0) return; w.bangT = N.again;
+    if (!r.bang || r.bang.done || !day || w.tour || w.gab   || (w.bangT = (w.bangT || 0) - dt) > 0) return; w.bangT = N.again;
     const H = w.rest.folk.homes.map((x) => x.id), others = H.filter((x) => x !== r.bang.id); for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
     for (const id of [...(H.includes(r.bang.id) ? [r.bang.id] : []), ...others]) { const q = spotOf(w, id); if (!q) continue; r.bang.id = r.who = id; w.bang = { ...q, id, t: 0, at: home(w, id) }; const p = w.folks.find((x) => x.id === id); if (p) Object.assign(p, { x: q.me.x, y: q.me.y, dir: "f", home: false }); R.rebuild(w); w.bang.rev = w.rev; return; }
   }
@@ -1895,7 +1908,7 @@ function gameCode(location) {
   const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, F = node ? require("./folk.js") : root.IslandFolk;
   const { T, COLS, ROWS } = R, N = { cost: 3000, trees: 8, rocks: 4 }, hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const is = (w) => !!w.rest.wide;
-  const cant = (w) => (is(w) ? "벌써 넓혔어요" : w.trip ? "우리 섬에 돌아가서 넓혀요" : w.in ? "밖에 나가서 넓혀요" : w.lift ? "들고 있는 것을 내려놓고 넓혀요" : (w.rest.purse?.c || 0) < N.cost ? "조가비가 모자라요" : "");
+  const cant = (w) => (is(w) ? "벌써 넓혔어요" : w.trip ? "우리 섬에 돌아가서 넓혀요" : w.in ? "밖에 나가서 넓혀요" : w.lift ? "들고 있는 거 내려놓고 넓혀요" : (w.rest.purse?.c || 0) < N.cost ? "조가비가 모자라요" : "");
   const people = (w) => [w.me, w.pal, w.lead, ...(w.crew || []), ...(w.folks || [])].filter(Boolean);
   function pick(w, old, nT, nR) {
     const g = (x, y) => R.cell(x, y) === R.GRASS, land = (x, y) => R.cell(x, y) !== R.SEA, was = (x, y) => old[y * COLS + x], busy = (x, y) => { const k = R.key(x, y); return w.at.has(k) || w.under.has(k) || w.ground.has(k) || w.flowers.some((f) => f.x === x && f.y === y) || !!root.IslandFarm?.at(w, x, y); };
@@ -1996,10 +2009,10 @@ function gameCode(location) {
     if (w.pal?.cid === cid) return H().visit(w, l);
     const p = w.crew.find((q) => q.cid === cid), no = H().cant(w); if (no) return no; if (p.sulk > 0) return `${n}${josa(n)} 삐져 있어요`; if (!(p.inn > 0) && Math.hypot(p.x - w.me.x, p.y - w.me.y) >= H().N.near) { C().as(w, p, () => P.order(w, "come")); return `${n}${end(n) ? "과" : "와"} 같이 들어가요. 지금 부를게요`; }
     p.inn = 0; p.homing = false; Object.assign(p, { path: [], task: null, rod: null, show: null, moving: false, meet: null, eat: null });
-    C().stand1(p); const was = { pal: w.pal, lead: w.lead, p }; for (const q of [w.pal]) if (q) Object.assign(q, { task: null, path: [], rod: null, show: null, moving: false, sit: null }); w.crew.splice(w.crew.indexOf(p), 1); w.lead = w.lead || w.pal; w.pal = Object.assign(P.create(w, { ...s, name: p.name, cid, tr: p.tr, look: p.look, bag: p.bag, x: w.me.x, y: w.me.y, dir: p.dir, on: true }), { x: w.me.x + 4, y: w.me.y, came: p.came, case: p.case, stand: true, host: true }); w.hosted = was;
+    C().stand1(p); const was = { pal: w.pal, lead: w.lead, p }, f = w.pal, beside = f && f.on !== false && !f.ghost && !f.rod && Math.hypot(f.x - w.me.x, f.y - w.me.y) < H().N.near  ; for (const q of [w.pal]) if (q) Object.assign(q, { task: null, path: [], rod: null, show: null, moving: false, sit: null }); w.crew.splice(w.crew.indexOf(p), 1); w.lead = w.lead || w.pal; w.pal = Object.assign(P.create(w, { ...s, name: p.name, cid, tr: p.tr, look: p.look, bag: p.bag, x: w.me.x, y: w.me.y, dir: p.dir, on: true }), { x: w.me.x + 4, y: w.me.y, came: p.came, case: p.case, stand: true, host: true }); w.hosted = was; if (beside) was.twin = C().twin(w, f);
     const why = H().visit(w, l); if (why) out(w); return why;
   }
-  function out(w) { const o = w.hosted; if (!o) return; w.hosted = null; const g = w.pal, p = o.p; if (g?.host) { Object.assign(p, { bag: g.bag, look: g.look, tr: g.tr, name: g.name, x: g.x, y: g.y, dir: g.dir, idle: 1.5, path: [], task: null }); if (!g.on && o.pal) o.pal.on = false; } w.pal = o.pal; w.lead = o.lead; if (!w.crew.includes(p)) w.crew.push(p); if (w.pal && !w.in && w.pal.on !== false && R.blocked(w.pal.x, w.pal.y, w)) free(w); }
+  function out(w) { const o = w.hosted; if (!o) return; w.hosted = null; const g = w.pal, p = o.p, t = o.twin; if (t) { w.crew.splice(w.crew.indexOf(t), 1); Object.assign(o.pal, { bag: t.bag, look: t.look, tr: t.tr }); } if (g?.host) { Object.assign(p, { bag: g.bag, look: g.look, tr: g.tr, name: g.name, x: g.x, y: g.y, dir: g.dir, idle: 1.5, path: [], task: null }); if (!g.on && o.pal) o.pal.on = false; } w.pal = o.pal; w.lead = o.lead; if (!w.crew.includes(p)) w.crew.push(p); if (w.pal && !w.in && w.pal.on !== false && R.blocked(w.pal.x, w.pal.y, w)) free(w); }
   const end = (s) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }, josa = (n) => (end(n) ? "은" : "는");
   function paint(w, cid, part) { const s = rec(w, cid); if (!obj(s?.home)) return false; for (const k of ["roof", "door"]) if (COLORS.includes(part[k])) s.home[k] = part[k]; w.rev++; return true; }
   function clear(w, cid) { const s = rec(w, cid); if (!s?.home || s.st !== "sent" || R.away(w)) return false; delete s.home; w.nest0?.was.delete(cid); F().lots(w); return true; }
@@ -2104,7 +2117,7 @@ function gameCode(location) {
     for (let i = 0; i < 300 && rocks.length < 3; i++) { const x = Math.round(isle.x + (r() * 2 - 1) * isle.rx), y = Math.round(isle.y + (r() * 2 - 1) * isle.ry); if (way(x) || !far([...trees, ...rocks], x, y, 40) || ![[0, 0], [-16, 0], [16, 0], [0, 10], [0, -14]].every(([a, b]) => !S.water(x + a, y + b))) continue; rocks.push({ x, y, ...(rocks.length ? {} : { big: true }) }); }
     return { id: "s" + seed, name: f.name, isle, pond, trees: trees.map((t, i) => ({ ...t, id: "a" + (i + 1) })), rocks, houses: [], fruit, flower: FLOWERS[Math.floor(r() * FLOWERS.length)] };
   }
-  const cant = (w) => (w.trip ? "벌써 다른 섬이에요" : w.lift ? "들고 있는 것을 내려놓고 가요" : w.fish || w.show ? "낚시를 마치고 가요" : !F.tickets(w) ? "비행기표가 없어요" : "");
+  const cant = (w) => (w.trip ? "벌써 다른 섬이에요" : w.lift ? "들고 있는 거 내려놓고 가요" : w.fish || w.show ? "낚시를 마치고 가요" : !F.tickets(w) ? "비행기표가 없어요" : "");
   const stand = (w, x, y) => { for (let r = 0; r < 90; r += 3) for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6, p = { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r }; if (!R.blocked(p.x, p.y, w)) return p; } return { x: R.START.x, y: R.START.y }; };
   const calm = (w) => { for (const p of [w.me, w.pal]) if (p) { p.sit = null; p.moving = false; } if (w.pal) Object.assign(w.pal, { task: null, path: [], rod: null, idle: 1.5 }); w.me.sp = 0; w.fish = null; };
   function go(w, { cards = [], rnd = Math.random } = {}) {
@@ -2151,32 +2164,39 @@ function gameCode(location) {
   const calm = (w) => { for (const p of [w.me, w.pal]) if (p) { p.sit = null; p.moving = false; } if (w.pal) Object.assign(w.pal, { task: null, path: [], rod: null, show: null, idle: 1.2 }); w.me.sp = 0; w.fish = null; };
   const stand = (w, q) => { for (let r = 0; r < 120; r += 4) for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8, p = { x: q.x + Math.cos(a) * r, y: q.y + Math.sin(a) * r }; if (!R.blocked(p.x, p.y, w)) return p; } return { x: q.x, y: q.y }; };
   const beside = (w) => { const m = w.me, q = [[24, 2], [-24, 2], [0, 27], [24, 14], [-24, 14]].map(([a, b]) => ({ x: m.x + a, y: m.y + b })).find((q) => !R.blocked(q.x, q.y, w)); return q || stand(w, { x: m.x + 24, y: m.y + 4 }); };
+  const party = (w, close, most = close || !w.pal?.on ? 1 : 2) => (w.crew?.length ? GL().beside(w).slice(0, w.pal?.on ? most : 2) : []);
+  function settle(w, p, close, mates) {
+    if (p) { if (close) Object.assign(p, beside(w), { dir: "f" }); else { p.on = false; if (mates?.length && w.in.at !== "glass") w.in.apart = true; else w.in.late = N.late; } }
+    if (mates?.length) { w.in.mates = mates; row(w); }
+  }
+  const hid = (w, o) => [...(w.in.den?.solid || []), ...w.items.filter((i) => !R.ITEMS[i.k]?.flat).map((i) => ({ x: i.x * T, y: i.y * T, w: (R.ITEMS[i.k]?.w || 1) * T, h: T }))].some((s) => o.x > s.x - 10 && o.x < s.x + s.w + 10 && s.y + s.h > o.y && s.y - o.y < 22);
+  const row = (w) => { const L = [w.me, w.pal?.on ? w.pal : null].filter(Boolean); w.in.mates.forEach((q, i) => { const A = [[-30, 20], [34, 20], [-34, 40], [36, 40], [4, 48], [-30, 6], [40, 6]], at = [...(i ? [A[1], A[0]] : [A[0], A[1]]), ...A.slice(2)].map(([x, y]) => ({ x: w.me.x + x, y: w.me.y + y })), free = (o) => !R.blocked(o.x, o.y, w) && L.every((p) => Math.hypot(p.x - o.x, p.y - o.y) > 22), s = at.find((o) => free(o) && !hid(w, o)) || at.find(free) || stand(w, at[0]); Object.assign(q, s, { dir: "f", task: null, path: [], rod: null, show: null, sit: null, meet: null, homing: false, moving: false, idle: 0.8 + i }); L.push(q); }); };
   function load(w, at) { const h = w.rest.home, r = w.in.den || h.rooms[at]; w.in.at = at; R.use(mapOf(h, at)); w.items = r.items.map((i) => ({ ...i, x: i.x + AT.x, y: i.y + AT.y })); w.ground = new Map(); w.drops = []; w.flowers = []; w.trees = []; w.lots = []; w.folks = []; w.bugs = []; w.at = w.under = null; R.rebuild(w); }
   const front = (i) => { const d = R.doorOf(R.HOUSES[i]); return { x: d.x, y: d.y + 5 }; };
-  const cant = (w) => (w.in ? "벌써 집 안이에요" : w.trip ? "우리 섬에 돌아가서 들어가요" : w.lift ? "들고 있는 것을 내려놓고 들어가요" : w.fish || w.show || w.tool ? "하던 일을 마치고 들어가요" : "");
+  const cant = (w) => (w.in ? "벌써 집 안이에요" : w.trip ? "우리 섬에 돌아가서 들어가요" : w.lift ? "들고 있는 거 내려놓고 들어가요" : w.fish || w.show || w.tool ? "하던 일을 마치고 들어가요" : "");
   function enter(w) {
-    const no = cant(w); if (no) return no; const p = w.pal?.on ? w.pal : null, close = p && Math.hypot(p.x - w.me.x, p.y - w.me.y) < N.near; calm(w); open(w); const home = JSON.parse(JSON.stringify(R.toSave(w))), d = front(0); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" };
-    w.in = { at: "main", home }; load(w, "main"); Object.assign(w.me, stand(w, spot(w.rest.home, "main", "out")), { dir: "f" }); if (p) { if (close) Object.assign(p, beside(w), { dir: "f" }); else { p.on = false; w.in.late = N.late; } } w.ev.push({ k: "indoors" }); return "";
+    const no = cant(w); if (no) return no; const p = w.pal?.on ? w.pal : null, close = p && Math.hypot(p.x - w.me.x, p.y - w.me.y) < N.near, mates = party(w, close); calm(w); open(w); const home = JSON.parse(JSON.stringify(R.toSave(w))), d = front(0); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" };
+    w.in = { at: "main", home }; load(w, "main"); Object.assign(w.me, stand(w, spot(w.rest.home, "main", "out")), { dir: "f" }); settle(w, p, close, mates); w.ev.push({ k: "indoors" }); return "";
   }
   function drop(w, at) {
-    const l = w.lots?.find((x) => x.k === at), no = cant(w) || IN().why(w, at); if (no) return no; const mates = at === "glass" ? (GL().fit(w), GL().beside(w)) : null, p = w.pal?.on ? w.pal : null, close = p && Math.hypot(p.x - w.me.x, p.y - w.me.y) < N.near; calm(w); const d = IN().front(l), home = JSON.parse(JSON.stringify(R.toSave(w))); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" };
-    w.in = { at, home, den: IN().room(w, at) }; load(w, at); Object.assign(w.me, stand(w, spot(null, at, "out")), { dir: "f" }); if (p) { if (close) Object.assign(p, beside(w), { dir: "f" }); else { p.on = false; w.in.late = N.late; } } if (mates?.length) { w.in.mates = mates; mates.forEach((q, i) => Object.assign(q, stand(w, { x: w.me.x + (i ? 34 : -30), y: w.me.y + 20 }), { dir: "f", task: null, path: [], rod: null, show: null, sit: null, moving: false, idle: 0.8 + i })); } w.ev.push({ k: "indoors", at }); return "";
+    const l = w.lots?.find((x) => x.k === at), no = cant(w) || IN().why(w, at); if (no) return no; const p = w.pal?.on ? w.pal : null, close = p && Math.hypot(p.x - w.me.x, p.y - w.me.y) < N.near, mates = at === "glass" ? (GL().fit(w), GL().beside(w)) : party(w, close); calm(w); const d = IN().front(l), home = JSON.parse(JSON.stringify(R.toSave(w))); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" };
+    w.in = { at, home, den: IN().room(w, at) }; load(w, at); Object.assign(w.me, stand(w, spot(null, at, "out")), { dir: "f" }); settle(w, p, close, mates); w.ev.push({ k: "indoors", at }); return "";
   }
   function refit(w) { load(w, w.in.at); }
   function call(w, id, rnd = Math.random) {
-    const L = LD(), no = cant(w) || L.why(w, id); if (no) return no; const p = w.pal?.on ? w.pal : null, close = p && Math.hypot(p.x - w.me.x, p.y - w.me.y) < N.near; calm(w); const d = L.front(L.lot(w, id)), home = JSON.parse(JSON.stringify(R.toSave(w))); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" };
-    w.in = { at: "villa", home, den: L.room(w, id), who: id }; load(w, "villa"); L.greet(w, rnd); Object.assign(w.me, stand(w, spot(null, "villa", "out")), { dir: "f" }); if (p) { if (close) Object.assign(p, beside(w), { dir: "f" }); else { p.on = false; w.in.late = N.late; } } w.ev.push({ k: "indoors", at: "villa", id }); return "";
+    const L = LD(), no = cant(w) || L.why(w, id); if (no) return no; const p = w.pal?.on ? w.pal : null, close = p && Math.hypot(p.x - w.me.x, p.y - w.me.y) < N.near, mates = party(w, close); calm(w); const d = L.front(L.lot(w, id)), home = JSON.parse(JSON.stringify(R.toSave(w))); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" };
+    w.in = { at: "villa", home, den: L.room(w, id), who: id }; load(w, "villa"); L.greet(w, rnd); Object.assign(w.me, stand(w, spot(null, "villa", "out")), { dir: "f" }); settle(w, p, close, mates); w.ev.push({ k: "indoors", at: "villa", id }); return "";
   }
   function visit(w, l = null  ) {
     const no = cant(w); if (no) return no; const p = w.pal, n = p?.name || "상대", c = n.charCodeAt(n.length - 1) - 0xac00, and = n + (c >= 0 && c < 11172 && c % 28 ? "과" : "와"); if (!p?.on) return "지금은 혼자 놀고 있어서 못 들어가요"; if (Math.hypot(p.x - w.me.x, p.y - w.me.y) >= N.near) { (node ? require("./pal.js") : root.IslandPal).order(w, "come"); return `${and} 같이 들어가요. 지금 부를게요`; }
-    calm(w); const home = JSON.parse(JSON.stringify(R.toSave(w))), d = l ? { x: l.door.x, y: l.door.y + 5 } : front(1); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" }; w.in = { at: "pal", home, den: DN().room(w), who: DN().keyOf(w) }; load(w, "pal"); Object.assign(w.me, stand(w, spot(null, "pal", "out")), { dir: "f" }); Object.assign(p, beside(w), { dir: "f" }); w.ev.push({ k: "indoors", at: "pal" }); return "";
+    const mates = w.hosted?.twin ? [w.hosted.twin]   : party(w, true); calm(w); const home = JSON.parse(JSON.stringify(R.toSave(w))), d = l ? { x: l.door.x, y: l.door.y + 5 } : front(1); home.me = { x: Math.round(d.x), y: Math.round(d.y), dir: "f" }; w.in = { at: "pal", home, den: DN().room(w), who: DN().keyOf(w) }; load(w, "pal"); Object.assign(w.me, stand(w, spot(null, "pal", "out")), { dir: "f" }); settle(w, p, true, mates); w.ev.push({ k: "indoors", at: "pal" }); return "";
   }
   function arrive(w) { if (!(w.in?.late > 0)) return false; w.in.late = 0; if (!w.pal) return false; w.pal.on = true; Object.assign(w.pal, stand(w, spot(w.rest.home, w.in.at, doors(w.rest.home, w.in.at).out ? "out" : w.in.at === "left" ? "right" : "left")), { dir: "f", task: null, path: [], idle: 0.8 }); w.ev.push({ k: "palin" }); return true; }
-  function step(w, dt, rnd = Math.random) { IN().step(w); if (w.in?.at === "glass") GL().step(w, dt, rnd); if (w.in?.at === "wear") root.IslandTailors?.step(w, dt, rnd); LD().step(w, dt, rnd); if (w.in?.at === "pal" && (!w.pal?.on || DN().keyOf(w) !== w.in.who)) { leave(w); return; }   if (!(w.in?.late > 0)) return; if (w.pal?.on) { w.in.late = 0; return; } if ((w.in.late -= dt) <= 0) { w.in.late = 1; arrive(w); } }
-  function pass(w, d) { if (!w.in || w.lift || !doors(w.rest.home, w.in.at)[d] || d === "out") return false; calm(w); keep(w); const to = w.in.at === "main" ? d : "main"; load(w, to); Object.assign(w.me, stand(w, spot(w.rest.home, to, d === "left" ? "right" : "left")), { dir: d === "left" ? "l" : "r" }); if (w.pal?.on) Object.assign(w.pal, beside(w), { dir: w.me.dir }); w.ev.push({ k: "room", at: to }); return true; }
+  function step(w, dt, rnd = Math.random) { IN().step(w); if (w.in?.at === "glass") GL().step(w, dt, rnd); else if (w.in?.mates) (node ? require("./crew.js") : root.IslandCrew).indoors(w, dt, rnd); if (w.in?.apart && w.pal?.on) { w.in.apart = false; w.in.late = 1; arrive(w); }   if (w.in?.at === "wear") root.IslandTailors?.step(w, dt, rnd); LD().step(w, dt, rnd); if (w.in?.at === "pal" && (!w.pal?.on || DN().keyOf(w) !== w.in.who)) { leave(w); return; }   if (!(w.in?.late > 0)) return; if (w.pal?.on) { w.in.late = 0; return; } if ((w.in.late -= dt) <= 0) { w.in.late = 1; arrive(w); } }
+  function pass(w, d) { if (!w.in || w.lift || !doors(w.rest.home, w.in.at)[d] || d === "out") return false; calm(w); keep(w); const to = w.in.at === "main" ? d : "main"; load(w, to); Object.assign(w.me, stand(w, spot(w.rest.home, to, d === "left" ? "right" : "left")), { dir: d === "left" ? "l" : "r" }); if (w.pal?.on) Object.assign(w.pal, beside(w), { dir: w.me.dir }); if (w.in.mates) row(w); w.ev.push({ k: "room", at: to }); return true; }
   function leave(w) {
-    if (!w.in) return false; if (w.lift) return false; calm(w); const mates = w.in.mates || [], from = w.in.at === "villa" && w.in.who, late = w.in.late > 0, save = JSON.stringify(R.toSave(w)); w.in = null; R.use(null); const h = R.create(save); for (const k of ["items", "ground", "flowers", "trees", "drops"]) w[k] = h[k]; w.at = w.under = null; w.lots = []; w.folks = []; w.bugs = []; if (late && w.pal) w.pal.on = true;
-    Object.assign(w.me, { x: h.me.x, y: h.me.y, dir: "f" }); R.rebuild(w); F().open(w); { const q = from && w.folks.find((o) => o.id === from); if (q) Object.assign(q, { home: true, stay: 8 }); }   Object.assign(w.me, stand(w, w.me)); if (w.pal) Object.assign(w.pal, beside(w), { dir: "f" }); (node ? require("./nest.js") : root.IslandNest)?.out(w); mates.forEach((q, i) => Object.assign(q, stand(w, { x: w.me.x + (i ? 36 : -32), y: w.me.y + 14 }), { dir: "f", task: null, path: [], moving: false, idle: 1 + i }));   w.ev.push({ k: "outdoors" }); return true;
+    if (!w.in) return false; if (w.lift) return false; calm(w); let mates = w.in.mates || []; const apart = w.in.apart, from = w.in.at === "villa" && w.in.who, late = w.in.late > 0, save = JSON.stringify(R.toSave(w)); w.in = null; R.use(null); const h = R.create(save); for (const k of ["items", "ground", "flowers", "trees", "drops"]) w[k] = h[k]; w.at = w.under = null; w.lots = []; w.folks = []; w.bugs = []; if ((late || apart) && w.pal) w.pal.on = true;
+    Object.assign(w.me, { x: h.me.x, y: h.me.y, dir: "f" }); R.rebuild(w); F().open(w); { const q = from && w.folks.find((o) => o.id === from); if (q) Object.assign(q, { home: true, stay: 8 }); }   Object.assign(w.me, stand(w, w.me)); if (w.pal && !apart  ) Object.assign(w.pal, beside(w), { dir: "f" }); (node ? require("./nest.js") : root.IslandNest)?.out(w); mates = mates.map((q) => (q.tmp ? w.pal : q)); mates.forEach((q, i) => Object.assign(q, stand(w, { x: w.me.x + (i ? 36 : -32), y: w.me.y + 14 }), { dir: "f", task: null, path: [], moving: false, idle: 1 + i }));   w.ev.push({ k: "outdoors" }); return true;
   }
   function action(w) {
     if (!w.in) return null; if (w.lift || w.me.sit) return null; const h = w.rest.home, at = w.in.at, D = doors(h, at), m = w.me; if (D.out) { const s = spot(h, at, "out"); if (Math.abs(m.x - s.x) < 17 && m.y < AT.y * T + 22) return { k: "out", say: "나가기" }; }
@@ -2190,8 +2210,8 @@ function gameCode(location) {
   function paint(w, k, c = 0) { const r = room(w), f = R.FITS[k]; if (!r || !f || guest(w)) return false; const v = color(k, c); if (f.paper) { if (r[f.paper].k === f.n && r[f.paper].c === v) return false; r[f.paper] = { k: f.n, c: v }; } else if (f.door) { if (r.door === v) return false; r.door = v; } else return false; return touch(w, { k: "put", it: k, wall: true }); }
   function dyeHang(w, x, c) { const q = hangAt(w, x); if (!q || guest(w)) return false; q.c = color(q.k, c); return touch(w, { k: "put", it: q.k, wall: true }); }
   function plan(w) { const h = w.rest.home?.rooms ? w.rest.home : open(w); return { size: N.size[h.n], sides: h.sides, main: h.n < N.size.length - 1 ? { cost: N.cost[h.n + 1], to: N.size[h.n + 1] } : null, side: h.sides < 2 ? { cost: N.side, name: NAME[SIDES[h.sides]] } : null, wait: h.grew === w.day && !root.IslandClock?.isFirst(w)   }; }
-  const cantGrow = (w, what) => { if (what !== "main" && what !== "side") return "그런 것은 없어요"; if (guest(w)) return "내 집에 돌아가서 넓혀요"; const p = plan(w), q = p[what]; return !q ? "다 넓혔어요" : p.wait ? "내일 아침부터 더 넓힐 수 있어요" : w.lift ? "들고 있는 것을 내려놓고 넓혀요" : (w.rest.purse?.c || 0) < q.cost ? "조가비가 모자라요" : ""; };
-  function grow(w, what) { const no = cantGrow(w, what); if (no) return no; const h = w.rest.home, cost = plan(w)[what].cost; if (w.in) keep(w); w.rest.purse.c -= cost; h.grew = w.day; if (what === "main") h.n++; else { h.sides++; h.rooms[SIDES[h.sides - 1]] = blank(SIDES[h.sides - 1]); } if (w.in) { const who = [w.me, w.pal], sat = who.map((p) => p?.sit && [w.items.indexOf(p.sit.it), p.sit]); load(w, w.in.at); who.forEach((p, i) => { if (sat[i] && w.items[sat[i][0]]) p.sit = { ...sat[i][1], it: w.items[sat[i][0]] }; }); w.in.rev = (w.in.rev || 0) + 1; } w.ev.push({ k: "grown", what, n: h.n, cost }); return ""; }
+  const cantGrow = (w, what) => { if (what !== "main" && what !== "side") return "그런 것은 없어요"; if (guest(w)) return "내 집에 돌아가서 넓혀요"; const p = plan(w), q = p[what]; return !q ? "다 넓혔어요" : p.wait ? "내일 아침부터 더 넓힐 수 있어요" : w.lift ? "들고 있는 거 내려놓고 넓혀요" : (w.rest.purse?.c || 0) < q.cost ? "조가비가 모자라요" : ""; };
+  function grow(w, what) { const no = cantGrow(w, what); if (no) return no; const h = w.rest.home, cost = plan(w)[what].cost; if (w.in) keep(w); w.rest.purse.c -= cost; h.grew = w.day; if (what === "main") h.n++; else { h.sides++; h.rooms[SIDES[h.sides - 1]] = blank(SIDES[h.sides - 1]); } if (w.in) { const who = [w.me, w.pal, ...(w.in.mates || [])], sat = who.map((p) => p?.sit && [w.items.indexOf(p.sit.it), p.sit]); load(w, w.in.at); who.forEach((p, i) => { if (sat[i] && w.items[sat[i][0]]) p.sit = { ...sat[i][1], it: w.items[sat[i][0]] }; }); w.in.rev = (w.in.rev || 0) + 1; } w.ev.push({ k: "grown", what, n: h.n, cost }); return ""; }
   const X = { N, AT, DOOR, SIDES, NAME, sizeOf, doors, keepClear, open, clean: cleanRoom, doorX, guest, keep, count, room, spot, cant, enter, drop, refit, call, visit, arrive, step, pass, leave, action, atDoor, hangAt, cantHang, hang, unhang, dyeHang, paint, plan, cantGrow, grow }; root.IslandHome = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
@@ -2369,9 +2389,10 @@ function gameCode(location) {
 바닷가 방|D|3/하늘색|1|청록색|하늘색|하늘색|wardrobe/하늘색|surfboards|shell-lamp|cooler|beach-ball|
 꽃 온실|D|2/연두색|2/연두색|분홍색|분홍색|연두색|wardrobe/분홍색|flower-shelf|pot-sprout|tea-round/분홍색|pot-sun|
 달콤한 부엌|A|4/분홍색|2/분홍색|분홍색|노란색|노란색|kitchen/분홍색|tea-round/분홍색|stool1|picnic-basket|radio/노란색|frame-1/분홍색`;
-  const HI = { easy: ["어… 왔어? 아무 데나 앉아", "오늘은 집에서 뒹굴래", "천천히 놀다 가. 나도 천천히 있을게"], prank: ["우리 집에 온 걸 환영한다!", "뭐 만지면 큰일 나! …거짓말이야", "숨바꼭질할래? 숨을 데가 많거든"], busy: ["어서 와. 막 정리를 끝냈어", "잠깐 쉬는 중이야. 정말 잠깐이야", "둘러봐도 좋아. 순서대로 부탁해"], sweet: ["와 줘서 고마워. 편히 있어", "밖에서 오래 걸었지? 앉아서 쉬어", "네가 오니까 집이 환해졌어"] };
+  const HI = { easy: ["어… 왔어? 아무 데나 앉아.", "오늘은 그냥 집에 있으려고.", "천천히 놀다 가. 난 좀 앉아 있을게."], prank: ["오, 왔다! 들어와, 들어와!", "그거 만지면 큰일 나! …뻥이야.", "숨바꼭질할래? 여기 숨을 데 되게 많아."], busy: ["어서 와. 방금 막 다 치웠어.", "마침 잘 왔어. 이것만 하고 쉬려고 했거든.", "구경해도 돼. 저쪽부터 봐 줘."], sweet: ["어서 와! 아무 데나 편하게 앉아.", "밖에서 오래 걸었지? 좀 앉아서 쉬어.", "와, 왔구나! 안 그래도 심심했는데!"] };
   HI.card = ["어서 와", "편하게 둘러봐", "천천히 있다 가"];
-  const OF = { "honey-jars": "꿀은 볕 드는 쪽 단지가 제일 달아", "yarn-basket": "뜨다 만 것이 또 있어. 올해는 다 뜰 거야", "stove-cushion": "방석은 늘 따뜻해. 그래서 못 일어나", "ceiling-perch": "거꾸로 보면 방이 훨씬 넓어", "button-chest": "반짝이는 단추만 모았어. 세지는 마", "hand-map": "저 지도는 내가 걸어서 그린 거야", "note-desk": "쓰던 공책이 벌써 몇 권째인지 몰라", "tool-bench": "공구는 쓴 자리에 다시 걸어 둬야 해", "mail-shelf": "편지는 다 읽고 나서도 안 버려", "barrel-tub": "물이 조금 차지? 나는 이게 딱 좋아", "stew-table": "찌개가 끓을 때까지 기다릴래?", "climb-post": "맨 위가 내 자리야. 거긴 안 돼", "sun-stone": "볕이 드는 동안은 이 돌에서 안 내려가", "cloud-cushion": "푹신하지? 구름은 아니래", "flower-shelf": "꽃마다 물 주는 날이 달라", "star-scope": "맑은 날에는 여기서 별이 보여", "snow-toys": "눈이 오면 바로 뛰어나갈 거야", "meeting-board": "오늘 회의는 나 혼자 했어" };
+  const OF = { "honey-jars": "볕 드는 쪽에 둔 꿀이 제일 달더라.", "yarn-basket": "뜨다 만 게 또 있네. 올해는 다 떠야 되는데.", "stove-cushion": "저기 방석이 되게 따뜻하니까 한번 앉아 봐.", "ceiling-perch": "거꾸로 매달려서 보면 방이 되게 넓어 보여.", "button-chest": "이거 다 내가 주운 거니까 만지면 안 돼.", "hand-map": "저 지도 내가 직접 걸어 다니면서 그렸어.", "note-desk": "공책을 또 다 썼어. 벌써 몇 권째인지 몰라.", "tool-bench": "공구는 쓰고 나면 바로 걸어 놔야 돼. 안 그러면 못 찾거든.", "mail-shelf": "다 읽은 편지도 못 버리겠더라.", "barrel-tub": "물이 좀 차가운데 난 이게 딱 좋더라.", "stew-table": "찌개 금방 끓는데 조금만 기다려 봐.", "climb-post": "저기 맨 위는 내 자리니까 올라가지 마.", "sun-stone": "볕 들 때 저 돌에 누우면 진짜 따뜻해.", "cloud-cushion": "저거 하도 푹신해서 처음엔 구름인 줄 알았어.", "flower-shelf": "꽃마다 물 주는 날이 달라서 맨날 헷갈려.", "star-scope": "맑은 날 밤엔 여기서 별이 다 보여.", "snow-toys": "눈만 오면 바로 뛰어나갈 거야.", "meeting-board": "오늘 회의도 나 혼자 했지, 뭐." };
+    const ON = { "stove-cushion": "여기 따뜻해서 한번 앉으면 못 일어나겠어.", "sun-stone": "볕 들 때는 불러도 안 내려갈 거야.", "climb-post": "여기서 보면 네 정수리밖에 안 보여.", "cloud-cushion": "여기 누우면 눈이 저절로 감겨. 너도 조심해." };
   const NIGHT = new Set(["부스스", "초저녁", "까무", "그믐"]);
   const N = { from: 23, to: 6, owl: [8, 17], stay: [30, 65], often: 0.07  , near: 26, speed: 34 }, X0 = AT * T, Y0 = AT * T - WALL, REST = { "stove-cushion": [21, 58], "barrel-tub": [23, 28], "climb-post": [23, 14], "sun-stone": [23, 15], "cloud-cushion": [23, 16] }, SOFA = [21, 37], PERCH = [12, 11];
   const colorOf = (k, c) => { if (!c) return 0; if (c[0] === "#") return c; const i = R.colorsOf(k).findIndex(([n]) => n === c); return Math.max(0, i); }, cut = (s) => { const [k, c = ""] = s.split("/"); return [k, c]; };
@@ -2414,10 +2435,10 @@ function gameCode(location) {
   function why(w, id) { const q = info(w, id), n = q?.name || "주민", c = n.charCodeAt(n.length - 1) - 0xac00, un = n + (c >= 0 && c < 11172 && c % 28 ? "은" : "는"); return !lot(w, id) ? "아직 없어요" : !rowOf(w, id) ? `${n}의 집은 아직 짐을 푸는 중이에요` : home(w, id) ? "" : `똑똑… ${un} 지금 밖에 있어요`; }
   function action(w) { const p = here(w) && w.folks?.[0]; if (!p || w.lift || w.me.sit) return null; const y = p.lie === "perch" ? Y0 + 66 : p.y; return Math.hypot(p.x - w.me.x, (y - w.me.y) * 0.9) < (p.lie ? 38 : N.near) ? { k: "greet", say: "말 걸기" } : null; }
   function talk(w) {
-    const p = here(w) && w.folks?.[0]; if (!p || !action(w)) return null; if (p.st === "sleep") return { id: p.id, nap: true, say: "새근새근…" }; const q = info(w, p.id), type = q?.card ? "card" : q?.type, own = type !== "card" && OF[w.in.den.main], L = [own, ...HI[type]].filter(Boolean), order = own ? [1, 0, 2, 3] : [0, 1, 2], say = L[order[p.said++ % L.length]];
+    const p = here(w) && w.folks?.[0]; if (!p || !action(w)) return null; if (p.st === "sleep") return { id: p.id, nap: true, say: "새근새근…" }; const q = info(w, p.id), type = q?.card ? "card" : q?.type, own = type !== "card" && ((p.lie === "seat" && ON[w.in.den.main]) || OF[w.in.den.main]), L = [own, ...HI[type]].filter(Boolean), order = own ? [1, 0, 2, 3] : [0, 1, 2], say = L[order[p.said++ % L.length]];
     if (!p.lie) { p.dir = Math.abs(w.me.x - p.x) > Math.abs(w.me.y - p.y) ? (w.me.x < p.x ? "l" : "r") : w.me.y < p.y ? "b" : "f"; p.moving = false; } p.talk = 3; return { id: p.id, say };
   }
-  const X = { KEPT, PLAN, ROWS, CARDS, TABLE, SIZE, DOOR, WALL, NIGHT, N, HI, OF, REST, rowOf, build, room, art, asleep, here, front, lot, side, greet, settle, step, atDoor, home, why, action, talk }; root.IslandLodge = X; if (node) module.exports = X;
+  const X = { KEPT, PLAN, ROWS, CARDS, TABLE, SIZE, DOOR, WALL, NIGHT, N, HI, OF, ON, REST, rowOf, build, room, art, asleep, here, front, lot, side, greet, settle, step, atDoor, home, why, action, talk }; root.IslandLodge = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -2726,6 +2747,7 @@ function gameCode(location) {
     const t = today(w); if (!t.big && !t.small.length) return ""; const f = open(w); if (f?.told === t.day) return ""; const S = off(w, "light") ? [] : t.small, L = [t.big, ...S].filter(Boolean); if (!L.length) return "";
     const say = (h) => (typeof h.d.hi === "function" ? h.d.hi(w, h) : h.d.hi) || `오늘은 ${h.d.name}이에요!`; return [say(L[0]), ...L.slice(1).map((h) => `${h.d.name}${cop(h.d.name)}기도 해요!`)].join(" ");
   }
+  const side = (w, h) => (hash(w.isle || "") + h.y) % 2;
   const told = (w) => { box(w).told = no(w); }, jong = (s) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; }, cop = (s) => (jong(s) ? "이" : "");
   function ask(w) {
     if (on(w) || !w.rest || !C()) return null; const m = Math.floor(C().now() / 6e4); if (w.fask?.m !== m) w.fask = { m, h: at(w, C().dayNo(C().phone())).find((h) => h.d.big && h.n >= 0) || null }; const h = w.fask.h; return h && !open(w)?.no?.[h.y + h.d.id] ? h : null;
@@ -2761,7 +2783,7 @@ function gameCode(location) {
   }
   function setOwn(w, k, s) { if (s && !own({ rest: { feast: { own: { [k]: s } } } }, k)) return false; const f = box(w), o = (f.own = obj(f.own) || {}); if (s) o[k] = s; else delete o[k]; if (!Object.keys(o).length) delete f.own; return true; }
   function setOff(w, k, v) { const f = box(w), o = (f.off = obj(f.off) || {}); if (v) o[k] = 1; else delete o[k]; if (!Object.keys(o).length) delete f.off; }
-  const X = { FILES, DEF, add, on, today, main, is, at, next, slot, peek, once, got, prize, grant, people, outside, card, gifts, hash, hello, told, ask, asked, askSay, tail, talk, endOf, spots, decos, trim, trimOn, over, worn, tune, party, action, act, step, line, own, setOwn, setOff, off, first, numOf }; root.IslandFeast = X; if (node) module.exports = X;
+  const X = { FILES, DEF, add, on, today, main, is, at, next, slot, peek, once, got, prize, grant, people, outside, card, gifts, hash, side, hello, told, ask, asked, askSay, tail, talk, endOf, spots, decos, trim, trimOn, over, worn, tune, party, action, act, step, line, own, setOwn, setOff, off, first, numOf }; root.IslandFeast = X; if (node) module.exports = X;
   if (node) for (const f of FILES) require(`./feast/${f}.js`);
 })(typeof window === "object" ? window : globalThis);
 
@@ -2769,17 +2791,17 @@ function gameCode(location) {
 (function () {
 ((F) => {
   const L = [
-    ["ipchun", "입춘", { k: "ipchun" }, "오늘은 입춘이에요. 이제 봄이 온대요!"], ["full", "정월대보름", { k: "full" }, "오늘은 정월대보름이에요. 밤에 달이 동그랗게 뜰 거예요."],
-    ["white", "화이트데이", { m: 3, d: 14 }, "오늘은 화이트데이예요. 달콤한 하루 보내세요!"], ["fool", "만우절", { m: 4, d: 1 }, "큰일 났어요! 섬이 반 바퀴 돌아가서 바다가 하늘로… 후후, 만우절이에요."],
-    ["arbor", "나무 심는 날", { m: 4, d: 5 }, "오늘은 나무 심는 날이에요. 나무한테 인사해 주세요!"], ["blossom", "벚꽃 소풍", { m: 4, d: 10 }, "벚꽃이 한창이에요. 소풍 가기 딱 좋은 날이에요!"],
-    ["kids", "어린이날", { m: 5, d: 5 }, "오늘은 어린이날이에요. 저도 오늘은 어린이 할래요!"], ["thanks", "고마운 날", { m: 5, d: 8 }, "오늘은 고마운 날이에요. 늘 고마워요!"],
-    ["dano", "단오", { k: "dano" }, "오늘은 단오예요. 곧 더워진대요."], ["haji", "하지", { k: "haji" }, "오늘은 하지예요. 해가 가장 긴 날이래요!"], ["bok", "복날", { k: "bok" }, "오늘은 복날이에요. 시원하게 지내요!"],
-    ["chil", "칠석", { k: "chil" }, "오늘은 칠석이에요. 밤하늘을 꼭 올려다보세요."], ["meteor", "별똥별 밤", { m: 8, d: 13 }, "오늘 밤에는 별똥별이 많이 떨어진대요!"],
-    ["hangul", "한글날", { m: 10, d: 9 }, "오늘은 한글날이에요. 예쁜 말만 쓸 거예요!"], ["maple", "단풍 소풍", { m: 10, d: 25 }, "단풍이 참 고와요. 산책하기 좋은 날이에요!"],
-    ["stick", "막대과자의 날", { m: 11, d: 11 }, "오늘은 막대과자의 날이에요. 하나 더하기 하나 더하기 하나 더하기 하나!"], ["kimjang", "김장하는 날", { m: 11, d: 22 }, "오늘은 김장하는 날이에요. 벌써 매콤한 냄새가 나요!"],
-    ["snow1", "첫눈 오는 날", { m: 12, d: 1 }, "첫눈이에요! 첫눈이 와요!"], ["dongji", "동지", { k: "dongji" }, "오늘은 동지예요. 밤이 가장 긴 날이래요."], ["eve", "크리스마스이브", { m: 12, d: 24 }, "내일이 크리스마스예요! 벌써 두근거려요."],
-    ["isle", "섬 생일", { own: "isle" }, "오늘은 이 섬의 생일이에요! 축하해요!"], ["us", "둘의 기념일", { own: "us" }, "오늘은 두 분의 기념일이지요? 축하해요!"],
-    ["bday_me", "생일", { own: "me" }, "생일 축하해요! 오늘은 섬 모두가 축하할 거예요."], ["bday_pal", "생일", { own: "pal" }, (w) => `오늘은 ${w.pal?.name || "상대"}의 생일이에요! 축하해 주세요.`],
+    ["ipchun", "입춘", { k: "ipchun" }, "벌써 입춘이래요! 아직 추운데 봄이라니까 믿어 봐야죠, 뭐."], ["full", "정월대보름", { k: "full" }, "오늘 정월대보름이라 달이 엄청 동그랗대요. 밤에 꼭 나와서 보세요!"],
+    ["white", "화이트데이", { m: 3, d: 14 }, "오늘 화이트데이예요! 사탕 받으면 저도 하나만 주세요."], ["fool", "만우절", { m: 4, d: 1 }, "큰일 났어요! 선착장이 떠내려가고 있… 후후, 오늘 만우절이에요!"],
+    ["arbor", "나무 심는 날", { m: 4, d: 5 }, "나무 심는 날이라 저 아침부터 물 주고 왔더니 팔이 다 아파요!"], ["blossom", "벚꽃 소풍", { m: 4, d: 10 }, "벚꽃이 다 폈는데 안에만 있기 아깝잖아요. 우리 소풍 가요!"],
+    ["kids", "어린이날", { m: 5, d: 5 }, "오늘 어린이날이라 저도 일은 조금만 하고 놀려고요!"], ["thanks", "고마운 날", { m: 5, d: 8 }, "오늘 고마운 날이래요. 맨날 저까지 챙겨 주셔서 진짜 고마워요!"],
+    ["dano", "단오", { k: "dano" }, "오늘 단오래요. 이제 더워진다는데 벌써부터 걱정이에요."], ["haji", "하지", { k: "haji" }, "오늘이 하지라 해가 제일 늦게 진대요. 늦게까지 놀아도 되겠어요!"], ["bok", "복날", { k: "bok" }, "복날이라 그런지 엄청 덥네요. 돌아다니다 힘들면 그늘에서 좀 쉬세요!"],
+    ["chil", "칠석", { k: "chil" }, "오늘 칠석이래요. 자기 전에 하늘 한번 보고 들어가세요!"], ["meteor", "별똥별 밤", { m: 8, d: 13 }, "오늘 밤에 별똥별이 많이 떨어진다니까 소원 미리 생각해 두세요!"],
+    ["hangul", "한글날", { m: 10, d: 9 }, "한글날이라 오늘은 글씨도 또박또박 쓰고 있어요. 평소엔 저도 못 알아보거든요."], ["maple", "단풍 소풍", { m: 10, d: 25 }, "단풍이 지금 제일 예쁜데 금방 떨어지니까 오늘 산책 다녀오세요!"],
+    ["stick", "막대과자의 날", { m: 11, d: 11 }, "오늘 막대과자의 날이라 하나만 먹으려고 했는데 벌써 봉지가 비었어요!"], ["kimjang", "김장하는 날", { m: 11, d: 22 }, "오늘 김장하는 날이라 아까부터 매콤한 냄새가 나요. 배고파 죽겠어요!"],
+    ["snow1", "첫눈 오는 날", { m: 12, d: 1 }, "첫눈이에요! 첫눈이 와요!"], ["dongji", "동지", { k: "dongji" }, "오늘 동지라 해가 엄청 빨리 진대요. 깜깜해지기 전에 들어가세요!"], ["eve", "크리스마스이브", { m: 12, d: 24 }, "내일이 크리스마스예요! 저 오늘 떨려서 잠 못 잘 것 같아요."],
+    ["isle", "섬 생일", { own: "isle" }, "오늘이 이 섬 생일이에요! 축하해요!"], ["us", "둘의 기념일", { own: "us" }, "오늘 두 분 기념일이죠? 제가 달력에 크게 동그라미 쳐 놨어요. 축하해요!"],
+    ["bday_me", "생일", { own: "me" }, "생일 축하해요! 다들 아침부터 언제 나오시나 기다리고 있었어요."], ["bday_pal", "생일", { own: "pal" }, (w) => `오늘 ${w.pal?.name || "상대"}의 생일인데 축하한다고 했어요? 아직이면 얼른 가 봐요!`],
   ], TUNE = { eve: "feast-xmas", white: "feast-love", bday_me: "feast-birthday", bday_pal: "feast-birthday" };
     const CALLED = { us: (_, n) => `${n.me} · ${n.lead} 둘의 기념일`, bday_me: (_, n) => `${n.me}의 생일`, bday_pal: (_, n) => `${n.lead}의 생일` };
   for (const [id, name, at, hi] of L) F.add({ id, name, at, hi, ...(TUNE[id] ? { tune: TUNE[id] } : {}), ...(CALLED[id] ? { called: CALLED[id] } : {}) });
@@ -2823,7 +2845,7 @@ function gameCode(location) {
   const gift = (w, h, q) => plan(w, h).find((g) => g.q.key === q.key) || plan(w, h, [q])[0];
   function hats(w, h) { const T1 = mine(w, h), key = [h.y, h.n, Object.keys(T1).length, GU()?.list(w).join(), w.rest.folk?.homes?.length, Object.keys(w.rest.own || {}).length].join(); if (w.xhat?.key === key) return w.xhat.m; const m = {}; for (const { q, it } of [...plan(w, h), ...givers(w, h).filter((q) => T1[q.key]).map((q) => ({ q, it: T1[q.key] }))]) if (/^acc-9/.test(it)) m[q.id] = GF().WEAR[it].file; w.xhat = { key, m }; return m; }
   function wear(w, h, who) { if (h.n < 0) return null; if (who === "me" || who === "pal" || String(who).startsWith("m:")) return F.peek(w, h)?.wear?.knit ? GF().knit(who, (w.crew || []).findIndex((p) => p.key === who)) : null; const acc = hats(w, h)[who] || GU()?.hat(w, who)  ; return acc ? { acc } : null; }
-  const SAY = { easy: ["느긋하게 골라 봤어. 마음에 들면 좋겠다.", "메리 크리스마스… 이거 받고 푹 쉬어.", "졸릴 때 풀어도 되는 선물이야. 후후."], prank: ["흔들어 보면 안 돼! 히히.", "뭔지 맞혀 봐! 메리 크리스마스!", "짜잔! 놀랐지? 놀란 척이라도 해 줘!"], busy: ["쓸모 있는 걸로 골랐어. 메리 크리스마스!", "꼼꼼하게 포장했어. 풀어 봐.", "오래 쓸 수 있는 걸로 준비했어."], sweet: ["네 생각이 나서 골랐어. 메리 크리스마스!", "한참 고민했어. 네 섬에 어울릴 거야.", "올해도 같이 있어 줘서 고마워."], clerk: ["올해도 애쓰셨어요. 큰맘 먹고 골랐어요!"], keeper: ["하암… 메리 크리스마스예요. 아끼던 거예요."], guide: ["먼 섬에서 구해 온 거예요. 메리 크리스마스!"], seller: ["훌쩍… 양파 때문 아니에요. 기뻐서요."], new: ["우리 섬에 온 걸 환영해요! 큰맘 먹고 골랐어요."]   };
+  const SAY = { easy: ["고르다가 두 번이나 졸아서 늦었어. 마음에 들었으면 좋겠다.", "메리 크리스마스… 풀어 보는 건 자고 일어나서 해도 되니까 푹 쉬어.", "들고 오는데 하도 졸려서 집에 도로 갈 뻔했어."], prank: ["흔들어 보면 안 돼! 히히.", "열기 전에 뭔지 맞혀 봐! 틀리면 도로 가져간다!", "짜잔! 놀랐지? 안 놀랐어도 놀란 척 좀 해 줘!"], busy: ["바로 쓰라고 주는 거니까 아깝다고 넣어 두지 말고 꼭 써!", "포장하느라 테이프를 다 썼으니까 살살 좀 뜯어 줘.", "메리 크리스마스! 튼튼한 걸로 골랐으니까 막 써도 돼."], sweet: ["보자마자 네 생각이 나서 바로 골랐어. 메리 크리스마스!", "이거 고르느라 한참 걸렸는데 어때, 마음에 들어?", "올해 같이 놀아 줘서 고마웠어. 내년에도 또 놀자!"], clerk: ["올해 고생 많으셨어요! 고르느라 사흘이나 걸렸으니까 꼭 써 주세요!"], keeper: ["하암… 메리 크리스마스예요. 나 쓰려고 넣어 둔 건데 그냥 줄게요."], guide: ["옆 섬 다녀오는 길에 보이길래 하나 사 왔어요. 메리 크리스마스!"], seller: ["훌쩍… 오늘은 양파도 안 깠는데 왜 눈물이 나지. 이거 받아요, 메리 크리스마스."], new: ["이사 오자마자 크리스마스라니 운이 좋으시네요! 이거 받으세요!"]   };
   const givers = (w, h) => F.people(w).map((q) => ({ ...q, key: key(w, q.id), s: F.hash(`${h.y}/${q.id}`) })).sort((a, b) => (a.type === "pal") - (b.type === "pal") || a.s - b.s).filter((q, i, L) => L.findIndex((z) => z.key === q.key) === i);
   const left = (w, h) => givers(w, h).filter((q) => !F.got(w, h, "from:" + q.key));
   function under(w, h) { if (h.n < 0) return [];   const L = givers(w, h).filter((q) => q.type !== "pal"), now = hourOf(w), G = gave(w, h); return L.filter((q, i) => !F.got(w, h, "from:" + q.key) && (now >= N.day[0] + ((i + 0.5) / L.length) * (N.day[1] - N.day[0]) || G[q.key])); }
@@ -2961,7 +2983,8 @@ function gameCode(location) {
   }
   function act(w, h, a) { if (a.do === "lot") w.ev.push({ k: "guest", do: "lot", ids: [GU().waiting(w)] }); else if (a.do === "light") light(w, h, a.i); else if (a.do === "sun") sun(w, h); else if (a.do === "wish") w.ev.push({ k: "feast", do: "wish", id: "newyear" }); }
   function step(w, h, dt) { if (h.n === 0) { w.nysun = null; if (R.away(w)) { w.nyx = null; w.nyhelp = null; w.nynum = num(w, h); return; } help(w, h, dt); crowd(w, h, dt); count(w, h); } else { over(w); w.nynum = 0; w.nyhelp = null; morning(w, h, dt); } if (w.nywant && (w.nywant.t += dt) > 90) w.nywant = null; }
-  const hi = (w, h) => (h.n ? "새해 복 많이 받으세요! 아침에는 선착장 끝에서 해돋이를 볼 수 있어요." : hourOf(w) >= N.eve ? "오늘은 한 해의 마지막 밤이에요. 소원 등을 켜고, 자정에 같이 세어요!" : "오늘은 한 해의 마지막 날이에요. 저녁 5시부터 소원 등을 켤 수 있어요.");
+  const HI = [["새해 복 많이 받으세요! 아침에 선착장 끝에 가면 해돋이가 보이니까 꼭 보러 가세요.", "오늘이 올해 마지막 밤이니까 소원 등 켜 놓고 자정에 다 같이 세어요!", "오늘이 올해 마지막 날이에요. 저녁 5시부터 소원 등 켤 수 있으니까 그때 나와요!"], ["새해 복 많이 받으세요! 해돋이는 선착장 끝에서 제일 잘 보여요. 아침에 꼭 나가 보세요!", "졸려도 자면 안 돼요! 소원 등 켜 놓고 놀다가 자정에 다 같이 십, 구, 팔 하고 숫자 셀 거예요.", "벌써 올해 마지막 날이라니! 소원 등은 제가 다 꺼내 놨으니까 저녁 5시 지나면 하나씩 켜 주세요."]];
+  const hi = (w, h) => HI[F.side(w, h)][h.n ? 0 : hourOf(w) >= N.eve ? 1 : 2];
   const tune = (w, h) => { const s = left(w, h); return s !== null && s <= 0 ? "feast-party-night" : "feast-new"; };
   const focus = (w, h) => { const s = left(w, h); return w.nyx && s !== null && s <= N.count + 2 ? { x: w.nyx.at.x, y: w.nyx.at.y - 34 } : null; };
   const glow = (w, h) => (h.n === 0 ? lamps(w, h).filter((q, i) => bit(w, h, i)).map((q) => [q.x, q.y - 12, 26]) : []);
@@ -2980,14 +3003,14 @@ function gameCode(location) {
 
 }).call(window);
 (function () {
-(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast).add({ id: "seol", name: "설날", big: true, tune: "feast-seol", at: { k: "seol" }, hi: "설날이에요! 새해 복 많이 받으세요.", trim: { k: "new" } });
+(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast).add({ id: "seol", name: "설날", big: true, tune: "feast-seol", at: { k: "seol" }, hi: "설날이니까 떡국부터 챙겨 드시고, 새해 복 많이 받으세요!", trim: { k: "new" } });
 
 }).call(window);
 (function () {
 ((F) => {
   "use strict";
   const root = globalThis, node = typeof module === "object" && module.exports, get = (f, k) => root[k] || (node ? require(f) : null), R = node ? require("../rules.js") : root.IslandRules, FK = () => get("../folk.js", "IslandFolk"), P = () => get("../pal.js", "IslandPal"), LD = () => get("../lodge.js", "IslandLodge"), T = () => get("../taste.js", "IslandTaste");
-  const N = { zone: 120  , out: 160, call: 96  , late: 14  , far: 72  , half: 0.52  , grace: 0.25, slip: 0.14  , warn: 0.7  , reach: 18, start: 92, hide: 40  , fly: 0.45, night: 19, near: 36, note: 40  , give: 0.7, stars: [1.6, 0.42]  , warm: 2, song: 14 };
+  const N = { zone: 120  , out: 160, call: 96  , late: 14  , far: 72  , half: 0.52  , out0: 0.4  , warn: 0.7  , reach: 18, hide: 40  , fly: 0.45, night: 19, near: 36, note: 40  , give: 0.7, stars: [1.6, 0.42]  , warm: 2, song: 14 };
   const day = (w) => F.is(w, "valentine"), hourOf = (w) => { const h = R.hourOf(w.t); return h < 5 ? h + 24 : h; }, rec = (w, h) => F.peek(w, h) || {}, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), gave = (w, h) => rec(w, h).gave || {}, night = (w) => hourOf(w) >= N.night;
   const jong = (s) => { const c = String(s).charCodeAt(String(s).length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
   function homes(w) {
@@ -2999,7 +3022,9 @@ function gameCode(location) {
   const todo = (w, h) => homes(w).filter((q) => !gave(w, h)[q.key]), man = (w, key) => (w.folks || []).find((p) => p.id === key && !p.guest) || null;
   function guard(w, q, V = null) { if (q.fixed) return q.key === "clerk" || F.outside(w).some(([k]) => k === "keeper") ? "post" : "none"; const p = man(w, q.key); if (!p || w.bang?.id === q.key || (p.home && LD()?.asleep(w, q.key)) || V?.lost || (!p.home && !V?.coming && dist(p, q.post) > N.call)) return "none"; return !p.home && dist(p, q.post) < 3 ? "post" : "come"; }
   const HEAD = { r: 0, f: Math.PI / 2, l: Math.PI, b: -Math.PI / 2 };
-  function turn(q, i) { const j = (F.hash(q.key + "/" + i) % 100) / 100, away = q.side === "l" ? "r" : "l"; if (q.fixed) return i % 2 ? { d: "f", s: 1.6 + j * 0.7 } : { d: "", s: i ? 2.6 + j * 1.2 : 0.5 + j * 0.3 }; return [{ d: away, s: i ? 2.2 + j : 0.5 + j * 0.3   }, { d: "f", s: 1.5 + j * 0.7 }, { d: away, s: 2 + j }, { d: q.side, s: 1.2 + j * 0.5 }][i % 4]; }
+  function turn(q, i) { const j = (F.hash(q.key + "/" + i) % 100) / 100, away = q.side === "l" ? "r" : "l"; if (q.fixed) return i % 2 ? { d: "f", s: 1.6 + j * 0.7 } : { d: "", s: 2.6 + j * 1.2 }; return [{ d: away, s: 2.2 + j }, { d: "f", s: 1.5 + j * 0.7 }, { d: away, s: 2 + j }, { d: q.side, s: 1.2 + j * 0.5 }][i % 4]; }
+  function phase(q, T) { let i = 0, t = (T + (F.hash(q.key) % 80) / 10) % 600; for (;;) { const s = turn(q, i).s; if (t < s) return { i, t }; t -= s; i++; } }
+  function begin(w, V) { Object.assign(V, phase(V.q, w.vtT || 0)); V.t = Math.min(V.t, turn(V.q, V.i).s - N.warn)  ; V.on = true; V.was = false; V.pale = inCone(V.q, turn(V.q, V.i).d, w.me) ? N.warn : 0; }
   const inCone = (q, d, a) => { if (!d) return false; const x = a.x - q.post.x, y = a.y - (q.post.y - 2), r = Math.hypot(x, y); if (r > N.far || r < 4) return r < 4; let t = Math.abs(Math.atan2(y, x) - HEAD[d]); if (t > Math.PI) t = 2 * Math.PI - t; return t < N.half; };
   const pals = (w) => [w.pal?.on && !w.pal.ghost && !w.pal.off ? { id: "pal", name: w.pal.name || "상대", cid: w.pal.cid || "", p: w.pal } : null, ...(w.crew || []).filter((p) => !p.off && p.st === "here").map((p) => ({ id: p.id, name: p.name || "상대", cid: p.cid || "", p }))].filter(Boolean);
   const near = (w) => pals(w).filter((q) => !q.p.lie && !q.p.bed && !q.p.inn && !q.p.ride).sort((a, b) => dist(a.p, w.me) - dist(b.p, w.me))[0] || null;
@@ -3015,13 +3040,15 @@ function gameCode(location) {
   }
   const free = (w) => { const p = w.vt?.p; if (p) Object.assign(p, { idle: 1 + Math.random(), moving: false, path: [] }); w.vt = null; };
   function watch(w, h, dt) {
-    if (w.vtsong > 0) w.vtsong -= dt; const me = w.me, busy = R.away(w) || w.vtn || w.lift || w.fish || me.sit || me.ride || w.tool; let V = w.vt;
+    if (w.vtstill && !w.vt?.box) { if (w.vt?.p && w.vt.st === "post") hold(w, w.vt, dt); return; }
+    w.vtT = (w.vtT || 0) + dt; if (w.vtsong > 0) w.vtsong -= dt; const me = w.me, busy = R.away(w) || w.vtn || w.lift || w.fish || me.sit || me.ride || w.tool; let V = w.vt;
     if (V && !V.box && (busy || dist(me, V.q.door) > N.out || gave(w, h)[V.q.key] || V.off !== w.rest.clock.off || !homes(w).some((q) => q.key === V.q.key))) { free(w); V = null; }
-    if (!V) { if (busy) return; const q = todo(w, h).filter((q) => dist(q.door, me) < N.zone).sort((a, b) => dist(a.door, me) - dist(b.door, me))[0]; if (!q) return; V = w.vt = { q: { ...q, mood: { x: q.post.x, y: q.post.y } }, p: q.fixed ? null : man(w, q.key), i: 0, t: 0, d: "", next: "", slip: 0, box: null, off: w.rest.clock.off }; w.ev.push({ k: "feast", do: "near", id: "valentine", name: q.name }); }
+    if (!V) { if (busy) return; const q = todo(w, h).filter((q) => dist(q.door, me) < N.zone).sort((a, b) => dist(a.door, me) - dist(b.door, me))[0]; if (!q) return; V = w.vt = { q: { ...q, mood: { x: q.post.x, y: q.post.y } }, p: q.fixed ? null : man(w, q.key), i: 0, t: 0, d: "", next: "", was: false  , box: null, off: w.rest.clock.off }; w.ev.push({ k: "feast", do: "near", id: "valentine", name: q.name }); }
     if (V.q.mood.mood) V.q.mood.mood.t += dt; if (V.p && !(w.folks || []).includes(V.p)) V.p = man(w, V.q.key); if (V.box) return box(w, h, dt);   { const o = todo(w, h).find((q) => q.key !== V.q.key && dist(q.door, me) + 24 < dist(V.q.door, me)); if (o) return free(w); }
-    w.vtsong = N.song; V.st = guard(w, V.q, V); if (V.st === "come") { V.coming = true; hold(w, V, dt); V.d = V.next = ""; V.i = V.t = 0; return; } if (V.st === "none") { V.d = V.next = ""; return; } if (V.p) hold(w, V, dt);
-    let n = turn(V.q, V.i); if (V.i || dist(me, V.q.door) < N.start) V.t += dt;   if (V.t >= n.s) { V.i++; V.t = 0; V.slip = 0; n = turn(V.q, V.i); } V.d = n.d; if (V.p) V.p.dir = n.d || "f"; const soon = turn(V.q, V.i + 1).d, was = V.next; V.next = n.s - V.t < N.warn ? soon : ""; if (V.next && !was && inCone(V.q, soon, me)) { const q = near(w); if (q && dist(q.p, me) < 130) mood(q.p, "surprise"); }
-    const go = me.moving || (V.last && dist(V.last, me) > 8 * dt); V.last = { x: me.x, y: me.y }; if (V.d && V.t > N.grace && go && inCone(V.q, V.d, me)) { V.slip += dt; if (V.slip >= N.slip) caught(w, h); } else if (!go) V.slip = 0;
+    w.vtsong = N.song; V.st = guard(w, V.q, V); if (V.st === "come") { V.coming = true; hold(w, V, dt); V.d = V.next = ""; V.on = false; return; } if (V.st === "none") { V.d = V.next = ""; V.on = false; return; } if (V.p) hold(w, V, dt);
+    if (!V.on) begin(w, V); else V.t += dt; let n = turn(V.q, V.i); if (V.t >= n.s) { V.i++; V.t = 0; V.pale = 0; n = turn(V.q, V.i); V.was = inCone(V.q, n.d, me); V.d = ""; } if (V.pale > 0) { V.pale -= dt; if (V.pale <= 0) { V.was = inCone(V.q, n.d, me); V.lit = 0; } }
+    if (V.pale > 0) V.d = ""; else { if (V.d !== n.d) V.lit = 0; V.d = n.d; V.lit += dt; } if (V.p) V.p.dir = n.d || "f"; const soon = turn(V.q, V.i + 1).d, was = V.next; V.next = n.s - V.t < N.warn ? soon : V.pale > 0 ? n.d : ""; if (V.next && !was && inCone(V.q, V.next, me)) { const q = near(w); if (q && dist(q.p, me) < 130) mood(q.p, "surprise"); }
+    if (!inCone(V.q, V.d, me)) V.was = false; else if (!V.was || V.lit >= N.out0) caught(w, h);
   }
   function box(w, h, dt) {
     const V = w.vt, B = V.box, p = V.p, who = p || V.q.mood; B.t += dt; if (p && (V.st === "post" || B.how === 2) && !p.home) hold(w, V, dt);
@@ -3054,10 +3081,11 @@ function gameCode(location) {
   }
   function act(w, h, a) { if (a.do === "drop") drop(w, h); else if (a.do === "give") start(w, h); }
   function step(w, h, dt) { w.vteve = night(w) && !w.vtn && !done(w, h) && !pals(w).length && !!whom(w); watch(w, h, dt); dusk(w, h, dt); if (night(w) && !done(w, h) && !w.vt && !w.vtn && !R.away(w) && F.once(w, h, "eve")) w.ev.push({ k: "feast", do: "eve", id: "valentine", name: near(w)?.name || (pals(w).length ? pals(w)[0].name : "유자") }); if (w.vtlie?.length) w.vtlie = w.vtlie.filter((b) => { const p = man(w, b.key); return b.key === "keeper" ? !F.outside(w).some(([k]) => k === "keeper") : !p || p.home || dist(p, b) > 30 || w.bang?.id === b.key; }); }
-  const hi = "오늘은 밸런타인데이예요. 좋아하는 마음을 전하는 날이에요!";
+  const SAY = [["오늘은 밸런타인데이예요. 좋아하는 마음을 전하는 날이에요!", "초콜릿 상자를 챙겨 왔어요. 들키기 전에 이웃들 집 앞에 몰래 두고 와 보세요.", "초콜릿 상자를 하나 챙겨 왔으니까 오늘 안에 꼭 전해 주세요!"], ["오늘 밸런타인데이잖아요! 초콜릿은 제가 챙겨 왔는데, 누구 줄지 정하셨어요?", "초콜릿을 챙기다 보니까 이만큼이나 됐어요! 그냥 주면 재미없잖아요. 이웃들 집 앞에 몰래 두고 올래요?", "초콜릿 하나 챙겨 왔어요! 누구 줄지 저녁까지 잘 생각해 보세요. 저 줘도 되고요!"]];
+  const hi = (w, h) => SAY[F.side(w, h)][0];
   function card(w, h) {
     if (h.n !== 0 || !F.once(w, h, "card")) return null; const n = homes(w).length, q = pals(w)[0]?.name || "저", eul = jong(q) ? "과" : "와";
-    return { title: "밸런타인데이", say: n ? "초콜릿 상자를 챙겨 왔어요. 이웃들 집 앞에 몰래 두고 와 볼까요?" : "초콜릿 상자를 하나 챙겨 왔어요. 좋아하는 마음을 전하는 날이에요.", items: [], lines: [...(n ? ["이웃 집에 다가가면 이웃이 보는 쪽이 바닥에 분홍빛으로 보여요. 그 안에서는 멈춰 있으면 안 들켜요.", "이웃이 딴 데를 볼 때 문 앞까지 가서 「두고 가기」를 눌러요. 들켜도 괜찮아요. 웃으며 받아 가요."] : []), `저녁 7시부터 ${pals(w).length ? `${q}의 곁에서` : "동사무소의 유자 곁에서"} 「초콜릿 주기」를 누르면 ${pals(w).length ? `${q}${eul} 같이` : "저랑 같이"} 별을 봐요.`], foot: "기다리기 어려우면 동사무소에서 시계를 저녁 7시로 맞춰도 돼요.", ok: "좋아요" };
+    return { title: "밸런타인데이", say: SAY[F.side(w, h)][n ? 1 : 2], items: [], lines: [...(n ? ["이웃 집에 다가가면 이웃이 보는 쪽이 바닥에 분홍빛으로 보여요. 분홍빛에 닿으면 들켜요. 진해지기 전에 옅게 먼저 보이니, 그때 얼른 비켜요.", "이웃이 딴 데를 볼 때 문 앞까지 가서 「두고 가기」를 눌러요. 들켜도 괜찮아요. 웃으며 받아 가요."] : []), `저녁 7시부터 ${pals(w).length ? `${q}의 곁에서` : "동사무소의 유자 곁에서"} 「초콜릿 주기」를 누르면 ${pals(w).length ? `${q}${eul} 같이` : "저랑 같이"} 별을 봐요.`], foot: "기다리기 어려우면 동사무소에서 시계를 저녁 7시로 맞춰도 돼요.", ok: "좋아요" };
   }
   const tune = (w) => (w.vtn || night(w) || R.hourOf(w.t) < 5 ? "feast-love-night" : w.vtsong > 0 ? "feast-love-sneak" : "feast-love");
   function place(w, h, names = {}) { if (R.away(w) || !w.vtn) return ""; const pal = names.pal || "상대"; return w.vtwant ? `${pal}에게 방금 초콜릿 상자와 쪽지를 건넴. 둘의 사이에 맞게 쪽지에 한두 마디로 대답함.` : `${names.me || "나"}${jong(names.me || "나") ? "과" : "와"} ${pal}: 나란히 밤하늘의 별을 보는 중.`; }
@@ -3066,26 +3094,27 @@ function gameCode(location) {
   function draw(w, h, { V, L, pic, part, sheet, calm, bar = 0 }) {
     const s = w.vtn, chocolate = pic("choco-box"), put = (x, y, base, up = 0) => chocolate && L.push([base, () => { if (!up) V.shade(x, y, 5, 0.14); V.pic(chocolate, Math.round(x) - 8, Math.round(y) - 13 - up); }]);
     if (s) { const W = Math.ceil(V.cv.width / V.D), H = Math.ceil(V.cv.height / V.D); L.push([s.at.y - 0.6, () => get("../nightsky.js", "IslandNightSky").draw(V.g, { D: V.D, W, H, t: s.t, n: stars(s), at: { x: V.X(s.at.x) / V.D, y: V.Y(s.at.y) / V.D }, top: bar * 1.95  , snow: w.season === "winter", calm })]); if (!s.p) { const c = sheet?.("clerk"); if (c) L.push([s.at.y, () => { V.shade(s.at.x + s.x0, s.at.y, 7); V.g.drawImage(c, 0, 0, 24, 30, V.X(s.at.x + s.x0 - 12), V.Y(s.at.y - 29), 24 * V.D, 30 * V.D); }]); } const k = s.given === null ? 0 : Math.min(1, s.given / N.give); put(s.at.x - 5 + 9 * k, s.at.y + 1, s.at.y + 2, calm ? 0 : Math.round(Math.sin(k * Math.PI) * 6)); return; }
-    for (const b of w.vtlie || []) put(b.x, b.y + 6, b.y + 6); const v = w.vt; if (!v) return; const q = v.q, B = v.box, f = q.mood.mood, e = q.fixed && part ? (f && f.t < 2.2 ? f.k : !B && !v.d && v.st === "post" ? "sleep" : "") : ""  , im = e && part("emote-" + e); if (im) L.push([q.post.y + 200, () => V.pic(im, Math.round(q.post.x - im.width / 2), Math.round(q.post.y - 30 - im.height))]); if (!B) {
-      const paint = (d, a) => { if (d) L.push([q.post.y - 200, () => { const g = V.g, D = V.D; for (const [x, y, e] of cone(d)) { g.fillStyle = e ? `rgba(226,122,118,${0.72 * a})` : `rgba(248,178,160,${0.36 * a})`; g.fillRect(V.X(Math.round(q.post.x) + x), V.Y(Math.round(q.post.y) - 2 + y), 4 * D, 4 * D); } }]); }; paint(v.d, 1); if (v.next && v.next !== v.d) paint(v.next, 0.4);   put(w.me.x, w.me.y - 31, w.me.y - 0.5, 1); }
+    for (const b of w.vtlie || []) put(b.x, b.y + 6, b.y + 6); const v = w.vt; if (!v) return; const q = v.q, B = v.box, f = q.mood.mood, e = q.fixed && part ? (f && f.t < 2.2 ? f.k : !B && !v.d && v.st === "post" ? "sleep" : "") : ""  , im = e && part("emote-" + e); if (im) L.push([q.post.y + 200, () => V.pic(im, Math.round(q.post.x - im.width / 2), Math.round(q.post.y - 30 - im.height))]); const paint = (d, a) => { if (d) L.push([q.post.y - 200, () => { const g = V.g, D = V.D; for (const [x, y, e] of cone(d)) { g.fillStyle = e ? `rgba(226,122,118,${0.72 * a})` : `rgba(248,178,160,${0.36 * a})`; g.fillRect(V.X(Math.round(q.post.x) + x), V.Y(Math.round(q.post.y) - 2 + y), 4 * D, 4 * D); } }]); }; if (B?.st === "oops") paint(v.d, 1);
+    if (!B) {
+      paint(v.d, 1); if (v.next && v.next !== v.d) paint(v.next, 0.4);   put(w.me.x, w.me.y - 31, w.me.y - 0.5, 1); }
     else if (B.st === "lie" || B.st === "find") put(q.door.x, q.door.y + 7, q.door.y + 7); else if (B.st === "oops") put(w.me.x, w.me.y - 31, w.me.y - 0.5, 1); else { const k = B.st === "fly" ? Math.min(1, B.t / N.fly) : 1, a = B.from, x = a ? a.x + (q.post.x - a.x) * k : q.post.x, y = a ? a.y + (q.post.y - 2 - a.y) * k : q.post.y - 2; put(x, y, q.post.y + 40 * (1 - k) + 1, B.st === "fly" ? 1 + Math.round(Math.sin(k * Math.PI) * 12) : 1); }
   }
-  F.add({ id: "valentine", name: "밸런타인데이", big: true, tune, at: { m: 2, d: 14 }, hi, card, trim: { k: "love" }, step, action, act, draw, place, N, homes, todo, gave, guard, turn, inCone, near, pals, night, whom, start, wake, hand, ask, words, clean, stars, gift, done, drop, left });
+  F.add({ id: "valentine", name: "밸런타인데이", big: true, tune, at: { m: 2, d: 14 }, hi, card, trim: { k: "love" }, step, action, act, draw, place, N, homes, todo, gave, guard, turn, phase, inCone, near, pals, night, whom, start, wake, hand, ask, words, clean, stars, gift, done, drop, left });
 })(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast);
 
 }).call(window);
 (function () {
-(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast).add({ id: "halloween", name: "할로윈", big: true, tune: "feast-hall", at: { m: 10, d: 31 }, pre: 1, hi: "할로윈이에요! 으스스… 저는 하나도 안 무서워요. 정말이에요.", trim: { k: "hall", pre: 1 } });
+(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast).add({ id: "halloween", name: "할로윈", big: true, tune: "feast-hall", at: { m: 10, d: 31 }, pre: 1, hi: "할로윈이에요! 으스스… 저 오늘은 무서워서 불 켜 놓고 잘 거예요.", trim: { k: "hall", pre: 1 } });
 
 }).call(window);
 (function () {
-(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast).add({ id: "chuseok", name: "추석", big: true, tune: "feast-moon", at: { k: "chuseok" }, hi: "추석이에요! 풍성한 하루 보내세요.", trim: { k: "moon" } });
+(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast).add({ id: "chuseok", name: "추석", big: true, tune: "feast-moon", at: { k: "chuseok" }, hi: "추석인데 송편은 드셨어요? 저는 벌써 다섯 개나 먹었어요!", trim: { k: "moon" } });
 
 }).call(window);
 (function () {
 ((F) => {
-  F.add({ id: "cat", name: "고양이의 날", at: { m: 8, d: 8 }, end: "냥", hi: "오늘은 고양이의 날이에요. 어? 말끝이 이상해요!" });
-  F.add({ id: "dog", name: "강아지의 날", at: { m: 3, d: 23 }, end: "멍", hi: "오늘은 강아지의 날이에요. 어? 말끝이 이상해요!" });
+  F.add({ id: "cat", name: "고양이의 날", at: { m: 8, d: 8 }, end: "냥", hi: "오늘이 고양이의 날이래요. 어? 말끝이 이상해요!" });
+  F.add({ id: "dog", name: "강아지의 날", at: { m: 3, d: 23 }, end: "멍", hi: "오늘이 강아지의 날이래요. 어? 말끝이 이상해요!" });
 })(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast);
 
 }).call(window);
@@ -3354,24 +3383,24 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const N = { speed: 38, near: 26  , stay: 1.2  , ask: 45  , tea: 23  , proud: 3   };
   const SAY = {
     solgi: {
-      play: ["어디까지 다녀오실 거예요? 이야기 들려주세요.", "튼튼하게 두 번씩 박았어요. 마음껏 뛰어도 돼요.", "이 옷을 입으면 바람도 비켜설 것 같아요."],
-      easy: ["편해 보여서 제 마음도 놓여요.", "움직이기 좋게 품을 넉넉히 잡았어요.", "날마다 입고 싶은 옷이면 좋겠어요."], suit: ["어깨선이 참 곱게 떨어져요.", "좋은 날에 꼭 입어 주세요.", "이 옷이 주인을 만난 것 같아요."],
-      old: ["단정해서 볼수록 정이 가요.", "깃을 다릴 때 정성을 많이 들였어요.", "바르게 여며 드릴게요. 참 고와요."], magic: ["별가루 실을 조금 섞었어요. 반짝이죠?", "이야기 속에서 막 나오신 것 같아요.", "망설이지 마세요. 정말 잘 어울려요."], acc: ["머리 위에 작은 기쁨 하나예요.", "살짝만 얹어도 느낌이 달라지죠?", "이렇게 보니 더 환해 보여요."],
+      play: ["신나셨나 봐요. 두 번씩 박아 놨으니까 마음껏 뛰셔도 돼요.", "팔도 한번 휘둘러 보세요. …후후, 저쪽 거울까지 닿겠어요.", "만들 때 단추 씨가 이런 걸 누가 입냐고 했는데, 이따 얘기해 줘야겠어요."],
+      easy: ["한번 앉았다 일어나 보세요. 어디 당기는 데 없으세요? 있으면 금방 고쳐 드릴게요.", "아끼지 말고 막 입으세요. 해지면 제가 또 꿰매 드릴게요.", "날마다 입고 싶은 옷이면 좋겠어요."], suit: ["팔 한번 올려 보세요. 천천히요, 천천히. …안 끼죠? 아유, 다행이다.", "이런 옷은 지을 때도 괜히 떨려서 재봉틀도 살살 밟았어요.", "벗으시면 꼭 옷걸이에 걸어 주세요. 의자에 걸쳐 두시면 제가 다 속상해요."],
+      old: ["이거 다리느라 아침부터 팔이 다 아팠는데, 입으신 걸 보니까 다리길 잘했네요.", "잠깐만요, 깃이 한쪽만 섰네요. 제가 펴 드릴게요. …네, 이제 됐어요.", "저는 이런 옷 입을 때마다 한참 걸리는데 금방 입고 나오셨네요."], magic: ["처음엔 다들 쑥스럽다고 하시면서 조금 있으면 안 벗으려고 하세요.", "앗, 반짝이 떨어졌네요. 괜찮아요, 괜찮아요. 이따 제가 쓸면 돼요.", "옷자락 조심하세요! 저도 어제 그거 밟고 넘어질 뻔했어요."], acc: ["고개 한번 숙여 보세요. 멀쩡하다가도 뭐 주우려고 하면 꼭 흘러내리거든요.", "그게 요만해도 만드는 데는 옷 한 벌만큼 걸렸어요. 눈이 다 침침해졌지 뭐예요.", "오래 하고 계시면 머리 눌려요. 가끔 벗고 쉬셔야 돼요, 아셨죠?"],
     },
     danchu: {
-      play: ["모험하기 딱 좋네요. 넘어지지만 마요.", "주머니는 넉넉해요. 보물은 직접 찾고요.", "폼 나네요. 인정할 건 인정해요."],
-      easy: ["흥, 편한 게 최고긴 하죠.", "소매는 한 번 접는 게 더 나아요. 봐요, 낫죠?", "나쁘지 않네요. 아니, 꽤 괜찮아요."], suit: ["단추는 하나만 풀어요. 그게 멋이에요.", "…인정. 이건 잘 골랐어요.", "구두까지 맞추면 완벽하겠는데요."],
-      old: ["색은 좀 더 진한 쪽도 봐요. 난 솔직하거든요.", "끈은 왼쪽으로. 네, 그렇게요.", "흠, 이 옷은 걸려 있을 때보다 입으니까 낫네요."], magic: ["화려하네요. 난 이런 거 싫지 않아요.", "밤에 입으면 더 예쁠 옷이에요. 진짜로요.", "지팡이는 안 팔아요. 묻기 전에 말해 두는 거예요."], acc: ["조금 비뚤어요. 가만히 있어 봐요. 됐다.", "작은 거 하나가 은근히 중요하다니까요.", "그건 나도 탐났던 건데."],
+      play: ["그건 걸자마자 내가 먼저 입어 봤는데 꼬리가 안 들어가서 관둔 옷이에요.", "흥, 솔기가 그거 만든다고 하루 종일 나는 쳐다보지도 않았어요.", "뛸 거면 나가서 뛰어요. 마네킹 넘어뜨려도 난 안 세워 줄 거니까."],
+      easy: ["흥, 낮잠 잘 때 입으면 딱 좋겠네. 나도 이따 가게 닫고 하나 꺼내 입을까 봐요.", "소매는 한 번 접는 게 더 나을걸요. 봐요, 이게 낫죠?", "한 바퀴 돌아봐요. 아니, 더 천천히. …흠, 뭐, 이 정도면 됐네요."], suit: ["잠깐만, 뒤로 좀 돌아봐요. 아니 이게 걸어 놨을 땐 그냥 그랬는데 입으니까 또 다르네.", "그 옷에 운동화 신고 나갈 거 아니죠? 집에 가면 구두부터 찾아 놔요.", "어깨에 실밥 붙었네. 아까 분명히 다 떼고 걸었는데 이건 또 어디서 붙은 거야."],
+      old: ["거기 하나 덜 여몄네. 내가 다시 해 줄 테니까 거울 보고 서 있어 봐요.", "솔기가 그거 다릴 땐 말도 못 걸게 해서 나 혼자 점심 먹었어요. 끈은 왼쪽으로. 훨씬 낫네요.", "색은 더 진한 것도 있는데 그것도 걸쳐 볼래요? 난 그쪽이 더 낫던데."], magic: ["지팡이는 없냐고 물어보려고 했죠? 다들 그거부터 찾는데 우리는 옷만 팔거든요.", "반짝이 달자고 한 거 나예요. 솔기는 너무 많다고 했는데, 봐요, 이게 낫잖아요.", "밤에 그거 입고 나가면 저 멀리서도 다 보이겠는데요. 어디 숨기는 글렀네."], acc: ["가만있어 봐요, 비뚤어졌잖아. 아니 움직이지 말라니까 그러네.", "그거 내가 하려고 안쪽에 넣어 둔 건데 누가 꺼내 놨지. 뭐, 벌써 했으니까 그냥 해요.", "제일 예쁜 건 내가 쓰려고 빼 놨는데, 용케 두 번째로 예쁜 걸 골랐네."],
     },
-    proud: [[["danchu", "이 바느질은 누가 한 거예요? 꽤 하는데."], ["solgi", "제가 지었어요."], ["danchu", "…어쩐지. 세상에서 제일 고운 바느질이더라."]], [["danchu", "주머니가 조금 깊은 것 같은데요."], ["solgi", "손이 시릴까 봐 제가 깊게 달았어요."], ["danchu", "그럼 완벽한 주머니네요. 취소할게요."]], [["solgi", "이건 어젯밤에 겨우 마쳤어요."], ["danchu", "그래서 불이 늦게까지 켜져 있었구나. 예쁘게 됐네, 정말."]]],
-    hello: { solgi: ["어서 오세요. 천천히 둘러보세요.", "오늘 옷도 하나하나 다려 뒀어요.", "입어 보시는 건 언제든 괜찮아요."], danchu: ["왔어요? 거울은 저쪽이에요.", "만져 봐도 돼요. 손만 깨끗하면.", "오늘 건 좀 자신 있어요. 봐요."] },
-    bought: { solgi: ["고마워요. 오래오래 예쁘게 입어 주세요.", "포장해 드릴까요? 아, 바로 입으시는군요."], danchu: ["보는 눈이 있네요.", "잘 골랐어요. 이건 빈말 아니에요."] },
-    poor: { solgi: ["괜찮아요. 다음에 걸릴 때 또 봐요.", "입어 보시는 건 얼마든지요."], danchu: ["옷은 도망 안 가요. 며칠 뒤에 또 걸려요."] },
-    soon: { solgi: ["그 옷은 아직 마무리 바느질 중이에요. 조금만요.", "다 되면 제일 먼저 보여 드릴게요."], danchu: ["그건 아직 안 팔아요. 실밥이 남았거든요.", "보는 건 돼요. 입는 건 다음에요."] },
-    match: { solgi: ["다 같이 서 있으니 정말 보기 좋아요."], danchu: ["줄을 맞춰 서 봐요. …좋네요."] },
-    invite: { solgi: ["두 분도 맞춰 입으실래요?"], danchu: ["두 분도 맞춰 입으실래요? 우리처럼요."] },
-    photo: [[["solgi", "아, 그 사진… 결혼식 날이에요."], ["danchu", "그만 봐요. 내 꼬리가 부풀어 있잖아요."]], [["danchu", "그날 솔기가 울어서 화장이 다 번졌어요."], ["solgi", "단추 씨가 먼저 울었잖아요."], ["danchu", "…눈에 털이 들어간 거예요."]], [["solgi", "저 옷은 둘이 서로 지어 줬어요."], ["danchu", "내 쪽 단추가 하나 비뚤어요. 그래서 좋은 거고요."]]],
-    tea: [[["solgi", "오늘도 고생했어요. 차 식기 전에 마셔요."], ["danchu", "뜨거운 건 못 마시는 거 알면서."]], [["danchu", "가게는 닫았어요. 별은 열려 있고요."], ["solgi", "단추 씨는 밤에 말이 예뻐져요."]]],
+    proud: [[["danchu", "이거 바느질 누가 했는지 꼼꼼하게도 했네."], ["solgi", "어제 옆에서 다 봐 놓고 왜 모르는 척해요."]], [["danchu", "주머니를 왜 이렇게 깊게 달았대. 손이 팔꿈치까지 들어가겠네."], ["solgi", "손 시릴까 봐 일부러 그런 거라고 어제 말했잖아요."], ["danchu", "흥, 난 졸려서 못 들었거든요. 그때가 몇 시였는데."]], [["solgi", "이거 끝내느라 어젯밤에 불을 좀 늦게까지 켜 놨어요."], ["danchu", "그래 놓고 아침에 못 일어나서 가게 문은 내가 열었잖아요."]]],
+    hello: { solgi: ["어서 오세요. 안 사셔도 되니까 천천히, 다 입어 보고 가세요.", "어서 오세요. 이거 방금 다려서 따끈따끈해요. 한번 만져 보실래요?", "오셨어요? 저 이 소매만 마저 박을 테니까 먼저 둘러보고 계세요."], danchu: ["왔어요? 거울은 저쪽이고, 만져 보는 건 되는데 흙 묻은 손이면 좀 털고 만져요.", "왔네요. 뭐, 기다린 건 아니고. 오늘 건 내가 골라서 건 거니까 보고나 가요.", "아, 손님이네. 나 거울 보고 있던 거 아니니까 못 본 걸로 해 줘요."] },
+    bought: { solgi: ["고마워요! 저 지금 너무 좋아하는 티 났죠?", "포장해 드리려고 했는데 입고 가시게요? 그럼 꼬리표만 떼 드릴게요.", "아유, 잘 맞아서 다행이에요. 안 맞으면 어쩌나 하고 얼마나 걱정했는데요."], danchu: ["아니 그거 며칠 더 걸어 두고 보려고 했는데 벌써 가져가네. 세탁기 돌리지 말고 꼭 손으로 빨아요.", "솔기가 이거 팔린 거 알면 신나서 또 밤새 만들 텐데 큰일이네.", "꼬리표는 떼고 입어요. 저번에 누구는 사흘이나 달고 다녔어요."] },
+    poor: { solgi: ["괜찮아요, 괜찮아요. 며칠 있다가 또 걸어 둘게요. 그때 또 오세요.", "미안해하지 마세요. 입고 한 바퀴 돌아 주신 것만 해도 저는 좋은걸요."], danchu: ["며칠 있으면 또 걸어 둘 거니까 천천히 모아서 와요.", "누가 당장 사래요? 입어 보는 건 돈 안 받으니까 더 입어 보고 가요."] },
+    soon: { solgi: ["어쩌죠, 그건 아직 소매를 못 달았어요. 조금만 기다려 주세요, 네?", "그건 걸어만 놓은 거예요. 다들 물어보셔서 저도 밤마다 서두르고는 있어요."], danchu: ["어어, 만지지 마요! 핀 꽂혀 있단 말이에요. 찔리고 나서 나한테 뭐라고 하지 말고요.", "그건 아직 안 돼요. 나도 입어 보고 싶은데 솔기가 손도 못 대게 하더라고요."] },
+    match: { solgi: ["와아, 다 같이 입으시니까 너무 보기 좋네요! 사진 꼭 찍으세요."], danchu: ["좀 붙어 서 봐요. 그렇게 떨어져 있으면 맞춰 입은 건지 아무도 모르잖아요."] },
+    invite: { solgi: ["저기, 두 분이 맞춰 입으시면 참 예쁠 것 같은데… 한번 입어 보실래요?"], danchu: ["흥, 둘이 와 놓고 따로따로 입고 가려고요? 맞춰 입어 보고 가요."] },
+    photo: [[["solgi", "아, 그거 저희 결혼식 날 찍은 거예요."], ["danchu", "보지 마요! 하필 꼬리 부풀었을 때 찍혔단 말이에요. 떼자니까 안 떼고."], ["solgi", "그날 찍은 것 중에 그게 제일 잘 나왔잖아요."]], [["danchu", "저날 솔기가 식 시작하기도 전에 울어서 화장을 다시 했어요."], ["solgi", "먼저 운 게 누군데 그래요. 손수건도 제가 빌려줬잖아요."], ["danchu", "…그건 눈에 털 들어간 거라니까요."]], [["solgi", "저 옷은 서로 지어 준 거예요. 저는 한 달 걸렸는데 단추 씨는 사흘 만에 했대요."], ["danchu", "흥, 사흘이면 됐지 뭘 더 해요. …단추 하나 삐뚤어진 건 보지 말고요."]]],
+    tea: [[["danchu", "가게는 닫았는데 별이 하도 많아서 좀 보고 들어가려고요."], ["solgi", "차 뜨거워서 못 마시고 있으면서 별 핑계 대는 거예요, 저 사람."]], [["solgi", "하루 종일 서 있었더니 다리가 퉁퉁 부었어요."], ["danchu", "그러게 낮에 앉으라니까 말을 안 듣더니. …여기 앉아요, 자리 데워 놨으니까."]]],
   };
   const mix = (a) => { let h = 2166136261; for (const c of String(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ (h >>> 13)) >>> 0; }, at = (L, k) => L[mix(k) % L.length];
   const one = (who, key, w, n = 0) => { const L = SAY[key][who]; return [[who, L[(mix(key + who + w.day) + n) % L.length]]]; };
@@ -3409,7 +3438,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     const { w, H } = A, man = (id) => (id === "pal" ? w.pal : [...(w.crew || []), ...(w.folks || [])].find((p) => p.id === id)), nameOf = (id) => (id === "clerk" ? root.IslandHall.NAME.man : id === "keeper" ? root.IslandShop.NAME.keeper : id === "guide" ? root.IslandFolkData.guide.name : id === "seller" ? root.IslandOnion.NAME.man : man(id)?.name || root.IslandFolk.info(w, id)?.name || "상대");
     let seen = 0, has = 0;
     const busy = () => !!(w.tool || w.fish || w.lift || w.feed || w.show || w.me.eat || w.me.sit?.lie);
-    function chip(tight = false) { if (busy()) return null; const c = X.near(w); if (!c || (tight && !c.desk && c.d > 22) || (root.IslandFeast?.gifts(w)?.done(c.id) ?? X.gaveToday(w, c.id))  ) return null; if (seen++ % 15 === 0) has = X.stuff(w).length; return has ? { id: c.id, say: "선물하기" } : null; }
+    function chip(tight = false) { if (busy()) return null; const c = X.near(w); if (!c || (tight && !c.desk && c.d > 22) || (root.IslandFeast?.gifts(w)?.done(c.id) ?? X.gaveToday(w, c.id))  ) return !tight && c && !root.IslandFeast?.gifts(w) && A.again?.(c) ? { id: c.id, say: "선물하기", twice: true }   : null; if (seen++ % 15 === 0) has = X.stuff(w).length; return has ? { id: c.id, say: "선물하기" } : null; }
     const BOX = 66, edge = (im) => { const q = document.createElement("canvas"); q.width = im.width; q.height = im.height; const x = q.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, q.width, q.height).data; let a = q.width, b = q.height, c = -1, e = -1; for (let i = 3; i < d.length; i += 4) if (d[i]) { const X0 = (i >> 2) % q.width, Y0 = Math.floor((i >> 2) / q.width); a = Math.min(a, X0); b = Math.min(b, Y0); c = Math.max(c, X0); e = Math.max(e, Y0); } return c < 0 ? [0, 0, q.width, q.height] : [a, b, c - a + 1, e - b + 1]; };
     function pic(it) {
       const c = H("canvas", { className: "px" }), k = X.kindOf(it), size = (W, HH) => { const z = W * 2 <= BOX && HH * 2 <= BOX ? 2 : 1; c.width = W; c.height = HH; c.style.width = W * z + "px"; c.style.height = HH * z + "px"; };
@@ -3446,6 +3475,121 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     return { chip, open, event, page };
   }
   root.IslandPresent = { make };
+})(window);
+
+}).call(window);
+(function () {
+(function (root) {
+  "use strict";
+  const node = typeof module === "object" && module.exports, R = root.IslandRules || require("./rules.js"), get = (f, k) => root[k] || (node ? require(f) : null), FK = () => get("./folk.js", "IslandFolk"), TS = () => get("./taste.js", "IslandTaste"), FM = () => get("./farm.js", "IslandFarm"), CL = () => get("./clock.js", "IslandClock"), LD = () => get("./lodge.js", "IslandLodge");
+  const TYPES = ["sweet", "easy", "prank", "busy"], KINDS = ["fruit", "fish", "bug", "veg", "food", "made", "wear"], AFTER = ["later", "again", "twice"];
+  const N = { near: 30, face: 25, keep: 220, day: 160, eve: 24, later: 70, own: 46, time: 22, season: 20, hit: 3  , wait: [2, 9]  , again: 0.6 };
+  const GROUP = Object.fromEntries(Object.entries({
+    "sweet-worry": "3 8 11 25 28 37 48 49 56 60", "sweet-glad": "6 18 41 52 53 61 69 74 75",
+    "easy-sleepy": "1 10 20 34 35 38 54 59 71 73", "easy-dreamy": "14 22 24 29 31 42 57 68 72",
+    "prank-trick": "2 12 13 15 33 39 45 47 55 76", "prank-swagger": "9 17 19 23 26 44 51 64 66",
+    "busy-tidy": "4 5 7 27 32 46 50 62 67 70", "busy-hustle": "16 21 30 36 40 43 58 63 65",
+  }).flatMap(([g, s]) => s.split(" ").map((n) => ["v" + n.padStart(2, "0"), g])));
+  const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h ^ (h >>> 15)) >>> 0).toString(36).slice(0, 6); };
+  function row(s) { const m = /^\[([^\]]+)\]/.exec(s), L = (m ? s.slice(m[0].length) : s).split("|").map((x) => x.trim()), A = L.slice(s[0] === "+" ? 0 : 1).map((x) => { const i = x.indexOf(">"); return { a: x.slice(0, i).replace(/^\+/, "").trim(), r: x.slice(i + 1).split("//").map((y) => y.trim()) }; }); return { tags: m ? m[1].split(",").map((x) => x.trim()) : [], say: L[0], A }; }
+  function parse(text) {
+    const out = {}; let L = null; for (const raw of String(text).split("\n")) { const s = raw.trim(); if (!s) continue; const h = /^(?:@@?([\w-]+)|#(\w+)(?: (\d))?)$/.exec(s); if (h) { L = out[h[1] || h[2] + (h[3] ?? "")] ||= []; continue; } if (!L) throw new Error("묶음 이름이 없는 말: " + s.slice(0, 30)); const q = row(s); if (s[0] === "+") { if (!L.length) throw new Error("앞의 첫마디가 없는 갈래: " + s.slice(0, 30)); L.at(-1).more.push(q.A); } else L.push({ id: hash(q.say), tags: q.tags, say: q.say, more: [q.A] }); } return out;
+  }
+  const packs = {}, pack = (name) => { const t = (root.IslandLines ||= {})[name]; return packs[name] || (typeof t === "string" ? ((packs[name] = parse(t)), (root.IslandLines[name] = true), packs[name]) : null); };
+  const JOSA = { 은: ["은", "는"], 을: ["을", "를"], 이: ["이", "가"], 과: ["과", "와"], 이다: ["이다", "다"], 이네: ["이네", "네"], 이야: ["이야", "야"], 이구나: ["이구나", "구나"], 이군: ["이군", "군"], 이랑: ["이랑", "랑"], 아: ["아", "야"], 도: ["도", "도"], 으로: ["으로", "로"] };
+  const tail = (s) => { const c = String(s).charCodeAt(String(s).length - 1) - 0xac00; return c >= 0 && c < 11172 ? c % 28 : 0; }, josa = (n, j) => { const J = JOSA[j]; if (!J) throw new Error("모르는 조사: " + j); const t = tail(n); return n + J[t && !(j === "으로" && t === 8) ? 0 : 1]; };
+  const fill = (s, it) => s.replace(/\{것(?::([가-힣]+))?\}/g, (_, j) => (j ? josa(it, j) : it));
+  const partOf = (h) => (h < 5 ? "night" : h < 11 ? "morning" : h < 17 ? "day" : h < 20 ? "evening" : "night");
+  function feastOf(w) { if (!R.real(w)) return ""; const { mo: m, d } = CL().parts(w.rest.clock.day * 864e5); return m === 12 && d >= 20 && d <= 24 ? "xmas-before" : m === 12 && d === 25 ? "xmas" : m === 12 && d <= 27 && d > 25 ? "xmas-after" : m === 12 && d >= 29 ? "newyear-before" : m === 1 && d === 1 ? "newyear" : m === 1 && d <= 5 ? "newyear-after" : ""; }
+  function now(w, id) {
+    const S = new Set([partOf(R.hourOf(w.t)), w.season || "spring"]), f = feastOf(w); if (f) S.add(f); if (w.season === "winter" && w.snow !== false) S.add("snow");
+    if ((FM()?.sync(w)?.plots || []).some((p) => p.k && FM().stageOf(p) > 0)) S.add("farm"); if (Object.keys(TS()?.known(w, id) || {}).length) S.add("gifted"); for (const h of w.rest.folk?.homes || []) S.add("with:" + h.id); return S;
+  }
+  const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : null), book = (w) => obj(w.rest.gab), seen = (w) => (Array.isArray(book(w)?.s) ? book(w).s : []);
+  const open = (w) => { const b = book(w) || {}; return (w.rest.gab = { ...b, v: 1, s: Array.isArray(b.s) ? b.s : [], g: obj(b.g) || {} }); };
+  function told(w, e, k) { const b = open(w), i = b.s.findIndex((x) => String(x).split(".")[0] === e.id); if (i >= 0) b.s.splice(i, 1); b.s.push(e.more.length > 1 ? e.id + "." + k : e.id); if (b.s.length > N.keep) b.s.splice(0, b.s.length - N.keep); }
+  const at = (w, e) => seen(w).findIndex((x) => String(x).split(".")[0] === e.id);
+  const roll = (L, of, rnd) => { let r = rnd() * L.reduce((a, x) => a + of(x), 0); for (const x of L) if ((r -= of(x)) < 0) return x; return L.at(-1); };
+  function take(w, e, id, rnd, it = "") { const was = e.more.length > 1 ? +String(seen(w)[at(w, e)] || "").split(".")[1] : NaN, K = e.more.map((_, i) => i).filter((i) => i !== was || e.more.length < 2), k = K[Math.floor(rnd() * K.length)]; told(w, e, k); return { id, say: fill(e.say, it), it, ans: e.more[k].map((q) => ({ a: fill(q.a, it), r: q.r })) }; }
+  const nameOf = (it) => TS()?.nameOf(it) || "선물";
+  function pick(w, id, rnd = Math.random) {
+    const type = FK().info(w, id)?.type, P = pack(type); if (!P) return null; const S = now(w, id), g = GROUP[id], fit = (e) => e.tags.every((t) => S.has(t)), f = feastOf(w), G = P[g] || [], PT = partOf(R.hourOf(w.t)), feast = (e) => e.tags.some((t) => /^(xmas|newyear)/.test(t)), all = [];
+    const add = (w0, L) => { L = L.filter(fit); if (L.length) all.push({ w: w0, L, fresh: L.filter((e) => at(w, e) < 0) }); };
+    add(N.own, P[id] || []); add(N.time, G.filter((e) => e.tags[0] === PT)); add(N.season, G.filter((e) => e.tags[0] === (w.season || "spring"))); if (f) add(/-/.test(f) ? N.eve : N.day, G.filter(feast));
+    const o = obj(book(w)?.g?.[id]), days = o ? w.day - o.d : 0, L2 = o && !o.t && o.l > 1 && days >= N.wait[0] && days <= N.wait[1] && pack(type + "-gift")?.later; if (L2 && rnd() * 100 < N.later) { const F = L2.filter((e) => at(w, e) < 0), e = (F.length ? F : L2)[Math.floor(rnd() * (F.length || L2.length))]; open(w).g[id].t = 1; return take(w, e, id, rnd, nameOf(o.it)); }
+    const live = all.filter((p) => p.fresh.length); if (live.length) { const p = roll(live, (x) => x.w, rnd); return take(w, roll(p.fresh, (e) => (e.tags.length ? N.hit : 1), rnd), id, rnd); }
+    const L = all.flatMap((p) => p.L); return L.length ? take(w, L.reduce((a, b) => (at(w, b) < at(w, a) ? b : a)), id, rnd) : null;
+  }
+  function thanks(w, id, it, level, first, rnd = Math.random) {
+    const P = pack(FK().info(w, id)?.type + "-gift"); if (!P) return null; const b = open(w); b.g[id] = { it, d: w.day, l: level }; const L = (!first && level > 0 && rnd() < N.again && P.again) || P[TS().kindOf(it) + level] || []; if (!L.length) return null;
+    const F = L.filter((e) => at(w, e) < 0), M = F.length ? F : [L.reduce((a, c) => (at(w, c) < at(w, a) ? c : a))]; return take(w, M[Math.floor(rnd() * M.length)], id, rnd, nameOf(it));
+  }
+  function enough(w, id, rnd = Math.random) { const L = pack(FK().info(w, id)?.type + "-gift")?.twice; if (!L?.length) return null; const F = L.filter((e) => at(w, e) < 0), M = F.length ? F : [L.reduce((a, c) => (at(w, c) < at(w, a) ? c : a))]; return take(w, M[Math.floor(rnd() * M.length)], id, rnd); }
+  const reply = (q, i, rnd = Math.random) => { const r = q.ans[i]?.r; return r ? fill(r[Math.floor(rnd() * r.length)], q.it) : ""; };
+  const DV = { l: [-1, 0], r: [1, 0], f: [0, 1], b: [0, -1] }, gap = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  function near(w, face = false) {
+    if (R.away(w) || w.xm || w.fish || w.lift || w.tool || w.me.sit || w.me.eat) return null; let b = null; for (const p of w.folks || []) { if (p.home || p.bed || p.lie || p.guest || p.sulk > 0 || p.eat || w.bang?.id === p.id) continue; const d = gap(p, w.me); if (d < (face ? N.face : N.near) && (!b || d < b.d)) b = { id: p.id, p, d, card: String(p.id).startsWith("c:") }; }
+    if (!b) return null; if (face) { const [x, y] = DV[w.me.dir] || [0, 1]; if (((b.p.x - w.me.x) * x + (b.p.y - w.me.y) * y) / (b.d || 1) < 0.6) return null; } for (const p of [w.pal?.on ? w.pal : null, ...(w.crew || [])]) if (p && !p.off && !p.sit && p.x !== undefined && gap(p, w.me) < b.d) return null; return b;
+  }
+  const action = (w, face) => { const c = near(w, face); return c ? { k: "gab", id: c.id, say: "말 걸기" } : null; };
+  const turn = (a, b) => { const x = b.x - a.x, y = b.y - a.y; a.dir = Math.abs(x) >= Math.abs(y) ? (x < 0 ? "l" : "r") : y < 0 ? "b" : "f"; };
+  function hold(w, p, t = 0.4) { p.path = []; p.moving = false; p.daze = Math.max(p.daze || 0, t); p.idle = Math.max(p.idle || 0, 1); if (!p.sit) turn(p, w.me); if (p.dir === "b") p.dir = "f"; }
+  const X = { N, TYPES, KINDS, AFTER, GROUP, JOSA, parse, pack, josa, fill, partOf, feastOf, now, pick, thanks, enough, reply, near, action, turn, hold, seen, reset: () => { for (const k in packs) delete packs[k]; } }; root.IslandGab = X; if (node) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
+
+}).call(window);
+(function () {
+(function (root) {
+  "use strict";
+  const X = root.IslandGab, R = root.IslandRules, EDGE = 6, GAP = 9, GUARD = 0.45  , WAVE = ["heart", "laugh", "music"], hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const stay = (t) => Math.min(9, 2.4 + t.length * 0.085);
+  function place(s, w, h) {
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v)), mid = cl(s.p.x - w / 2, EDGE, s.w - w - EDGE), body = { x: s.p.x - s.tall * 0.35, y: s.p.y, w: s.tall * 0.7, h: s.tall }, ys = [s.p.y - h - GAP, s.p.y + s.tall + 7, ...s.faces.flatMap((f) => [f.y - h - GAP]), s.top], roof = Math.min(s.top, 4), xs = [mid, cl(s.p.x - w + 26, EDGE, s.w - w - EDGE), cl(s.p.x - 26, EDGE, s.w - w - EDGE)]; let b = null;
+    for (const y of ys) for (const x of xs) { const q = { x, y: cl(y, roof, s.low - h), w, h }, up = q.y >= s.p.y + s.tall - 4, off = up ? q.y - s.p.y - s.tall : Math.max(0, s.p.y - q.y - h), cost = off + (up ? 26 : 0) + Math.abs(x - mid) * 0.4 + s.faces.filter((f) => hit(q, f)).length * 180 + s.no.filter((f) => hit(q, f)).reduce((n, f) => n + (f.cost || 60), 0) + (q.y < s.top ? 70 : 0)   + (hit(q, body) ? 260 : 0); if (!b || cost < b.cost) b = { ...q, up, cost }; }
+    const tail = cl(Math.round((s.p.x - b.x - 10) / 20) * 20 + 10, 30, w - 30);   return { x: Math.round(cl(s.p.x - tail, EDGE, s.w - w - EDGE)), y: Math.round(b.y), w, h, up: b.up, tail };
+  }
+  function fit(e, wide) {
+    Object.assign(e.style, { width: "", height: "", paddingLeft: "", paddingRight: "", paddingTop: "", maxWidth: wide + "px" }); const g = document.createRange(), nm = e.querySelector("b"); g.selectNodeContents(e); g.setStartAfter(nm); let l = Infinity, r = -Infinity; for (const q of g.getClientRects()) if (q.width) { l = Math.min(l, q.left); r = Math.max(r, q.right); }
+    const up = (v) => Math.ceil(v / 20 - 1e-6) * 20, tw = r > l ? Math.ceil(r - l - 0.05) : 0, wd = up(Math.max(tw + 24, nm.offsetWidth + 16, 60)), left = Math.floor((wd - tw - 1) / 2); Object.assign(e.style, { width: wd + "px", maxWidth: "none", paddingLeft: left + "px", paddingRight: wd - left - tw - 1 + "px" });
+    const h0 = e.offsetHeight - 12, h = Math.max(40, up(h0)); Object.assign(e.style, { height: h + 12 + "px", paddingTop: 22 + Math.floor((h - h0) / 2) + "px" }); return [wd, h + 12];
+  }
+  function make(A) {
+    const { w, H } = A, said = H("div", { className: "gb-said", role: "status" }), row = H("div", { className: "gb-row", role: "group", ariaLabel: "대답 고르기" }), box = H("div", { id: "gab", hidden: true }, said, row); A.app.append(box);
+    let S = null, size = null, at = null, soon = null, warm = 0;
+    const man = (id) => (w.folks || []).find((p) => p.id === id), info = (id) => root.IslandFolk.info(w, id), name = (id) => info(id)?.name || "이웃", on = () => S?.st === "ask", card = (id) => String(id).startsWith("c:");
+    const asked = {}, need = (n) => { if (X.pack(n)) return Promise.resolve(true); return (asked[n] ||= new Promise((ok) => { const s = document.createElement("script"); s.src = `../assets/lines/${n}.js${root.__isQ || ""}`; s.onload = () => ok(!!X.pack(n)); s.onerror = () => { asked[n] = null; s.remove(); ok(false); }; document.head.append(s); })); };
+    const warmUp = (id) => { const t = info(id)?.type; if (!t || card(id)) return; need(t); if (w.rest.gab?.g?.[id]) need(t + "-gift"); };
+    const write = (id, t) => { said.replaceChildren(H("b", { textContent: name(id) }), t); size = null; at = null; };
+    function show(id, q) {
+      const p = man(id); if (!p || !q || A.busy()) return; S = { id, st: "ask", q, t: 0 }; w.gab = id; p.mood = null; X.turn(w.me, p); w.me.moving = false; X.hold(w, p); write(id, q.say);
+      row.replaceChildren(...q.ans.map((o, i) => H("button", { type: "button", textContent: o.a, on: { click: () => choose(i) } })), H("button", { type: "button", className: "no", textContent: "그만", ariaLabel: "그만 이야기하기", on: { click: () => S?.t > GUARD && close() } })); row.hidden = false; box.hidden = false; A.app.classList.add("gab", "gabup"); A.talk(id); A.save(); frame(0);
+    }
+    function choose(i) { if (!on() || S.t < GUARD) return; const r = X.reply(S.q, i); if (!r) return close(); S = { ...S, st: "tell", t: 0, end: stay(r) }; write(S.id, r); row.hidden = true; A.app.classList.remove("gab"); if (document.activeElement?.closest?.("#gab")) document.activeElement.blur(); A.talk(S.id); frame(0); }
+    function close() { S = null; w.gab = ""; box.hidden = true; row.hidden = true; A.app.classList.remove("gab", "gabup", "gabtop"); }
+    A.app.addEventListener("pointerdown", (e) => { if (!on() || e.target.closest?.("#gab")) return; if (e.target.id === "view") { e.stopPropagation(); e.preventDefault(); if (S.t > GUARD) close(); } else if (S.t > GUARD) close(); }, true);
+    addEventListener("keydown", (e) => { if (!on()) return; if (e.code === "Escape") close(); else if (/^Digit[1-3]$/.test(e.code)) choose(+e.code[5] - 1); else if (e.code === "Space" && !e.target.closest?.("#gab")) e.preventDefault(); else return; e.stopImmediatePropagation(); }, true);
+    async function talk(id) {
+      const p = man(id); if (!p || on()) return; X.turn(w.me, p); w.me.moving = false; X.hold(w, p, 1.8); if (card(id)) { p.mood = { k: WAVE[Math.floor(Math.random() * WAVE.length)], t: 0 }; A.beep(587, 0.1, 0.04, "sine", 740); return; }
+      const t = info(id)?.type, L = [t, ...(w.rest.gab?.g?.[id] ? [t + "-gift"] : [])], go = () => { const q = near(id) && !A.busy()   && X.pick(w, id); if (q) show(id, q); }; if (L.every((n) => X.pack(n))) return go();
+      if (!X.pack(t)) { S = { id, st: "wait", t: 0 }; write(id, "…"); row.hidden = true; box.hidden = false; } const [ok] = await Promise.all(L.map(need)); if (S?.st === "wait") close(); if (ok) return S ? 0 : go(); p.mood = { k: "music", t: 0 }; A.toast(`${X.josa(name(id), "이")} 손을 흔들어요`, 2.2);
+    }
+    const near = (id) => { const p = man(id); return p && !p.home && !R.away(w) && Math.hypot(p.x - w.me.x, p.y - w.me.y) < 56 ? p : null; };
+    async function gift(e) { const id = e.to; if (card(id) || !near(id)) return; const n = info(id)?.type + "-gift"; if (!(X.pack(n) || (await need(n))) || !near(id)) return; const q = X.thanks(w, id, e.it, e.level, e.first); if (q) { soon = { id, q, t: 1.1 }; A.save(); } }
+    async function enough(id) { const p = man(id), n = info(id)?.type + "-gift"; if (!p) return; X.hold(w, p, 1.5); if ((X.pack(n) || (await need(n))) && near(id)) show(id, X.enough(w, id)); }
+    const again = (c) => !!c && !card(c.id) && !!X.GROUP[c.id] && !!near(c.id) && c.d < 24;
+    document.fonts?.ready?.then(() => { size = at = null; });
+    function frame(dt) {
+      const c = S ? null : X.near(w); if (c && (warm -= dt) <= 0) { warm = 1; warmUp(c.id); } if (soon && (soon.t -= dt) <= 0) { const { id, q } = soon; soon = null; if (!S && near(id) && !A.busy()) show(id, q); }
+      if (!S) return; S.t += dt; const p = near(S.id); if (!p || (on() && A.busy()) || (S.st === "tell" && S.t > S.end)) return close(); X.hold(w, p); const s = A.spots(), q = s.spot(p); if (!q.on) { S.off = (S.off || 0) + dt; if (S.st === "tell" && S.off > 0.3) close(); else said.style.visibility = "hidden"; return; }   S.off = 0; said.style.visibility = "";
+      const rh = on() ? row.offsetHeight + 16 : 8; size ||= fit(said, Math.min(220, s.w - 2 * EDGE)); A.app.classList.toggle("gbn", !!s.night); const wd = s.tall * 0.62, face = (o) => ({ x: o.x - wd / 2, y: o.y, w: wd, h: s.tall * 0.72 }), toast = A.toastBox(), k = [toast ? Math.round(toast.w) : 0, q.x, q.y, rh, s.w, s.h, s.me.x, s.me.y].join(); if (at === k) return; at = k;
+      const b = place({ p: q, tall: s.tall, w: s.w, h: s.h, top: A.top(), low: s.h - rh, faces: [s.me, s.pal].filter((o) => o?.on).map(face), no: [...(toast ? [{ ...toast, cost: 90 }] : []), ...(on() ? [] : (s.avoid || []).filter((r) => !r.who && !r.face && r !== rect && !r.gab))  ] }, ...size); said.style.transform = `translate(${b.x}px, ${b.y}px)`; said.style.setProperty("--tail", b.tail + "px"); said.classList.toggle("up", b.up); said.classList.toggle("tagr", b.up && b.tail < 16 + said.firstChild.offsetWidth)  ; rect = { x: b.x, y: b.y, w: b.w, h: b.h, gab: 1 }; A.app.classList.toggle("gabtop", !!toast && hit(b, toast));
+    }
+    let rect = null;
+    function event(e) { if (e.k === "gab") talk(e.id); else if (e.k === "present" && !w.xm) gift(e); else if (e.k === "indoors" || e.k === "trip") { soon = null; if (S) close(); } }
+    const boxes = () => (!S || box.hidden ? [] : [rect, on() ? { x: 0, y: innerHeight - row.offsetHeight - 16, w: innerWidth, h: row.offsetHeight + 16, gab: 1 } : null].filter(Boolean));
+    return { on, up: () => !!S, talk, enough, again, close, choose, frame, event, boxes };
+  }
+  root.IslandGabUI = { make, place, fit };
 })(window);
 
 }).call(window);
@@ -3669,7 +3813,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const ASK = "나무하기(chop)와 돌 캐기(dig)는 부탁받았을 때만 함.";
   const LK = () => (node ? require("./looks.js") : root.IslandLooks), OF = () => (node ? require("./outfit.js") : root.IslandOutfit), FK = () => (node ? require("./folk.js") : root.IslandFolk);
   function scene(w, names = {}) {
-    const p = w.pal, me = (names.me || "나").slice(0, 20), pal = (names.pal || p?.name || "상대").slice(0, 20), h = R.hourOf(w.t), wa = (s) => s + (end(s) ? "과" : "와"), when = `${{ winter: "겨울 ", summer: "여름 ", autumn: "가을 " }[w.season] || ""}${h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤"}`, at = (q) => { const L = R.HOUSES.findIndex((o) => Math.hypot(q.x - o.x, q.y - o.y) < 52); return w.in?.at === "shop" ? "상점 안" : w.in?.at === "wear" ? "옷가게 안" : w.in?.at === "hall" ? "동사무소 안" : w.in?.at === "glass" ? "온실 안" : w.in?.at === "villa" ? `${(node ? require("./folk.js") : root.IslandFolk)?.info(w, w.in.who)?.name || "주민"}의 집 안` : w.in?.at === "pal" ? `${pal}의 집 안` : w.in ? `${me}의 집 안${w.in.at === "main" ? "" : "(옆방)"}` : w.trip ? "비행기로 놀러 온 다른 섬" : R.onPier(q.x, q.y) ? "선착장" : L >= 0 ? (L ? pal : me) + "의 집 앞" : R.pondQ(q.x, q.y) < 1.9 ? "연못가" : R.turf(q.x, q.y) ? "풀밭" : "바닷가"; };
+    const p = w.pal, me = (names.me || "나").slice(0, 20), pal = (names.pal || p?.name || "상대").slice(0, 20), h = R.hourOf(w.t), wa = (s) => s + (end(s) ? "과" : "와"), when = `${{ winter: "겨울 ", summer: "여름 ", autumn: "가을 " }[w.season] || ""}${h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤"}`, at = (q) => { const L = R.HOUSES.findIndex((o) => Math.hypot(q.x - o.x, q.y - o.y) < 52); return w.in?.at === "shop" ? "상점 안" : w.in?.at === "wear" ? "옷가게 안" : w.in?.at === "hall" ? "동사무소 안" : w.in?.at === "glass" ? "온실 안" : w.in?.at === "villa" ? `${(node ? require("./folk.js") : root.IslandFolk)?.info(w, w.in.who)?.name || "주민"}의 집 안` : w.in?.at === "pal" ? `${(names.lead || pal).slice(0, 20)}의 집 안` : w.in ? `${me}의 집 안${w.in.at === "main" ? "" : "(옆방)"}` : w.trip ? "비행기로 놀러 온 다른 섬" : R.onPier(q.x, q.y) ? "선착장" : L >= 0 ? (L ? pal : me) + "의 집 앞" : R.pondQ(q.x, q.y) < 1.9 ? "연못가" : R.turf(q.x, q.y) ? "풀밭" : "바닷가"; };
     const room = names.room ?? 399, feast = (node ? require("./feast.js") : root.IslandFeast)?.line?.(w, { me, pal, lead: (names.lead || names.pal || w.pal?.name || "상대").slice(0, 20) }) || "", fire = ["campfire", "hearth"].some((k) => R.near(w, k, R.posOf(w.me), 80)?.on), one = (q, n, doing) => `${n}: ${at(R.posOf(q))}에서 ${doing}`;
     const pose = R.together(w) ? `${wa(me)} ${pal}: 나란히 ${posed(w.me)}${!!w.me.sit.lie === !!p.sit.lie ? "" : `(${pal}${end(pal) ? "은" : "는"} ${p.sit.lie ? "누움" : "앉음"})`}.` : [one(w.me, me, posed(w.me) || (w.fish ? "낚시하는 중" : "서 있음")), p?.on && one(p, pal, posed(p) || (w.in?.at === "villa" && p.task?.k === "tend" ? "방을 구경하는 중" : (p.task?.k === "water" && p.task.q ? "밭에 물 주는 중" : DO[p.task?.k])) || "서 있음")].filter(Boolean).join(" · ") + ".", warm = fire ? (w.in ? "가까이에 벽난로가 켜져 있음." : "가까이에 모닥불이 켜져 있음.") : "", onion = ON()?.line(w, me, pal) || "";
     const gagOf = (max) => root.IslandBelt?.line(w, me, pal, { id: names.id, max }) || "", G = { 170: gagOf(170) }  , gear = !!G[170], tail = !names.plain && can(w).some((k) => k === "chop" || k === "dig") ? ASK : "";
@@ -3681,7 +3825,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     let s = make(o); for (const [k, v] of OUT) { if (s.length <= room) return s; o[k] = v; s = make(o); }
     if (s.length <= room) return s; const keep = [seen(o), tail].filter(Boolean).join(" "); return `${`${when}. ${pose}`.slice(0, Math.max(0, room - keep.length - 1))} ${keep}`.trim().slice(0, room);
   }
-  const X = { nm, eul, ro, end, N, say, can, run, watch, decoDone, step, news, took, scene }; if (node) module.exports = X; else root.IslandChat = X;
+  const X = { nm, eul, ro, end, N, say, can, run, watch, decoDone, step, news, took, scene, DO, posed }; if (node) module.exports = X; else root.IslandChat = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -3893,7 +4037,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const eul = (s) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return s + (c >= 0 && c <= 11171 && c % 28 ? "을" : "를"); };
   function text(w, k, { deco = false, tap = false, name = "상대" } = {}) {
     if (deco && k !== "put") return obj(read(w).did).put ? "잘했어요! 「다 했어요」를 누르면 끝나요" : "「다 했어요」를 누르면 이어서 알려 줄게요";
-    if (k === "talk" && heart(w)) return "옆의 하트를 누르면 기분도 보여 줄 수 있어요"; return { walk: (w.ring ? "모두 " : "") + "어서 와요! 화면을 끌면 그쪽으로 걸어요", fruit: w.drops.some((d) => R.FRUITS[d.it]) ? "떨어진 과일 곁으로 가면 주워져요" : "과일나무 곁에서 「흔들기」를 눌러 봐요", plant: "씨앗이 있네요. 풀밭에 서서 「심기」를 눌러요", put: deco ? "하나 골라서 빈 풀밭을 톡 눌러 놓아요" : "가구도 놓아 볼까요? 「꾸미기」를 눌러요", talk: tap ? `이제 ${eul(name)} 톡 눌러 말을 걸어 봐요` : `${name} 곁에서 「인사」를 눌러 봐요` }[k] || "";
+    if (k === "talk" && heart(w)) return "옆의 하트를 누르면 기분도 보여 줄 수 있어요"; return { walk: (w.ring ? "모두 " : "") + "어서 와요! 화면을 끌면 그쪽으로 걸어요", fruit: w.drops.some((d) => R.FRUITS[d.it]) ? "떨어진 과일 옆으로 가면 저절로 주워요." : "과일나무 곁에서 「흔들기」를 눌러 봐요", plant: "씨앗이 있네요. 풀밭에 서서 「심기」를 눌러요", put: deco ? "하나 골라서 빈 풀밭을 톡 눌러 놓아요" : "가구도 놓아 볼까요? 「꾸미기」를 눌러요", talk: tap ? `이제 ${eul(name)} 톡 눌러 말을 걸어 봐요` : `${name} 곁에서 「인사」를 눌러 봐요` }[k] || "";
   }
   function aim(w, k) {
     const me = w.me, by = (L) => L.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] || null; if (k === "talk") return w.pal?.on && !heart(w) ? { ...R.posOf(w.pal), up: 54 } : null; if (k !== "fruit") return null;
@@ -3932,12 +4076,12 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const N = { wait: 0.8  , ask: 14  , bye: 4.5, next: 3  , rest: 60  , shells: 300 }, POT = "yuja-pot", TOP = 99999;
   const LIST = [
     { k: "fish", tell: "물가에서 물고기를 한 마리 낚아 봐요.", ask: "물가네요! 낚시 한번 해 볼래요?" },
-    { k: "gather", tell: "벌레 한 마리를 잡고, 모래밭에서 조개를 주워 봐요.", ask: "주울 것이 보여요! 벌레와 조개를 모아 볼래요?" },
-    { k: "tree", tell: "과일나무를 흔들어서 떨어진 과일을 주워 봐요.", ask: "과일이 열렸네요! 나무를 흔들어 볼래요?" },
-    { k: "craft", tell: "작업대에서 가구를 하나 만들어 봐요.", ask: "재료가 모였어요! 가구를 만들어 볼래요?" },
-    { k: "sell", tell: "상점이나 바구니에 하나 팔아 봐요.", ask: "상점이네요! 가진 것을 하나 팔아 볼래요?" },
-    { k: "gift", tell: "가까이 있는 사람에게 「선물하기」로 하나 건네 봐요.", ask: "곁에 누가 있네요! 선물을 하나 건네 볼래요?" },
-    { k: "cook", tell: "부엌이나 화덕에서 음식을 하나 만들어 봐요.", ask: "여기서 요리할 수 있어요! 하나 만들어 볼래요?" },
+    { k: "gather", tell: "벌레 한 마리를 잡고, 모래밭에서 조개를 주워 봐요.", ask: "여기 온 김에 벌레랑 조개 좀 모아 볼까요?" },
+    { k: "tree", tell: "과일나무를 흔들어서 떨어진 과일을 주워 봐요.", ask: "과일이 열렸네요! 나무 한번 흔들어 볼래요?" },
+    { k: "craft", tell: "작업대에서 가구를 하나 만들어 봐요.", ask: "재료가 다 모였네요! 이걸로 가구 하나 만들어 봐요!" },
+    { k: "sell", tell: "상점이나 바구니에 하나 팔아 봐요.", ask: "상점 온 김에 가방에 있는 거 하나 팔아 볼까요?" },
+    { k: "gift", tell: "가까이 있는 사람한테 「선물하기」로 하나 줘 봐요.", ask: "마침 옆에 누가 있는데 선물 하나 주고 갈래요?" },
+    { k: "cook", tell: "부엌이나 화덕에서 음식을 하나 만들어 봐요.", ask: "저 배고픈데 여기서 뭐 하나 만들어 먹을래요?" },
   ].map((x) => ({ ...x, name: D.stamps[x.k].name, color: D.stamps[x.k].color })), KEYS = LIST.map((x) => x.k), of = (k) => LIST.find((x) => x.k === k);
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {}), some = (v) => Object.keys(obj(v)).length > 0, read = (w) => obj(w.rest.note), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), near = (w, L) => L.reduce((b, q) => (!b || dist(q, w.me) < dist(b, w.me) ? q : b), null);
   const caught = (w) => Object.keys(R.FISH).some((k) => w.dex?.[k]?.n > 0), bugged = (w) => Object.keys(w.dex || {}).some((k) => /^b_/.test(k) && w.dex[k].n > 0), have = (w) => obj(w.rest.make?.have), shells = (w) => have(w).shell > 0 || have(w).glass > 0 || ["shell-chime", "bottle-letter", "glass-screen"].some((k) => w.rest.make?.known?.[k]);
@@ -3965,14 +4109,14 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const easy = (w) => { const far = {}, no = (k) => (far[k] ??= where(w, k) ? 0 : 50); return CRAFT().list(w).filter((x) => x.learned).map((x) => { const less = x.need.filter((m) => m.have < m.q); return { ...x, less, cost: less.reduce((s, m) => s + m.q - m.have + no(m.k), 0) }; }).sort((a, b) => a.cost - b.cost)[0]; };
   const STEP = {
     fish: (w, S) => { if (w.in) return out; if (w.fish) return w.fish.st === "fight" ? null : { p: w.fish.st === "bite" ? "물었어요! 「지금!」을 눌러요" : "찌가 쏙 들어가면 「지금!」을 눌러요" }; if (!holding(w, "hand", "rod")) return pick("낚싯대"); if (R.castSpot(w)) return { p: S.miss ? "괜찮아요. 「낚시」를 눌러 한 번 더 던져요" : "좋아요. 「낚시」를 눌러 찌를 던져요" }; return { p: "선착장 끝에서 바다를 봐요", at: { x: R.PIER.x + R.PIER.w / 2, y: R.PIER.y1 - 8, up: 30 } }; },
-    gather: (w, S) => { if (w.in) return out; const L = (w.bugs || []).filter((b) => !b.st), b = near(w, L), s = near(w, sea(w)); if (!S.bug && b && !(s && !S.shell && dist(s, w.me) < dist(b, w.me))) { if (!holding(w, "hand", "net")) return pick("잠자리채"); return BUGS().aim(w) ? { p: "지금이에요! 「잡기」를 눌러요" } : { p: "벌레 곁으로 살금살금 다가가요", at: { x: b.x, y: b.y, up: 22 } }; } if (!S.shell && s) return { p: "모래밭의 조개 곁으로 가면 주워져요", at: s }; return !S.bug ? { p: "풀밭을 천천히 걸어 봐요. 벌레가 나올 거예요" } : { p: "조개는 다 주웠네요. 내일 아침에 또 밀려와요" }; },
-    tree: (w) => { if (w.in) return out; const at = fruitAt(w); if (fallen(w)) return { p: "떨어진 과일 곁으로 가면 주워져요", at }; if (!at) return { p: "오늘은 과일이 없네요. 이틀 뒤에 또 열려요" }; if (holding(w, "axe")) return pick("맨손"); return dist(at, w.me) < 24 ? { p: "「흔들기」를 눌러요" } : { p: "과일나무 곁으로 가요", at }; },
+    gather: (w, S) => { if (w.in) return out; const L = (w.bugs || []).filter((b) => !b.st), b = near(w, L), s = near(w, sea(w)); if (!S.bug && b && !(s && !S.shell && dist(s, w.me) < dist(b, w.me))) { if (!holding(w, "hand", "net")) return pick("잠자리채"); return BUGS().aim(w) ? { p: "지금이에요! 「잡기」를 눌러요" } : { p: "벌레 곁으로 살금살금 다가가요", at: { x: b.x, y: b.y, up: 22 } }; } if (!S.shell && s) return { p: "모래밭에 있는 조개 옆으로 가면 저절로 주워요.", at: s }; return !S.bug ? { p: "풀밭을 천천히 걸어 봐요. 벌레가 나올 거예요" } : { p: "조개는 다 주웠네요. 내일 아침에 또 밀려와요" }; },
+    tree: (w) => { if (w.in) return out; const at = fruitAt(w); if (fallen(w)) return { p: "떨어진 과일 옆으로 가면 저절로 주워요.", at }; if (!at) return { p: "오늘은 과일이 없네요. 이틀 뒤에 또 열려요" }; if (holding(w, "axe")) return pick("맨손"); return dist(at, w.me) < 24 ? { p: "「흔들기」를 눌러요" } : { p: "과일나무 곁으로 가요", at }; },
     craft: (w, S, o) => { if (w.tool?.job === "make") return null; const b = item(w, ["workbench"]); if (!b) return w.in ? out : o.deco ? { p: "「가구」에서 작업대를 골라 풀밭에 놓아요" } : { p: "작업대부터 놓아요. 「꾸미기」를 눌러요", deco: true }; if (o.deco) return { p: "좋아요! 「다 했어요」를 눌러요", deco: true }; const x = easy(w); if (!x) return null; if (x.less.length) { const m = x.less[0], at = where(w, m.k); return { p: at ? `${m.name} ${m.q - m.have}개가 더 있어야 해요. ${CRAFT().WHERE[m.k]}` : `${m.name}는 내일 또 나와요. 내일 이어서 해요`.replace(/는 내일/, (m.name.charCodeAt(m.name.length - 1) - 44032) % 28 ? "은 내일" : "는 내일"), at }; } return dist(b, w.me) < 34 ? { p: `「만들기」를 누르고 「${x.name}」을 골라요`.replace("」을 골라", (x.name.charCodeAt(x.name.length - 1) - 44032) % 28 ? "」을 골라" : "」를 골라") } : { p: "재료가 있네요! 작업대 곁으로 가요", at: b }; },
-    sell: (w) => { if (w.in) return w.in.at === "shop" ? { p: "단잠에게 말을 걸어 하나 팔아 봐요" } : out; const S = shopOf(w); if (!S) return { p: "아직 상점이 없네요. 상점이 생기면 해 봐요" }; if (!SHOP().goods(w).length) return { p: "팔 것이 없네요. 과일이나 물고기를 구해 와요", at: fruitAt(w) }; const day = SHOP().isOpen(w), d = day ? { ...S.door, up: 46 } : { x: S.side.x + 8, y: S.side.y + 8, up: 26 }; return dist(d, w.me) < 24 ? { p: day ? "「상점」을 누르고 하나 팔아 봐요" : "「바구니」에 넣으면 아침에 팔려요" } : { p: day ? "상점 앞으로 가요" : "밤에는 상점 옆 바구니에 넣어요", at: d }; },
+    sell: (w) => { if (w.in) return w.in.at === "shop" ? { p: "단잠에게 말을 걸어 하나 팔아 봐요" } : out; const S = shopOf(w); if (!S) return { p: "아직 상점이 없네요. 상점이 생기면 해 봐요" }; if (!SHOP().goods(w).length) return { p: "팔 게 없네요. 과일이나 물고기를 구해 와요.", at: fruitAt(w) }; const day = SHOP().isOpen(w), d = day ? { ...S.door, up: 46 } : { x: S.side.x + 8, y: S.side.y + 8, up: 26 }; return dist(d, w.me) < 24 ? { p: day ? "「상점」을 누르고 하나 팔아 봐요" : "「바구니」에 넣으면 아침에 팔려요" } : { p: day ? "상점 앞으로 가요" : "밤에는 상점 옆 바구니에 넣어요", at: d }; },
     gift: (w, S, o) => {
-      const T = TASTE(), at = (L) => near(w, L.map((q) => ({ ...R.posOf(q.p), up: 54 }))); if (w.feed) return null; const c = COOK().who(w); if (c) return { p: `「${c.say}」를 눌러요` }; if (o.gift) return { p: `「${o.gift}」를 누르고 하나 골라요` }; if (!T.stuff(w).length) return { p: "건넬 것이 없네요. 과일을 하나 주워 와요", at: fruitAt(w) };
+      const T = TASTE(), at = (L) => near(w, L.map((q) => ({ ...R.posOf(q.p), up: 54 }))); if (w.feed) return null; const c = COOK().who(w); if (c) return { p: `「${c.say}」를 눌러요` }; if (o.gift) return { p: `「${o.gift}」를 누르고 하나 골라요` }; if (!T.stuff(w).length) return { p: "줄 게 없네요. 과일 하나 주워 와요.", at: fruitAt(w) };
       const L = BELT().crowd(w), M = L.filter((q) => !T.gaveToday(w, q.id)); if (M.length) return { p: "사람 곁으로 가까이 가요", at: at(M) }; if (!L.length) return { p: "누가 나오면 곁으로 가 봐요" };
-      return !COOK().list(w).length ? { p: "오늘은 모두에게 선물했네요. 내일 또 해요" } : holding(w, "food") ? { p: "먹을 것은 또 나눠 줄 수 있어요. 곁으로 가요", at: at(L) } : pick("음식");
+      return !COOK().list(w).length ? { p: "오늘은 모두에게 선물했네요. 내일 또 해요" } : holding(w, "food") ? { p: "먹을 건 또 나눠 줄 수 있으니까 옆으로 가 봐요.", at: at(L) } : pick("음식");
     },
     cook: (w, S, o) => { if (COOK().spot(w) && !o.deco) return { p: "「요리」를 눌러요. 따뜻한 우유는 재료가 없어도 돼요" }; const k = item(w, ["kitchen", "stone-oven"]); if (k) return o.deco ? { p: "좋아요! 「다 했어요」를 눌러요", deco: true } : { p: w.in ? "부엌 앞으로 가요" : "화덕 앞으로 가요", at: k }; if (!w.in) { const d = R.doorOf(R.HOUSES[0]); return { p: dist(d, w.me) < 16 ? "「들어가기」를 눌러요" : "우리 집으로 가요. 안에서 요리해요", at: { ...d, up: 40 } }; } if (w.in.at !== "main") return out; return o.deco ? { p: "「방 가구」에서 작은 부엌을 골라 놓아요" } : { p: "부엌부터 놓아요. 「꾸미기」를 눌러요", deco: true }; },
   };
@@ -4038,7 +4182,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     }
     function type(v = w.name) {
       view = "type"; const q = H("input", { type: "text", value: v, maxLength: 24, placeholder: "섬 이름", autocomplete: "off", enterKeyHint: "done", ariaLabel: "섬 이름" }), ok = () => { const n = R.cleanName(q.value); if (!n) { A.toast("이름을 한 글자 넘게 적어 주세요"); return; } q.blur(); sure(n, false); };
-      q.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing) ok(); }); show(say("새 이름을 적어 주면, 푯말에 적어 둘게요."), H("div", { className: "row" }, q, B("이 이름으로", ok, true)), B("다른 방법 보기", () => ask(first)));
+      q.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing) ok(); }); show(say("새 이름 적어 주면 푯말에 바로 써 둘게요!"), H("div", { className: "row" }, q, B("이 이름으로", ok, true)), B("다른 방법 보기", () => ask(first)));
     }
     function sure(n, together) { view = "sure"; show(H("div", { className: "plate" }, H("b", { textContent: n })), say(`「${n}」, 이대로 적을까요?`), H("div", { className: "row" }, B(together ? "더 의논하기" : "다시 적기", () => { if (together) { A.shut(); view = ""; } else type(n); }), B("네, 적어 주세요", () => { const did = settle(w, n, together); A.shut(); view = ""; if (did) { bye = N.bye; last = n; key = ""; try { host.hush?.();   } catch {   } } else A.toast(`지금도 「${n}」이에요`); }, true))); }
     function talk() { if (why()) return; A.shut(); view = ""; bye = 0; begin(w); key = ""; A.come(); frame(0); try { if (host.openTalk("우리 섬 이름, 뭐가 좋을까?") === false) { stop(w); frame(0); }     } catch {   } }
@@ -4089,7 +4233,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const N = { eve: 17, night: 21, days: [2, 3, 7, 30], back: [1, 3, 7] };
   const held = (w) => { const s = w.rest.stock; return { me: s?.me?.n || 0, pal: w.pal?.on ? s?.pal?.n || 0 : 0 }; }, last = (w) => (w.rest.stock ? O().days(w) - 1 : 0);
   const list = (w) => [{ k: "eve", n: 0, h: N.eve, name: "저녁으로" }, { k: "night", n: 0, h: N.night, name: "밤으로" }, { k: "dawn", n: 1, h: 6, name: "내일 아침으로" }, ...N.days.map((n) => ({ k: "d" + n, n, h: 6, name: `${n}일 뒤 아침으로` })), ...(last(w) > 0 && (held(w).me || held(w).pal) ? [{ k: "last", n: last(w), h: 6, name: "장날 전날로" }] : [])].map((x) => ({ ...x, off: !x.n && w.t >= timeOf(x.h) - 1, rot: !!x.n && x.n > last(w) })).concat([{ k: "b0", b: 0, name: "오늘 아침으로" }, ...N.back.map((b) => ({ k: "b" + b, b, name: `${b === 1 ? "하루" : b + "일"} 전 아침으로` }))].map((x) => ({ ...x, n: 0, h: 6, back: true, off: R.today(w) - x.b < 1 || (!x.b && w.t < 2), rot: true })));
-  const cant = (w) => (w.trip ? "우리 섬에 돌아가서 할 수 있어요" : w.in && !["me", "pal"].includes(w.in.at) ? "밖으로 나가서 할 수 있어요" : w.lift ? "들고 있는 것을 내려놓고 해요" : w.fish ? "낚시를 마치고 해요" : w.show || w.tool ? "하던 일을 마치고 해요" : "");
+  const cant = (w) => (w.trip ? "우리 섬에 돌아가서 할 수 있어요" : w.in && !["me", "pal"].includes(w.in.at) ? "밖으로 나가서 할 수 있어요" : w.lift ? "들고 있는 거 내려놓고 해요" : w.fish ? "낚시를 마치고 해요" : w.show || w.tool ? "하던 일을 마치고 해요" : "");
   const onions = (w, k) => (list(w).find((q) => q.k === k)?.rot ? held(w) : { me: 0, pal: 0 });
   const closing = (w, k) => { const x = list(w).find((q) => q.k === k), s = w.rest.stock; return !!s && !x?.back && !x?.n && x?.h >= get("./shop.js", "IslandShop").N.close && O().next(w) === 1 && s.me.n > 0; };
   function go(w, k) {
@@ -4558,15 +4702,15 @@ window.IslandDeco = {"from":"30b7d598d","at":{"pot-sun":[0,0,11,15],"pot-sprout"
     const skip = () => { const f = tour.flying; if (f && !f.first) end(); };
     function hello(id) {
       const m = w.rest.folk.met[id], home = m?.st === "home", asked = w.rest.folk.guest === id, box = el("talk"), full = w.rest.folk.homes.length >= F.MAX; tour.talk = id;
-      box.replaceChildren(face(id, 1.6), H("div", {}, H("b", { textContent: nameOf(id) }), H("p", { textContent: tone(asked ? "짐 싸 둘게! 돌아가서 집 자리를 골라 줘." : "안녕! 만나서 반가워.") }), asked || !lineOf(id) ? "" : H("p", { className: "intro", textContent: lineOf(id) }), H("div", { className: "row" }, asked || home ? null : B("우리 섬에 올래?", () => { if (I.ask(w)) { A.beep(660, 0.12, 0.05, "triangle", 990, 0, "yes"); A.saveNow(); hello(id); if (full) toast(`우리 섬에 벌써 ${F.MAX}명이 살아요 · 돌아가서 한 명을 골라 보내야 해요`, 3.2); } }, true), B(asked ? "그래!" : "잘 있어", hush)))); box.hidden = false;
+      box.replaceChildren(face(id, 1.6), H("div", {}, H("b", { textContent: nameOf(id) }), H("p", { textContent: tone(asked ? "그럼 짐 싸 둘게! 돌아가서 집 자리 좀 골라 줘." : "안녕! 만나서 반가워.") }), asked || !lineOf(id) ? "" : H("p", { className: "intro", textContent: lineOf(id) }), H("div", { className: "row" }, asked || home ? null : B("우리 섬에 올래?", () => { if (I.ask(w)) { A.beep(660, 0.12, 0.05, "triangle", 990, 0, "yes"); A.saveNow(); hello(id); if (full) toast(`우리 섬에 벌써 ${F.MAX}명이 살아요 · 돌아가서 한 명을 골라 보내야 해요`, 3.2); } }, true), B(asked ? "그래!" : "잘 있어", hush)))); box.hidden = false;
     }
     function seek(id) {
       const V = root.IslandVisit, box = el("talk"), stays = V.stays(w), n = nameOf(id); tour.talk = id; tour.seek = true;
-      box.replaceChildren(face(id, 1.6), H("div", {}, H("b", { textContent: n }), H("p", { textContent: tone(stays ? "나 여기 살아도 돼? 집 자리 기다리고 있을게!" : "안녕! 살 섬을 찾고 있어. 여기 참 좋다.") }), !stays && lineOf(id) ? H("p", { className: "intro", textContent: lineOf(id) }) : "", H("div", { className: "row" }, B(stays ? "집 자리 고르기" : "같이 살자", () => { if (!stays && !V.yes(w)) return; A.beep(660, 0.12, 0.05, "triangle", 990, 0, "yes"); A.saveNow(); hush(); build(id); }, true), B("다음에", () => { V.no(w); A.saveNow(); hush(); toast(`${n}${A.ga(n)} 다른 섬으로 떠나요 · 비행장의 주민 명단에서 다시 부를 수 있어요`, 3.2); })))); box.hidden = false;
+      box.replaceChildren(face(id, 1.6), H("div", {}, H("b", { textContent: n }), H("p", { textContent: tone(stays ? "나 여기 살기로 했어! 집 자리 나올 때까지 기다릴게!" : "안녕! 이사할 섬 찾는 중인데 여기 진짜 좋다.") }), !stays && lineOf(id) ? H("p", { className: "intro", textContent: lineOf(id) }) : "", H("div", { className: "row" }, B(stays ? "집 자리 고르기" : "같이 살자", () => { if (!stays && !V.yes(w)) return; A.beep(660, 0.12, 0.05, "triangle", 990, 0, "yes"); A.saveNow(); hush(); build(id); }, true), B("다음에", () => { V.no(w); A.saveNow(); hush(); toast(`${n}${A.ga(n)} 다른 섬으로 떠나요 · 비행장의 주민 명단에서 다시 부를 수 있어요`, 3.2); })))); box.hidden = false;
     }
     function wish(id) {
       const G = root.IslandGuest, box = el("talk"), n = nameOf(id), done = (yes) => { G.answer(w, yes); A.saveNow(); hush(); if (yes) { A.beep(660, 0.12, 0.05, "triangle", 990, 0, "yes"); build(id); } else toast(`${n}${A.ga(n)} 웃으며 손을 흔들어요 · ${w.rest.folk.dock ? "주민 명단에서 언제든 다시 부를 수 있어요" : "비행장이 생기면 다시 부를 수 있어요"}`, 3.4); }; tour.talk = id;
-      box.replaceChildren(face(id, 1.6), H("div", {}, H("b", { textContent: n }), H("p", { textContent: tone("오늘 정말 즐거웠어. 나 여기 살아도 돼?") }), lineOf(id) ? H("p", { className: "intro", textContent: lineOf(id) }) : "", H("div", { className: "row" }, B("좋아!", () => done(true), true), B("다음에", () => done(false))))); box.hidden = false;
+      box.replaceChildren(face(id, 1.6), H("div", {}, H("b", { textContent: n }), H("p", { textContent: tone("오늘 진짜 재밌었어! 나 여기서 살면 안 돼?") }), lineOf(id) ? H("p", { className: "intro", textContent: lineOf(id) }) : "", H("div", { className: "row" }, B("좋아!", () => done(true), true), B("다음에", () => done(false))))); box.hidden = false;
     }
     const hush = () => { tour.seek = false; tour.talk = null; el("talk").hidden = true; };
     function build(id, { call = false, move = false } = {}) { if (root.IslandInside.here(w)) root.IslandHome.leave(w);   if (w.in) { toast("집 밖에 나가서 골라요"); return; }
@@ -4675,10 +4819,10 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     const say = (t) => H("div", { className: "keeper" }, face(), H("div", {}, H("b", { textContent: S.NAME.keeper }), H("p", { textContent: t })), purse());
     let pick = {}, tab = "sell", shelf = "seed", view = null, sold = null;
     function sellBox(at, redraw) {
-      const L = S.goods(w), Q = S.quote(w, pick), set = (id, n) => { pick[id] = n; redraw(); }, undo = sold ? [H("div", { className: "all undo" }, H("p", { className: "small", textContent: `방금 ${sold.n}개를 ${sold.at === "box" ? "넣었어요" : "팔았어요"}` }), B("되돌리기", () => { const no = S.undo(w, sold); sold = null; if (no) toast(no, 2.4); else { A.saveNow(); A.beep(520, 0.1, 0.05, "triangle", 440, 0, "undo"); toast("도로 가방에 넣었어요"); } redraw(); }))] : []; if (!L.length) return [...undo, H("p", { className: "mid", textContent: "지금은 팔 것이 없어요. 낚시를 하거나 과일을 모아 와요." })];
+      const L = S.goods(w), Q = S.quote(w, pick), set = (id, n) => { pick[id] = n; redraw(); }, undo = sold ? [H("div", { className: "all undo" }, H("p", { className: "small", textContent: `방금 ${sold.n}개를 ${sold.at === "box" ? "넣었어요" : "팔았어요"}` }), B("되돌리기", () => { const no = S.undo(w, sold); sold = null; if (no) toast(no, 2.4); else { A.saveNow(); A.beep(520, 0.1, 0.05, "triangle", 440, 0, "undo"); toast("도로 가방에 넣었어요"); } redraw(); }))] : []; if (!L.length) return [...undo, H("p", { className: "mid", textContent: "지금은 팔 게 없어요. 낚시를 하거나 과일을 모아 오세요." })];
       const go = B(Q.n ? `${Q.n}개 ${at === "box" ? "넣기" : "팔기"} · ${num(Q.sum)} ${S.NAME.coin}` : "팔 것을 골라요", () => { const q = S.sell(w, pick, at); if (!q) { toast("지금은 팔 수 없어요"); return; } pick = {}; sold = q; A.saveNow(); [660, 880].forEach((f, i) => A.beep(f, 0.12, 0.05, "triangle", f, i * 0.08, "sell")); toast(at === "box" ? `내일 아침에 ${num(q.sum)} ${S.NAME.coin}를 받아요` : `${num(q.sum)} ${S.NAME.coin}를 받았어요`, 2.4); redraw(); }, true); go.disabled = !Q.n; go.classList.add("wide");
       const left = S.left(w), all = B("모두 담기", () => { pick = Object.fromEntries(L.map((g) => [g.id, g.n])); redraw(); }), none = B("모두 빼기", () => { pick = {}; redraw(); }); all.disabled = L.every((g) => pick[g.id] >= g.n); none.disabled = !Q.n;
-      return [...undo, H("p", { className: "small", textContent: left ? `오늘은 ${left}개까지 두 배로 쳐요(비싼 것부터)` : `오늘의 두 배 ${S.twice(w) === 10 ? "열" : S.twice(w)} 개를 다 썼어요` }), L.some((g) => root.IslandFarm?.isCrop(g.id)) ? H("p", { className: "small", textContent: root.IslandFarm.fullLeft(w) ? `채소는 오늘 ${root.IslandFarm.fullLeft(w)}개까지 제값에 사요. 그 뒤로는 3분의 1이에요` : "오늘은 채소를 많이 사서 3분의 1 값이에요. 내일 다시 제값이에요" }) : null, H("div", { className: "row four" }, all, none),
+      return [...undo, H("p", { className: "small", textContent: left ? `오늘은 ${left}개까지 두 배로 쳐요(비싼 것부터)` : `오늘의 두 배 ${S.twice(w) === 10 ? "열" : S.twice(w)} 개를 다 썼어요` }), ...(L.some((g) => root.IslandFarm?.isCrop(g.id)) ? [H("p", { className: "small", textContent: root.IslandFarm.fullLeft(w) ? `채소는 오늘 ${root.IslandFarm.fullLeft(w)}개까지 제값에 사요. 그 뒤로는 3분의 1이에요` : "오늘은 채소를 많이 사서 3분의 1 값이에요. 내일 다시 제값이에요" })] : [])  , H("div", { className: "row four" }, all, none),
         ...L.map((g) => { const n = Math.min(g.n, pick[g.id] || 0), step = (d, t) => { const b = B(t, () => set(g.id, Math.max(0, Math.min(g.n, n + d)))); b.disabled = d < 0 ? !n : n >= g.n; b.setAttribute("aria-label", `${g.name} ${d < 0 ? "하나 빼기" : "하나 더"}`); return b; }; return H("div", { className: "sale" }, pic(g.id), H("div", {}, H("b", { textContent: g.name }), H("p", { className: "small", textContent: `${num(g.each)} · ${g.n}개 있음` })), step(-1, "−"), H("output", { textContent: String(n), ariaLabel: `${g.name} 고른 수` }), step(1, "+")); }), H("div", { className: "foot" }, go)];
     }
     const fit = (c, im, W, HH, most = 4) => { const g = c.getContext("2d"), z = Math.max(1, Math.min(most, Math.floor(Math.min(W / im.width, HH / im.height)))); c.width = im.width; c.height = im.height; c.style.width = im.width * z + "px"; c.style.height = im.height * z + "px"; g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); if (im.width * z > W) { const k = W / im.width; c.style.width = W + "px"; c.style.height = im.height * k + "px"; } };
@@ -4705,7 +4849,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     function ware(x, redraw, more = "") { const have = x.id === "ticket" ? F.tickets(w) : w.bag[x.id] || 0, b = B(`${num(x.cost)}`, () => { const no = S.buy(w, x.id); if (no) { toast(no); return; } A.saveNow(); A.beep(784, 0.12, 0.05, "triangle", 1175, 0, "buy"); toast(`${x.name} 하나를 샀어요`); sold = null; redraw(); }, w.rest.purse.c >= x.cost); b.prepend(coin()); b.setAttribute("aria-label", `${x.name} 사기 · ${num(x.cost)} ${S.NAME.coin}`); b.setAttribute("aria-disabled", String(w.rest.purse.c < x.cost)); return H("div", { className: "sale" }, pic(x.id), H("div", {}, H("b", { textContent: x.name }), H("p", { className: "small", textContent: `${more ? more + " · " : ""}${have}${x.id === "ticket" ? "장" : "개"} 있음` })), b); }
     function open(to = "sell", look = null) {
       pick = {}; sold = null; view = look; tab = to; A.market.reset(); let got = null; if (S.isOpen(w)) { const a = root.IslandFarm?.gift(w), b = root.IslandGlass?.gift(w); if (a || b) got = { ...a, ...b }; } const seed0 = !!got?.vs_wheat; A.glass.calm(); if (got) { A.saveNow(); A.beep(784, 0.12, 0.05, "triangle", 1175, 0, "got"); } const box = H("div", { className: "store" }), draw = (top) => { const y = top === true ? 0 : box.parentElement?.scrollTop || 0; if (!S.isOpen(w)) { box.replaceChildren(H("p", { textContent: `지금은 문을 닫았어요. 섬 시간으로 아침 ${S.N.open}시부터 밤 ${S.N.close - 12}시까지 열어요.` }), H("p", { className: "small", textContent: "옆에 있는 바구니는 늘 열려 있어요. 값은 상점과 같고, 조가비는 다음 날 아침에 들어와요." }), B("바구니에 넣기", basket, true)); return; }
-        box.replaceChildren(view ? "" : say(got ? (seed0 ? "어서 와요… 밀 씨앗이랑 볍씨예요. 풀밭을 갈고 심어 봐요. 추우면 유리 덮개를 씌우고요." : "어서 와요… 유리 덮개예요. 밭에 씌우면 겨울에도 뭐든 자라요.") : tab === "sell" ? "어서 와요… 뭘 가져왔어요?" : tab === "onion" ? "양파 값은… 저 판에 적어 둬요." : "천천히 골라요… 하암."), got && !view ? H("p", { className: "wait", textContent: "받은 것: " + Object.entries(got).map(([k, n]) => `${S.nameOf(k)} ${n}개`).join(" · ") }) : "", view ? "" : H("div", { className: "row four", role: "group" }, ...[["sell", "팔기"], ["buy", "사기"], ["onion", "양파"]].map(([k, n]) => { const b = B(n, () => { got = null; tab = k; draw(); }); b.setAttribute("aria-pressed", String(tab === k)); return b; })), ...(tab === "sell" ? sellBox("shop", draw) : tab === "onion" ? A.market.tab(draw) : buyBox(draw))); if (box.parentElement) box.parentElement.scrollTop = y; };
+        box.replaceChildren(view ? "" : say(got ? (seed0 ? "어서 와요… 하암. 밀 씨앗이랑 볍씨 줄게요. 풀밭 갈고 심어요. 추울 땐 유리 덮개 씌우고…" : "어서 와요… 유리 덮개 줄게요. 밭에 씌우면 겨울에도 따뜻하대요. 나도 하나 덮고 싶다…") : tab === "sell" ? "어서 와요… 팔 거 있으면 여기 올려놔요. 난 앉아서 볼게요, 하암." : tab === "onion" ? "양파 값은… 어, 또 바뀌었네. 저기 판 보세요, 나도 그거 보고 아는 거거든요." : "천천히 골라요… 자는 거 아니에요. 눈만 감은 거예요… 하암."), got && !view ? H("p", { className: "wait", textContent: "받은 것: " + Object.entries(got).map(([k, n]) => `${S.nameOf(k)} ${n}개`).join(" · ") }) : "", view ? "" : H("div", { className: "row four", role: "group" }, ...[["sell", "팔기"], ["buy", "사기"], ["onion", "양파"]].map(([k, n]) => { const b = B(n, () => { got = null; tab = k; draw(); }); b.setAttribute("aria-pressed", String(tab === k)); return b; })), ...(tab === "sell" ? sellBox("shop", draw) : tab === "onion" ? A.market.tab(draw) : buyBox(draw))); if (box.parentElement) box.parentElement.scrollTop = y; };
       A.sheet("상점", box); draw();
     }
     function basket() { pick = {}; sold = null; const box = H("div", { className: "store" }), draw = () => { const wait = w.rest.purse.box.reduce((a, b) => a + b.sum, 0); box.replaceChildren(H("p", { textContent: `${S.isOpen(w) ? "" : `상점은 아침 ${S.N.open}시에 열어요. `}여기에 넣어 두면 단잠이 밤사이에 가져가요. 값은 상점과 같고, 조가비는 다음 날 아침에 들어와요.` }), purse(), wait ? H("p", { className: "wait", textContent: `내일 아침에 받을 조가비 ${num(wait)}` }) : H("span"), ...sellBox("box", draw)); }; A.sheet("바구니", box); draw(); }
@@ -4732,7 +4876,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
       let n = 0; const box = H("div", { className: "store onion" }), draw = () => {
         const v = O.view(w); if (!v.here) { box.replaceChildren(H("p", { textContent: `${O.NAME.man}은 떠났어요. ${wait(v.left)} 다시 와요.` })); return; } const most = Math.max(0, Math.min(v.cap - v.me.n, Math.floor(w.rest.purse.c / v.base))); n = Math.min(n, most);
         const go = B(n ? `양파 ${n}개 사기 · ${num(n * v.base)} ${coin}` : v.me.n >= v.cap ? `${v.cap}개를 다 채웠어요` : most ? "몇 개 살지 골라요" : "조가비가 모자라요", () => { const no = O.buy(w, n); if (no) toast(no, 2.4); else { A.saveNow(); A.beep(784, 0.12, 0.05, "triangle", 1175, 0, "buy"); toast(`양파 ${n}개를 샀어요`); n = 0; } draw(); }, true); go.disabled = !n; go.classList.add("wide");
-        box.replaceChildren(H("div", { className: "keeper" }, face(), H("div", {}, H("b", { textContent: O.NAME.man }), H("p", { textContent: "훌쩍… 양파 사요. 눈은 매워도 값은 착해요." })), purse()), H("div", { className: "sale first" }, pic(A.img("onion-3"), 2, "양파 자루"), H("div", {}, H("b", { textContent: `양파 한 개 ${num(v.base)}` }), H("p", { className: "small", textContent: cost(v.me) })), H("span", { className: "small", textContent: `${v.cap}개까지` })), count(n, most, (x) => { n = x; draw(); }, "양파"), H("p", { className: "small", textContent: "내일 아침부터 상점에서 팔 수 있어요. 값은 하루에 두 번 바뀌어요. 다음 장날이 되면 상해서 산 값의 4분의 1만 돌아와요." }), mates(v), H("div", { className: "foot" }, go));
+        box.replaceChildren(H("div", { className: "keeper" }, face(), H("div", {}, H("b", { textContent: O.NAME.man }), H("p", { textContent: "훌쩍… 양파 좀 보고 가요. 아침부터 이거 까느라 얼마나 울었는데 그냥 가면 어떡해요." })), purse()), H("div", { className: "sale first" }, pic(A.img("onion-3"), 2, "양파 자루"), H("div", {}, H("b", { textContent: `양파 한 개 ${num(v.base)}` }), H("p", { className: "small", textContent: cost(v.me) })), H("span", { className: "small", textContent: `${v.cap}개까지` })), count(n, most, (x) => { n = x; draw(); }, "양파"), H("p", { className: "small", textContent: "내일 아침부터 상점에서 팔 수 있어요. 값은 하루에 두 번 바뀌어요. 다음 장날이 되면 상해서 산 값의 4분의 1만 돌아와요." }), mates(v), H("div", { className: "foot" }, go));
       }; A.sheet("양파 장수", box); draw();
     }
     function board(v) {
@@ -4809,7 +4953,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     const { w, H, toast } = A, B = (text, fn, main) => H("button", { type: "button", className: "chip btn" + (main ? " main" : ""), textContent: text, on: { click: fn } });
     const face = (id) => { const c = H("canvas", { width: 24, height: 27, className: "face" }); c.style.width = "48px"; c.style.height = "54px";   let n = 0; const go = () => { const im = A.TOWN().sheet(id); if (im) c.getContext("2d").drawImage(im, 0, 0, 24, 30, 0, 0, 24, 30); else if (n++ < 60) setTimeout(go, 100); }; go(); return c; };
     const copy = (im, z, x = 0, y = 0, W = im.width, h = im.height) => { const c = H("canvas", { width: W, height: h, className: "px" }); c.getContext("2d").drawImage(im, -x, -y); c.style.width = W * z + "px"; c.style.height = h * z + "px"; return c; };
-    const ASK = { name: ["섬 이름", "isle-name", ""], flag: ["깃발", "", "바탕과 무늬를 골라요. 바로 걸어 둘게요."], season: ["계절", "season", "어느 계절로 할까요? 꽃은 안 시들어요."], clock: ["시계", "", ""], move: ["집 옮기기", "move-house", "누구네를 옮길까요? 자리는 밖에서 골라요."], folk: ["이사", "moving", ""], wide: ["섬 넓히기", "", ""], note: ["유자의 수첩", "", ""]   }, WD = root.IslandWide;
+    const ASK = { name: ["섬 이름", "isle-name", ""], flag: ["깃발", "", "바탕이랑 무늬 골라 주면 바로 걸어 둘게요!"], season: ["계절", "season", "어느 계절로 할까요? 바꿔도 꽃은 안 시드니까 걱정 마요."], clock: ["시계", "", ""], move: ["집 옮기기", "move-house", "누구네 집 옮길까요? 고르고 나면 자리는 밖에 나가서 정하면 돼요."], folk: ["이사", "moving", ""], wide: ["섬 넓히기", "", ""], note: ["유자의 수첩", "", ""]   }, WD = root.IslandWide;
     let view = "", was = null, sure = false, lead = "";
     const mini = () => { const c = H("canvas", { width: 24, height: 20, className: "px" }), g = c.getContext("2d"), S = R.shape({ ...R.ISLE, ...R.WIDE }, R.POND), O0 = WD.is(w) ? S : R.shape({ ...R.ISLE }, R.POND); for (let y = 0; y < 20; y++) for (let x = 0; x < 24; x++) { const px = x * 32 + 16, py = y * 32 + 16, now = !O0.water(px, py), wide = !S.water(px, py); if (!wide) continue; g.fillStyle = now ? (O0.turf(px, py) ? "#bfe0a8" : "#fbf3df") : "#ffe9a0"; g.fillRect(x, y, 1, 1); } c.style.width = "48px"; c.style.height = "40px"; return c; };
     const NS = root.IslandNest, SEE = { site: "집터예요 · 내일 아침에 다 돼요", home: "", off: "지금 방에 없는 사람의 집이에요", sent: "배웅한 사람의 집이에요 · 비어 있어요", "": "빈 풀밭이 없어서 가방을 들고 지내요 · 자리가 나면 스스로 골라 지어요" }, AWAY = "지금 섬에 안 보여요 · 섬에 있을 때 스스로 자리를 골라요"; let dye = "", gone = "";
@@ -4818,7 +4962,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     const colors = (x, part, name) => H("div", { className: "mix dots" }, H("span", { textContent: name }), H("div", {}, ...NS.COLORS.map((c) => H("button", { type: "button", "aria-label": `${name} ${c}`, "aria-pressed": String(x.home[part] === c), style: `background:${A.TOWN().DYE[c][1]}`, on: { click: () => { NS.paint(w, x.cid, { [part]: c }); draw(); A.saveNow(); } } }))));
     const nestRow = (x) => [H("div", { className: "who-row nest" }, x.home ? house(x.home) : H("i", { className: "bagico" }, A.TOWN().PIC.suitcase ? copy(A.TOWN().PIC.suitcase, 1.6) : null), H("div", {}, H("b", { textContent: `${x.name}네 집` }), SEE[x.st] ? H("p", { className: "small", textContent: x.away ? AWAY : SEE[x.st] }) : null, x.home && NS.WHY[x.home.why] && !SEE[x.st] ? H("p", { className: "small", textContent: NS.WHY[x.home.why] }) : null, x.home ? H("div", { className: "row" }, B("집 옮기기", () => place(NS.key(w, x.cid))), x.home.s && x.st !== "site" ? B("큰 집으로 바꾸기", () => place("n:" + x.cid)) : null, x.st === "site" ? null : B(dye === x.cid ? "색 닫기" : "색 바꾸기", () => { dye = dye === x.cid ? "" : x.cid; draw(); }), x.sent ? B(gone === x.cid ? "정말 치울까요?" : "집 치우기", () => { if (gone !== x.cid) { gone = x.cid; draw(); return; } gone = ""; if (NS.clear(w, x.cid)) { toast(`${x.name}네 집을 치웠어요 · 다시 부르면 새로 지어요`, 3); A.saveNow(); } draw(); }) : null) : x.away ? null : H("div", { className: "row" }, B("작은 집으로 짓기", () => { tiny([x.cid]); draw(); })))), ...(dye === x.cid && x.home ? [colors(x, "roof", "지붕"), colors(x, "door", "문")] : [])];
     const roll = () => (NS ? NS.roll(w) : []);
-    const wideSay = () => (WD.is(w) ? (w.rest.wide.dock === "old" ? "섬은 벌써 넓혔어요. 비행장은 빈 바닷가가 없어서 그 자리에 뒀어요. 옮길까요?" : "섬은 벌써 넓혔어요. 넓은 섬에서 천천히 지내요.") : sure ? "정말 넓힐까요? 넓힌 뒤에는 되돌릴 수 없어요." : `섬을 넓혀 줄까요? 조가비 ${WD.N.cost.toLocaleString("ko-KR")}이에요. 놓아 둔 것은 한 칸도 안 움직이고, 선착장과 비행장만 새 바닷가로 옮겨요.`);
+    const wideSay = () => (WD.is(w) ? (w.rest.wide.dock === "old" ? "섬은 벌써 넓혔어요. 비행장은 빈 바닷가가 없어서 그 자리에 뒀어요. 옮길까요?" : "섬을 이미 넓혀서 더는 못 넓혀요.") : sure ? "정말 넓힐까요? 넓힌 뒤에는 되돌릴 수 없어요." : `섬을 넓혀 줄까요? 조가비 ${WD.N.cost.toLocaleString("ko-KR")}이에요. 놓아 둔 것은 한 칸도 안 움직이고, 선착장과 비행장만 새 바닷가로 옮겨요.`);
     const leave = () => { if (was) { O.done(w, was); was = null; } };
     const say = (t) => H("div", { className: "keeper" }, face("clerk"), H("div", {}, H("b", { textContent: O.NAME.man }), H("p", { textContent: t })));
     const go = (k) => { leave(); lead = ""; if (k === "note") { A.note().book(); return; } if (k === "folk") { A.TOUR().roster(); return; } if (k === "name") { A.name(); return; } if (k === "clock") { A.clock(); return; } view = k; sure = false; if (k === "flag") was = { ...O.now(w) }; draw(true); };
@@ -4839,7 +4983,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
       move: () => [...F.list(w, "home").map((x) => H("div", { className: "who-row" }, face(x.id), H("b", { textContent: x.name }), B("집 옮기기", () => { A.shut(); A.TOUR().build(x.id, { move: true }); }))), F.list(w, "home").length ? null : roll().length ? null : H("p", { className: "small", textContent: "아직 이사 온 주민이 없어요. 비행장에서 다른 섬으로 떠나 봐요." }), ...roll().flatMap(nestRow), H("div", { className: "row" }, B(w.rest.folk.shop ? "상점 옮기기" : "상점 자리 고르기", () => place("shop")), B("동사무소 옮기기", () => place("hall")), root.IslandWear?.live() && (root.IslandWear.spot(w) || root.IslandWear.ask(w)) ? B(root.IslandWear.spot(w) ? "옷가게 옮기기" : "옷가게 자리 고르기", () => place("wear")) : null, root.IslandGlass?.plan(w).n ? B("온실 넓히기 · 색 · 옮기기", () => { A.shut(); root.IslandGlassArt.sheet(); }) : null)],
     };
     let box = null;
-    function draw(top) { const y = document.getElementById("sheetB").scrollTop; box.replaceChildren(...[say(view === "wide" ? (lead && !sure && !WD.is(w) ? lead : wideSay()) : view ? ASK[view][2] : "어서 와요. 무엇을 도와줄까요?"), ...VIEW[view](), view ? B("다른 일 보기", () => { leave(); view = ""; draw(true); }) : null].filter(Boolean)); document.getElementById("sheetB").scrollTop = top ? 0 : y; }
+    function draw(top) { const y = document.getElementById("sheetB").scrollTop; box.replaceChildren(...[say(view === "wide" ? (lead && !sure && !WD.is(w) ? lead : wideSay()) : view ? ASK[view][2] : "어서 와요! 뭐 도와줄까요?"), ...VIEW[view](), view ? B("다른 일 보기", () => { leave(); view = ""; draw(true); }) : null].filter(Boolean)); document.getElementById("sheetB").scrollTop = top ? 0 : y; }
     function open(to = "", why = "") { view = VIEW[to] ? to : ""; lead = why; was = null; sure = false; dye = gone = ""; box = H("div", { className: "office" }); A.sheet(O.NAME.it, box); draw(true); }
     const event = (e) => { if (e.k === "hall") open(); };
     function full(names) { const n = names.join(" · "), C = (t, d, fn, main) => H("button", { type: "button", className: "chip btn pickone" + (main ? " main" : ""), on: { click: fn } }, H("b", { textContent: t }), H("span", { textContent: d })); A.sheet("집 지을 자리", H("div", { className: "office" }, say(`${n}네 집을 지을 빈 풀밭이 없어요. 어떻게 할까요?`), H("div", { className: "picks" }, WD.is(w) ? null : C("섬 넓히기", `조가비 ${WD.N.cost.toLocaleString("ko-KR")} · 놓아 둔 것은 그대로예요`, () => open("wide"), true), NS.fits(w) ? C("작은 집으로 짓기", "주민 집만 한 자리면 돼요. 집 안은 큰 집과 똑같고, 나중에 큰 집으로 바꿀 수 있어요", () => { A.shut(); tiny(null); }, WD.is(w)) : null, C("꾸미기에서 자리 만들기", "가로 넷 · 세로 셋의 빈 풀밭이 나면 스스로 골라 지어요", () => { A.shut(); A.deco(); }, WD.is(w) && !NS.fits(w)), F.roomHint(w, "nest") ? C("다른 집 옮기기", "동사무소 · 상점 · 이웃 집을 옮기면 자리가 날 수 있어요", () => open("move")) : null, C("나중에", `${names.length > 1 ? "모두" : n} 가방을 들고 잘 지내요. 집은 언제든 지을 수 있어요`, A.shut)))); }
@@ -5013,7 +5157,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
       if (a.k === "ask") { const no = left !== null && left < n; return H("div", { className: "fit" }, para(`${count(n)} 명을 맞춰요. 수다에서 고른 모델${i.model ? `(${i.model})` : ""}을 ${count(n)} 번 써요.${left === null ? "" : ` 오늘 ${left}번 남았어요.`}`), no ? para(`남은 횟수가 사람 수보다 적어서 지금은 못 해요. 한 사람씩 맞추거나 내일 해 주세요.`) : "", row(B("맞춰 보기", () => { ALL = { k: "run", L: L.map((p) => ({ cid: p.cid, name: p.name || "상대" })), i: 0, got: [], bad: [], quit: false }; return run(); }, true, no || [...S.values()].some((s) => s.k === "wait")), B("그만두기", end))); }
       if (a.k === "run") { const x = a.L[Math.min(a.i, a.L.length - 1)]; return H("div", { className: "fit", role: "status" }, para(a.quit ? `${x.name}까지만 읽고 멈춰요…` : `${x.name}의 카드를 읽는 중이에요… (${a.i + 1}/${a.L.length})`), row(B("그만두기", () => { a.quit = true; draw(); }, false, a.quit))); }
       const wants = a.got.filter((g) => find(w, g.cid)), drop = (g) => { a.got.splice(a.got.indexOf(g), 1); if (!a.got.length) ALL = null; };
-      return H("div", { className: "fit every", role: "status" }, para(wants.length ? "모두에게 어울리는 성격이에요. 아직 안 바꿨어요." : "이번에는 아무도 못 맞췄어요. 지금 성격은 그대로예요.", "mid"), wants.length ? row(wants.length > 1 ? B("모두 이대로", () => { for (const g of wants) put(w, g.v, find(w, g.cid)); ALL = null; save(); draw(); }, true) : "", B("그만두기", end)) : row(B("닫기", end)),
+      return H("div", { className: "fit every", role: "status" }, para(wants.length ? "모두에게 어울리는 성격이에요. 아직\u00a0안\u00a0바꿨어요." : "이번에는 아무도 못 맞췄어요. 지금\u00a0성격은\u00a0그대로예요.", "mid"), wants.length ? row(wants.length > 1 ? B("모두 이대로", () => { for (const g of wants) put(w, g.v, find(w, g.cid)); ALL = null; save(); draw(); }, true) : "", B("그만두기", end)) : row(B("닫기", end)),
         ...wants.map((g) => { const p = find(w, g.cid); return H("div", { className: "one" }, H("div", { className: "row" }, H("b", { textContent: p.name || g.name }), B("이대로", () => { put(w, g.v, p); drop(g); save(); draw(); }, true), B("그만두기", () => { drop(g); draw(); })), H("div", { className: "bars" }, ...bars(now(w, p), g.v))); }), ...a.bad.map((x) => para(`${x.name}: ${x.why}`)));
     }
     return { box, all, stop: () => { S.clear(); ALL = null; } };
@@ -5042,20 +5186,20 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
       show("wish", false, H("p", { textContent: "소원을 하나 적어서 등에 넣고 바다에 띄워요." }), inp, H("div", { className: "row" }, B("등 띄우기", () => { if (X.clean(inp.value)) go(inp.value); else { A.toast("소원을 적거나 「마음속으로 빌기」를 눌러요", 2.6); inp.focus(); } }, true), B("마음속으로 빌기", () => go(""))), talk ? H("p", { className: "small", textContent: `등을 띄우면 ${q.name}${ga(q.name)} 말을 걸어요. 수다처럼 모델을 써요. 많아야 두 번이에요.` }) : null);
     }
     async function asked() {
-      const q = X.near(w), s = w.nysun; who = q; if (!q) { who = { name: "유자", clerk: true }; return void setTimeout(() => day()?.n === 1 && choose("유자", "무슨 소원 적으셨어요?"), 2600); }
+      const q = X.near(w), s = w.nysun; who = q; if (!q) { who = { name: "유자", clerk: true }; return void setTimeout(() => day()?.n === 1 && choose("유자", "아까 보니까 엄청 열심히 적으시던데, 저한테만 살짝 알려 주면 안 돼요?"), 2600); }
       if (!can() || !X.turn(w, "ask")) { A.mood(q.p, "question"); return s ? leave() : undefined; } A.save();
       w.nywant = { k: "ask", t: 0 }; let ok = false; try { ok = await host.once({ ...X.words(w, "ask"), cid: q.cid, c: q.cid }); } catch {   } w.nywant = null; if (who !== q || day()?.n !== 1) return;
       if (ok) choose(); else { A.mood(q.p, "question"); if (w.nysun) leave(); }
     }
     function choose(name, say) { const row = H("div", { className: "row" }, B("말해 줄게", () => answer(true), true), B("비밀이야", () => answer(false))); if (name) show("ask", false, H("div", { className: "who" }, A.face(), H("div", {}, H("b", { textContent: name }), H("p", { textContent: say }))), row); else { show("ask", true, row); el.classList.add("pick"); } }
     async function answer(yes) {
-      const q = who; if (!q) return; show(""); if (q.clerk) { X.tell(w, yes, true); A.save(); A.toast(yes ? "유자 · 「꼭 이루어질 거예요. 저도 같이 빌게요!」" : "유자 · 「후후, 비밀은 비밀이라서 더 잘 이루어진대요.」", 4); return w.nysun ? leave() : undefined; }
+      const q = who; if (!q) return; show(""); if (q.clerk) { X.tell(w, yes, true); A.save(); A.toast(yes ? "유자 · 「아, 그거였구나! 그럼 저도 이따가 같은 걸로 하나 더 빌어 줄게요.」" : ["유자 · 「후후, 그럼 안 물어볼 테니까 이뤄지면 꼭 말해 줘요!」", "유자 · 「에이, 치사하게! 그럼 이루어지면 그때는 꼭 말해 주셔야 돼요, 알았죠?」"][F.side(w, day() || { y: 0 })], 4); return w.nysun ? leave() : undefined; }
       X.tell(w, yes); A.mood(q.p, yes ? "heart" : "sulk"); chime(yes ? [659, 880, 1175] : [523, 440], 0.035); const go = host?.onceOk?.() && X.turn(w, "ans"); A.save(); if (go) { w.nywant = { k: yes ? "told" : "secret", t: 0 }; try { await host.once({ ...X.words(w, "ans"), cid: q.cid, c: q.cid }); } catch {   } w.nywant = null; } if (w.nysun && who === q) leave();
     }
     function event(e) {
       if (e.do === "light") { A.fx("tok", 0.5); chime([784, 1047], 0.04); if (e.n) A.toast(e.who === "me" ? `소원 등을 켰어요 · 남은 등 ${e.n}개` : `${name(e.who)}${ga(name(e.who))} 등을 켜 줬어요 · 남은 등 ${e.n}개`, 2.4); A.burst(e.x, e.y - 12); A.save(); }
       else if (e.do === "lit") { chime([523, 659, 784, 1047]); A.toast(`등을 모두 켰어요! 밤 11시 55분에 ${X.spot(w).hall ? "동사무소 앞" : "광장"}에 모여요`, 4.2); A.save(); }
-      else if (e.do === "meet") { chime([784, 988, 1175]); if (X.left(w) > X.N.count + 3) A.toast(`모두 ${e.hall ? "동사무소 앞" : "광장"}에 모였어요 · 자정에 같이 세어요`, 3.6); }
+      else if (e.do === "meet") { chime([784, 988, 1175]); if (X.left(w) > X.N.count + 3) A.toast(`모두 ${e.hall ? "동사무소 앞" : "광장"}에 모였어요 · 자정에 같이 숫자를 세어요`, 3.6); }
       else if (e.do === "count") { if (!A.fx("count")) A.beep(660, 0.12, 0.06, "triangle", 660); }
       else if (e.do === "zero") { if (!A.fx("nybell")) chime([392, 523, 784], 0.06); A.cheer(); A.toast("새해 복 많이 받아요!", 4.5); A.save(); }
       else if (e.do === "prize") { rest = 3.2; last = "새해 선물로 소원 등을 받았어요 · 「꾸미기」에 있어요"; A.save(); }
@@ -5130,7 +5274,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
       else if (e.do === "all") { setTimeout(() => { chime([523, 659, 784, 1047]); A.toast(X.night(w) ? "배달을 다 했어요! 마지막 상자가 하나 남았어요" : "배달을 다 했어요! 마지막 상자는 저녁 7시부터 줄 수 있어요", 4); }, 4200); A.save(); }
       else if (e.do === "eve") { chime([659, 784, 988], 0.035); A.toast(`별이 잘 보이는 밤이에요 · ${q} 곁에서 「초콜릿 주기」를 눌러 봐요`, 4.4); A.save(); }
       else if (e.do === "night") open();
-      else if (e.do === "hand") { A.fx("gift") || chime([659, 784, 988, 1319], 0.04); if (!w.vtn?.p) A.toast("유자 · 「저한테요? 고마워요. 아껴 두고 하나씩 먹을게요!」", 4); }
+      else if (e.do === "hand") { A.fx("gift") || chime([659, 784, 988, 1319], 0.04); if (!w.vtn?.p) A.toast("유자 · 「어, 이거 저 주는 거예요? 다른 사람 줄 건 줄 알고 모르는 척하고 있었는데!」", 4); }
       else if (e.do === "stars") { chime([784, 988, 1175, 1568], 0.045); A.save(); }
       else if (e.do === "prize" && e.got?.["heart-balloon"]) { const n = w.vtn?.name || "유자"; setTimeout(() => A.toast(`${n}${ga(n)} 하트 풍선을 줬어요 · 「꾸미기」에 있어요`, 4.2), w.vtn?.p ? 300 : 1800); A.save(); }
     }
@@ -5187,20 +5331,22 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
     const glow = () => (F.on(w) && !R.away(w) ? [...[F.today(w).big || F.today(w).soon, ...F.today(w).small].flatMap((h) => h?.d.glow?.(w, h) || []), ...F.decos(w).filter((q) => q.lit).map((q) => [q.x * 16 + 8, q.y * 16 + 3, q.lit === true ? 16 : q.lit])] : []);
     const hat = (id) => { if (!F.on(w)) return null; const o = F.over(w, id); return o?.acc ? pic(o.acc, o.dyes || null) : null; };
     const MAT = { branch: "나뭇가지", wood: "통나무", stone: "돌", shell: "조개껍데기" }, nameOf = (it) => MAT[it] || (/^s_/.test(it) ? `${R.FLOWERS[it.slice(2)]} 씨앗` : root.IslandFarm?.isSeed(it) ? root.IslandFarm.name(it) : root.IslandTaste?.nameOf(it) || "선물"), ga = (s) => { const c = String(s).charCodeAt(String(s).length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0 ? "이" : "가"; };
+    let greet = 0  , after = ""  ;
     function event(e) {
       if (e.k === "guest") {
         const L = (e.ids || []).map((id) => root.IslandFolk.info(w, id)?.name || "손님"), who = L.join(" · ");
-        if (e.do === "fly") { A.toast(`유자 · 「들려요? 크리스마스 손님이 오나 봐요!」`, 4); A.beep(220, 0.9, 0.035, "sine", 440, 0, "fly"); } else if (e.do === "land" || e.do === "here") { A.toast(F.is(w, "newyear") ? `손님이 왔어요 · 자정에 같이 세어요 · ${who}` : `크리스마스 손님이 놀러 왔어요 · ${who}`, 4); [523, 659, 784].forEach((f, i) => A.beep(f, 0.13, 0.045, "triangle", f, i * 0.09, i ? "" : "land")); A.save(); } else if (e.do === "bye") { A.toast(`${who}${ga(L.at(-1))} 손을 흔들며 돌아가요 · ${w.rest.folk.dock ? "주민 명단에서 언제든 부를 수 있어요" : "비행장이 생기면 다시 부를 수 있어요"}`, 4.2); A.save(); } return;
+        if (e.do === "fly") { A.toast(`유자 · 「들려요? 크리스마스 손님이 오나 봐요!」`, 4); A.beep(220, 0.9, 0.035, "sine", 440, 0, "fly"); } else if (e.do === "land" || e.do === "here") { { const t = F.is(w, "newyear") ? `손님이 왔어요 · 자정에 같이 숫자를 세어요 · ${who}` : `크리스마스 손님이 놀러 왔어요 · ${who}`; if (greet > 0) after = t;   else A.toast(t, 4); } [523, 659, 784].forEach((f, i) => A.beep(f, 0.13, 0.045, "triangle", f, i * 0.09, i ? "" : "land")); A.save(); } else if (e.do === "bye") { A.toast(`${who}${ga(L.at(-1))} 손을 흔들며 돌아가요 · ${w.rest.folk.dock ? "주민 명단에서 언제든 부를 수 있어요" : "비행장이 생기면 다시 부를 수 있어요"}`, 4.2); A.save(); } return;
       }
       if (e.k !== "feast") return; if (e.id === "newyear") return NY.event(e); if (e.id === "valentine") return VT.event(e); if (e.do === "prize") return; const chime = (L, v = 0.045) => L.forEach((f, i) => A.beep(f, 0.13, v, "triangle", f, i * 0.09));
       if (e.do === "say") A.toast(e.text, 3.6); else if (e.do === "gather") { A.need?.(e.its || []); for (const k of e.its || []) shown(k); A.toast(e.n ? "모두 트리 앞으로 모였어요 · 「풀어 보기」를 눌러 봐요" : "선물이 기다리고 있어요 · 「풀어 보기」를 눌러 봐요", 3.2); chime([784, 988, 1175]); A.save(); }
       else if (e.do === "open") { A.sfx?.("unwrap"); const D = R.WARES[e.it] || (G.is(e.it) && { name: G.nameOf(e.it) }) || root.IslandCraft.MADE[e.it]; if (!D) A.pop(e.it, { x: e.x, y: e.y }); A.burst(e.x, e.y - 8); chime([659, 880, 1175]); const what = `${e.made ? "직접 만든 " : ""}${D?.name || nameOf(e.it)}${e.n > 1 ? " " + e.n + "개" : ""}`; A.toast(e.say ? `${e.name} · 「${e.say}」 · ${what}` : `${e.name}${ga(e.name)} 선물을 건넸어요 · ${what}`, 4.2); A.save(); }
-      else if (e.do === "duo") { A.toast(e.who === "clerk" ? "유자 · 「트리가 참 예쁘죠? 여기 같이 있을게요. 메리 크리스마스!」" : `${e.name}${/[가-힣]$/.test(e.name) ? (ga(e.name) === "이" ? "과" : "와") : "와(과)"} 나란히 트리를 봐요 · 메리 크리스마스`, 4.6); A.burst(e.x, e.y); chime([523, 659, 784, 988], 0.035); }
+      else if (e.do === "duo") { A.toast(e.who === "clerk" ? "유자 · 「트리 예쁘죠? 저도 여기서 같이 보고 갈래요. 메리 크리스마스!」" : `${e.name}${/[가-힣]$/.test(e.name) ? (ga(e.name) === "이" ? "과" : "와") : "와(과)"} 나란히 트리를 봐요 · 메리 크리스마스`, 4.6); A.burst(e.x, e.y); chime([523, 659, 784, 988], 0.035); }
       else if (e.do === "end") { A.cheer(); chime([523, 659, 784, 1047, 1319], 0.05); setTimeout(() => !w.duo && A.toast(`다 같이 메리 크리스마스! ${e.knit ? "내일부터 스웨터는 옷장에 있어요" : "받은 가구는 「꾸미기」에 있어요"}`, 3.8), 4300); A.save(); }
     }
-    function frame(dt, idle) {
-      const k = F.trim(w) + (F.trim(w) && F.off(w, "home") ? "-" : ""), d = F.worn(w); if (k !== key || (late && LOADED())) { late = false; key = k; A.dress(); } if (d !== dress) { dress = d; A.wear(); } F.step(w, dt); NY.frame(dt); VT.frame(dt);
-      if (hold > 0) hold -= dt;   calm = idle && !(hold > 0) ? calm + dt : 0; if (calm < 3 || w.rest.clock?.hi) return; { const id = root.IslandGuest.asking(w); if (id) { calm = 0; w.ev.push({ k: "guest", do: "wish", ids: [id] }); return; } } { const h = F.ask(w); if (h && !root.IslandSkip.cant(w)) { clockAsk(h); return; } } const s = F.hello(w); if (!s) return; const C = F.card(w); F.told(w); if (C) { note(C); A.save(); return; } A.toast(`유자 · 「${s}」`, Math.min(9, 4 + s.length * 0.06)); A.save();
+    function frame(dt, idle, tied = false  ) {
+      const k = F.trim(w) + (F.trim(w) && F.off(w, "home") ? "-" : ""), d = F.worn(w); if (k !== key || (late && LOADED())) { late = false; key = k; A.dress(); } if (d !== dress) { dress = d; A.wear(); } w.vtstill = tied; F.step(w, dt); NY.frame(dt); VT.frame(dt);
+      if (greet > 0 && (greet -= dt) <= 0 && after) { A.toast(after, 4); after = ""; }
+      if (hold > 0) hold -= dt;   calm = idle && !(hold > 0) ? calm + dt : 0; if (calm < 3 || w.rest.clock?.hi) return; { const id = root.IslandGuest.asking(w); if (id) { calm = 0; w.ev.push({ k: "guest", do: "wish", ids: [id] }); return; } } { const h = F.ask(w); if (h && !root.IslandSkip.cant(w)) { clockAsk(h); return; } } const s = F.hello(w); if (!s) return; const C = F.card(w); F.told(w); if (C) { note(C); A.save(); return; } A.toast(`유자 · 「${s}」`, (greet = Math.min(9, 4 + s.length * 0.06))); A.save();
     }
     function clockAsk(h) {
       F.asked(w, h); A.save(); const B = (t, fn, main) => H("button", { type: "button", className: "chip btn" + (main ? " main" : ""), textContent: t, on: { click: fn } });
@@ -5470,7 +5616,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
     let line = [], wait = 0, room = false; const speak = (L) => { line = [...L]; wait = 0; room = w.in?.at === "wear"; };
     function step(dt) {
       const hid = document.getElementById("sheet").hidden; if (w.tryon && w.in?.at !== "wear" && hid) { X.tryOff(w); A.redress(); } if (w.in?.at !== "wear" && hid) { n = 0; shown = ""; }
-      if (room && w.in?.at !== "wear") line = [];   if (moods.length && hid && (beat -= dt) <= 0) { const [k, m] = moods.shift(), p = manOf(k); if (p) p.mood = { k: m, t: 0 }; beat = 0.5; } else if (word && hid && !moods.length && (beat -= dt) <= 0) { const d = word; word = null; TR.tell(d); } if (!hid) beat = 0.5; if (line.length && hid && (wait -= dt) <= 0) { const [id, t] = line.shift(); toast(`${TL.NAME[id]} · 「${t}」`, 2.6); wait = 2.7; }
+      if (room && w.in?.at !== "wear") line = [];   if (moods.length && hid && (beat -= dt) <= 0) { const [k, m] = moods.shift(), p = manOf(k); if (p) p.mood = { k: m, t: 0 }; beat = 0.5; } else if (word && hid && !moods.length && (beat -= dt) <= 0) { const d = word; word = null; TR.tell(d); } if (!hid) beat = 0.5; if (line.length && hid && (wait -= dt) <= 0) { const [id, t] = line.shift(); const sec = Math.max(2.6, 1.2 + t.length * 0.065);   toast(`${TL.NAME[id]} · 「${t}」`, sec); wait = sec + 0.1; }
     }
     function event(e) {
       if (e.k === "indoors" && e.at === "wear") { const v = TL.invite(w); speak(v || TL.one(TL.N.near && w.day % 2 ? "solgi" : "danchu", "hello", w)); return; } if (e.k !== "wear") return; const L = X.show(w.day);
@@ -5484,6 +5630,220 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
 
 }).call(window);
 (function () {
+((root) => {
+  "use strict";
+  const node = typeof module === "object" && module.exports, get = (f, k) => (node ? require(f) : root[k]), R = get("./rules.js", "IslandRules"), C = () => get("./chat.js", "IslandChat"), T = 16;
+  const ZOOM = { near: { name: "가까이", w: 144, h: 108 }, mid: { name: "보통", w: 288, h: 216 }, all: { name: "섬 전체" } }, LONG = 880, MAX = 500;
+  const sizeOf = (w, k) => (k === "all" ? (w.in ? null : { w: R.W, h: R.H }) : { w: ZOOM[k].w, h: ZOOM[k].h }), up = (s) => Math.max(1, Math.floor(LONG / Math.max(s.w, s.h)));
+    const FACE = { heart: "하트를 띄움", laugh: "활짝 웃음", music: "흥얼거림", sparkle: "눈을 반짝임", surprise: "놀란 얼굴", sulk: "뾰로통함", question: "갸웃함", sweat: "멋쩍어함", sleep: "졸린 얼굴", sad: "시무룩함", angry: "화난 얼굴", dots: "가만히 있음", idea: "무언가 떠오른 얼굴" };
+  const ONLY = ["웃는 얼굴", "놀란 얼굴", "우는 얼굴", "화난 얼굴", "눈을 감은 얼굴", "볼이 발그레함"];
+  const KEEP = { shop: ["단잠", "상점 주인 · 코알라"], hall: ["유자", "동사무소 일꾼 · 곰"], airport: ["안내원", "비행장 · 오리"] };
+  const BIG = { airport: "비행장", shop: "상점", hall: "동사무소", glass: "온실", wear: "옷가게" };
+  function hider(w) {
+    if (w.in) return () => false; const F = get("./folk.js", "IslandFolk"), B = [...R.HOUSES.map((h) => ({ y: h.y - 2, b: { x: h.x - 31, y: h.y - 78, w: 62, h: 78 } })), ...(F?.face ? (w.lots || []).filter((l) => l.k !== "glass"  ).map((l) => { const b = F.face(l); return { y: l.y - 2, b: l.k === "hall" ? { ...b, w: 94 }   : b }; }) : [])].map(({ y, b }) => ({ y, x0: b.x + 6, x1: b.x + b.w - 6, y0: b.y + 14, y1: b.y + b.h })), C = R.TREES.map((t) => ({ y: t.y, x0: t.x - 17, x1: t.x + 17, y0: t.y - 39, y1: t.y - 13 }));
+    return (x, foot, half, tall) => [...B, ...C].some((o) => foot < o.y && x - half >= o.x0 && x + half <= o.x1 && foot - tall >= o.y0 && foot <= o.y1);
+  }
+  function gather(w, r, names = {}) {
+    const inR = (x, y, m = 0) => x >= r.x - m && x <= r.x + r.w + m && y >= r.y - m && y <= r.y + r.h + m, F = get("./folk.js", "IslandFolk"), who = [], homes = [], things = [], hid = hider(w);
+    const add = (p, name, o = {}) => { const q = R.posOf(p); if (inR(q.x, q.y - 8) && !hid(q.x, q.y, 7, 24)) who.push({ p, name, x: q.x, y: q.y, ...o }); };
+    add(w.me, names.me || "나", { me: true }); if (w.pal?.on) add(w.pal, names.pal || w.pal.name || "상대"); for (const p of w.crew || []) if (p.st === "here" && !p.home) add(p, p.name);
+    for (const p of w.folks || []) if (!p.home) { const i = F?.info(w, p.id); if (i) add(p, i.name, i.card ? { folk: "", card: 1 }   : { folk: i.animal || "이웃" }); }
+    { const p = w.visitor, i = p && !w.in && F?.info(w, p.id); if (i) add(p, i.name, { folk: i.animal || "이웃" }); }
+    { const TL = root.IslandTailors, L = !TL ? [] : w.in ? (w.in.at === "wear" ? [TL.wool?.(w), TL.cat?.(w)] : []) : TL.outside?.(w) || []; for (const p of L) if (p && TL.NAME?.[p.id]) add(p, TL.NAME[p.id], { folk: "옷가게 주인", keep: 1 }); }
+    if (w.in && KEEP[w.in.at]) { const I = root.IslandInside, D = I?.ROOMS?.[w.in.at], AT = 8 * T  ; if (D?.man) who.push({ p: {}, name: KEEP[w.in.at][0], x: AT + D.man[1] + 1, y: AT - I.WALL + D.man[2] + 1, folk: KEEP[w.in.at][1], keep: 1 }); }
+    if (!w.in) for (const l of w.lots || []) if (KEEP[l.k] && l.door && inR(l.door.x, l.door.y - 8) && !(l.k === "shop" && get("./shop.js", "IslandShop")?.isOpen?.(w) === false)   && !(l.k === "hall" && w.duo?.id === "clerk")) who.push({ p: { x: l.door.x, y: l.door.y }, name: KEEP[l.k][0], x: l.door.x, y: l.door.y, folk: KEEP[l.k][1], keep: 1 });
+    if (!w.in && w.duo?.id === "clerk" && w.duo.p && inR(w.duo.p.x, w.duo.p.y - 8)) who.push({ p: {}, name: KEEP.hall[0], x: w.duo.p.x, y: w.duo.p.y, folk: KEEP.hall[1], keep: 1 });
+    if (!w.in && get("./onion.js", "IslandOnion")?.here?.(w)) { const l = (w.lots || []).find((q) => q.k === "shop"); if (l && inR(l.man.x, l.man.y - 8)) who.push({ p: { x: l.man.x, y: l.man.y }, name: "훌쩍", x: l.man.x, y: l.man.y, folk: "양파 장수", keep: 1 }); }
+    if (!w.in) { for (const h of R.HOUSES) if (inR(h.x, h.y - 20)) homes.push({ x: h.x, y: h.y, name: `${h.who === "me" ? names.me || "나" : w.lead || names.pal || w.pal?.name || "상대"}의 집`, big: 1 }); for (const l of w.lots || []) if (inR(l.x, l.y - 14)) homes.push({ x: l.x, y: l.y, name: BIG[l.k] || `${l.k === "villa" ? F?.info(w, l.id)?.name || "이웃" : (w.crew || []).find((p) => `m:${p.cid}` === l.id || p.cid === l.cid)?.name || names.pal || "상대"}의 ${l.k === "nest" && get("./nest.js", "IslandNest")?.state?.(w, l.cid) !== "home" ? "집터" : "집"}`, big: l.k !== "villa" }); if (inR(R.PIER.x + 16, R.PIER.y0 + 40)) homes.push({ x: R.PIER.x + 16, y: R.PIER.y0 + 40, name: "선착장", big: 1 }); const P = R.POND; if (inR(P.x * T, P.y * T)) homes.push({ x: P.x * T, y: P.y * T, name: "연못", big: 1 }); }
+    const L = get("./looks.js", "IslandLooks"); for (const it of w.items) { const d = R.ITEMS[it.k], x = it.x * T + 8 * (d.w || 1), y = it.y * T + 8; if (inR(x, y) && !(!d.flat && hid(x, y + 5, 4 * (d.w || 1), 14))) things.push({ it, k: it.k, x, y, name: d.name, look: L?.look("item", it.k, it.c || 0) || "", w: d.w || 1, flat: d.flat }); }
+    const FE = get("./feast.js", "IslandFeast"), day = !w.in && !w.trip && FE?.on?.(w) ? FE.today(w) : null; let deco = 0; if (day) { const xm = day.big?.d.id === "xmas" ? day.big : day.soon?.d.id === "xmas" ? day.soon : null, t = xm && FE.DEF.get("xmas")?.tree?.(w, xm); if (t && inR(t.x, t.y - 16)) things.push({ k: "xmas-tree", x: t.x, y: t.y, name: "크리스마스 트리", look: "", w: 2 }); deco = FE.decos(w).filter((q) => inR(q.x * T + 8, q.y * T + 8)).length; }
+    const flowers = w.in ? [] : w.flowers.filter((f) => f.s >= 2 && inR(f.x * T + 8, f.y * T + 10)).map((f) => ({ k: f.k, x: f.x * T + 8, y: f.y * T + 10, name: R.FLOWERS[f.k] })).filter((q) => !hid(q.x, q.y + 3, 6, 12)), trees = w.in ? [] : R.TREES.filter((t) => inR(t.x, t.y - 12)).map((t) => { const n = t.kind ? w.trees?.[R.TREES.indexOf(t)]?.n || 0 : 0, whole = t.x - 23 >= r.x && t.x + 23 <= r.x + r.w && t.y - 45 >= r.y && t.y <= r.y + r.h; return { x: t.x, y: t.y, fruit: n ? R.FRUITS[t.kind] : "", name: n ? `${R.FRUITS[t.kind]}가 ${whole ? `${n}개 ` : ""}열린 나무` : t.kind || w.season === "winter"   ? "나무" : "꽃나무" }; });
+    const path = {}; if (!w.in) for (const [k, v] of w.ground) if (inR((k % R.COLS) * T + 8, Math.floor(k / R.COLS) * T + 8)) path[v] = (path[v] || 0) + 1;
+    const trim = !!day && !!FE.trim?.(w) && (R.HOUSES.some((h) => inR(h.x, h.y - 60) && FE.trimOn(w, h.id)) || (w.lots || []).some((l) => ["villa", "shop", "hall", "airport"].includes(l.k) && inR(l.x, l.y - (l.k === "villa" ? 40 : 66)))); return { who, homes, things, flowers, trees, path, deco, trim };
+  }
+  const third = (v, a, n, L) => L[Math.min(2, Math.max(0, Math.floor(((v - a) / n) * 3)))];
+  const place = (q, r, all) => { const x = third(q.x, r.x, r.w, ["왼쪽", "가운데", "오른쪽"]), y = all ? third(q.y, r.y, r.h, ["위", "", "아래"]) : ""; return y ? `${x} ${y}` : x; };
+  const tally = (L, max = 9) => { const m = new Map(); for (const q of L) m.set(q.name, (m.get(q.name) || 0) + 1); const a = [...m].sort((p, q) => q[1] - p[1]), t = a.slice(0, max).map(([n, c]) => (c > 1 ? `${n} ${c}개` : n)); return t.join(", ") + (a.length > max ? ` 등 ${a.length}가지` : ""); };
+  const blooms = (L) => { const m = new Map(); for (const q of L) m.set(q.name, (m.get(q.name) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n} ${c}송이`).join(", "); };
+  function groups(L, d = 40) { const left = L.slice(), out = []; while (left.length) { const g = [left.shift()]; for (let i = 0; i < g.length; i++) for (let j = left.length - 1; j >= 0; j--) if (Math.hypot(left[j].x - g[i].x, left[j].y - g[i].y) <= d && g.every((q) => Math.hypot(q.x - left[j].x, q.y - left[j].y) < 110)) g.push(left.splice(j, 1)[0]); out.push(g); } return out; }
+  const mid = (g) => ({ x: g.reduce((a, q) => a + q.x, 0) / g.length, y: g.reduce((a, q) => a + q.y, 0) / g.length });
+  const sky = (w) => { const h = R.hourOf(w.t), fall = root.IslandSeason?.falls?.(w) ?? w.season === "winter"; return `${{ winter: "겨울", summer: "여름", autumn: "가을" }[w.season] || "봄"} ${h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤"}${!w.in && w.snow && fall ? { winter: ", 눈이 내림", autumn: ", 낙엽이 날림", spring: ", 꽃잎이 날림" }[w.season] || "" : ""}`; };
+  const inside = (w, names = {}) => (w.in ? { shop: "상점 안", hall: "동사무소 안", glass: "온실 안", wear: "옷가게 안", pal: `${names.pal || "상대"}의 집 안`, villa: "이웃의 집 안" }[w.in.at] || `${names.me ? names.me + "의" : "내"} 집 안${w.in.at === "main" ? "" : " 옆방"}` : "");
+  function tell(w, r, zoom, names = {}, { wear = () => "", face = "", bubble = true, max = MAX } = {}) {
+    const all = zoom === "all", G = gather(w, r, names), { posed, DO } = C(), out = [], room = inside(w, names);
+    out.push(w.in ? `${room}에서 찍은 사진.` : `${all ? "섬 전체를 담은 사진" : `${zoom === "near" ? "가까이에서" : "조금 떨어져"} 찍은 사진`}. ${sky(w)}.`); if (G.deco || G.trim) { const F = get("./feast.js", "IslandFeast"), t = F.today(w), h = t.big || t.soon, nm1 = h ? h.d.called?.(h, { me: names.me || "나", pal: names.pal || w.pal?.name || "상대", lead: w.lead || names.pal || w.pal?.name || "상대" }) || h.d.name : "기념일"; out.push([G.trim ? `지붕에 ${nm1} 장식` : "", G.deco ? `${nm1} 장식 ${G.deco}개` : ""].filter(Boolean).join(", ") + "."); }
+    const by1 = new Map(); for (const q of G.who.filter((q) => !(all && q.keep)).sort((a, b) => a.x - b.x)) { const act = posed(q.p) || (q.p.fish || q.p.rod ? "낚시하는 중" : q.p.task?.tool && !face ? DO[q.p.task.k] || ""   : ""), W = all || q.folk ? "" : wear(q.p), k = face || q.p.mood?.k || "", f = q.keep || !k ? "" : bubble ? FACE[k] || "" : q.folk || q.card ? "" : ONLY[get("./moves.js", "IslandMoves").EMOTE[k]?.face] || "", h = !w.in && all ? G.homes.map((h) => ({ h, d: Math.hypot(h.x - q.x, h.y - q.y) })).filter((o) => o.d < 60).sort((a, b) => a.d - b.d)[0]?.h : null, at = h ? h.name + (h.name === "선착장" ? "" : " 앞") : place(q, r, all), t = `${q.name}${q.card ? `(이웃${W ? " · " + W : ""})` : q.folk ? `(${q.keep ? "" : "이웃 · "}${q.folk})` : W ? `(${W})` : ""}${act || f ? " " + [act, f].filter(Boolean).join(" · ") : ""}`; by1.set(at, [...(by1.get(at) || []), t]); }
+    const worn = !all && G.who.some((q) => !q.folk && wear(q.p));
+    out.push(by1.size ? `사람: ${[...by1].map(([at, L]) => `${at} — ${L.join(", ")}`).join(" / ")}.${worn ? " 괄호 안의 차림은 게임 아바타의 것(실제 외모와 따로)." : ""}` : "사람은 안 찍힘.");
+    if (!all) { if (G.homes.length) out.push(`건물: ${G.homes.map((h) => `${place(h, r)}에 ${h.name}`).join(", ")}.`);
+      const by = ["왼쪽", "가운데", "오른쪽"].map((s) => [s, G.things.filter((q) => place(q, r) === s)]).filter(([, L]) => L.length); if (by.length) out.push(`물건: ${by.map(([s, L]) => `${s} ${tally(L)}`).join(" / ")}.`);
+        const eye = zoom === "near" || w.in ? [...new Map(G.things.filter((q) => q.look && !q.flat && q.k !== "fence").sort((a, b) => b.w - a.w || Math.hypot(a.x - r.x - r.w / 2, a.y - r.y - r.h / 2) - Math.hypot(b.x - r.x - r.w / 2, b.y - r.y - r.h / 2)).map((q) => [q.name, q])).values()].slice(0, 2) : []; if (eye.length) out.push(`생김새: ${eye.map((q) => `${q.name} = ${q.look}`).join(" / ")}.`);
+      if (G.flowers.length) out.push(`꽃: ${blooms(G.flowers)}.`); if (G.trees.length) out.push(`나무: ${tally(G.trees)}.`);
+    } else {
+      const big = G.homes.filter((h) => h.big), small = G.homes.filter((h) => !h.big); out.push(`건물: ${[...big.reduce((m, h) => { const k = place(h, r, true); return m.set(k, [...(m.get(k) || []), h.name]); }, new Map())].map(([k, L]) => `${k} ${L.join(", ")}`).join(" / ")}${small.length ? `. 이웃집 ${small.length}채(${small.map((h) => h.name.replace(/의 집$/, "")).join(", ")})` : ""}.`);
+      const size = (o) => o.th.reduce((n, q) => n + 1 + q.w, 0) + o.fl.length;
+      const L = groups([...G.things.filter((q) => q.k !== "fence"), ...G.flowers.map((f) => ({ ...f, fl: 1 }))]).map((g) => ({ g, th: g.filter((q) => !q.fl), fl: g.filter((q) => q.fl), ...mid(g) })), S = L.filter((o) => o.th.length >= 3 || o.fl.length >= 6).sort((a, b) => size(b) - size(a)), used = new Set();
+      const spot = S.map((o) => { const top = o.th.slice().sort((a, b) => b.w - a.w)[0], h = top?.w > 3 ? null : G.homes.map((h) => ({ h, d: Math.min(...o.g.map((q) => Math.hypot(h.x - q.x, h.y - q.y))) })).filter((q) => q.d < 60).sort((a, b) => a.d - b.d)[0]?.h; if (top?.w > 3) o.th = [top, ...o.th.filter((q) => q !== top)]; return { o, s: `${h ? h.name + (o.y > h.y + 8 ? " 앞" : " 옆") : `${place(o, r, true)}${top?.w > 3 ? ` ${top.name} 둘레` : ""}`}: ${[o.th.length ? tally(top?.w > 3 ? o.th.slice(1) : o.th, 6) : "", o.fl.length ? o.fl.length >= 6 ? `꽃밭(${blooms(o.fl)})` : `꽃 ${o.fl.length}송이` : ""].filter(Boolean).join(", ")}` }; });
+      const tail = (n) => { const rest = [...G.things.filter((q) => !used.has(q))], w1 = []; if (rest.length) w1.push(`그 밖에 ${tally(rest, n)}`); const f = G.flowers.filter((q) => !used.has(`${q.x},${q.y}`)); if (f.length) w1.push(`흩어진 꽃 ${f.length}송이`); if (G.trees.length) w1.push(((F) => `나무 ${G.trees.length}그루${F.length ? `(${F.join(", ")}가 열림)` : ""}`)([...new Set(G.trees.map((t) => t.fruit).filter(Boolean))])); const p = Object.entries(G.path).map(([k, c]) => `${R.PATHS[k]} ${c}칸`); if (p.length) w1.push(p.join(", ")); return w1.join(". ") + "."; };
+      const picked = []; for (const { o, s } of spot) { if (picked.length === 4) break; const t = [...picked, s], keep = new Set(used); for (const q of o.g) used.add(q.fl ? `${q.x},${q.y}` : G.things.find((z) => z === q)); if ([...out, `모아 둔 자리: ${t.join(" / ")}.`, tail(6)].join(" ").length > max) { used.clear(); for (const q of keep) used.add(q); continue; } picked.push(s); }
+      if (picked.length) out.push(`모아 둔 자리: ${picked.join(" / ")}.`); let n = 6, t = tail(n); while (n > 1 && [...out, t].join(" ").length > max) t = tail(--n); out.push(t);
+    }
+    if (!all) { const p = Object.entries(G.path).filter(([, c]) => c > 2).map(([k]) => R.PATHS[k]); if (p.length) out.push(`바닥에 ${p.join(", ")}.`); }
+    while (out.length > 2 && out.join(" ").length > max) out.pop(); return out.join(" ").slice(0, max);
+  }
+  const cant = (w) => (w.trip ? "우리 섬에 돌아가서 찍어요" : w.nysun || w.vtn ? "이 장면이 끝나면 찍을 수 있어요" : "");
+  const X = { cant, ZOOM, FACE, MAX, sizeOf, up, gather, groups, sky, place: inside, tell }; root.IslandPhoto = X; if (node) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
+
+}).call(window);
+(function () {
+((root) => {
+  "use strict";
+  class Bits { constructor(n) { this.b = new Uint8Array(n); this.i = 0; this.v = 0; this.k = 0; } put(v, n) { while (n > 0) { const t = Math.min(n, 24 - this.k); this.v |= (v & ((1 << t) - 1)) << this.k; this.k += t; v >>>= t; n -= t; while (this.k >= 8) { if (this.i === this.b.length) { const c = new Uint8Array(this.b.length * 2); c.set(this.b); this.b = c; } this.b[this.i++] = this.v & 255; this.v >>>= 8; this.k -= 8; } } } end() { if (this.k) this.put(0, 8 - this.k); return this.b.subarray(0, this.i); } }
+  function lengths(freq, limit) {
+    const n = freq.length, len = new Uint8Array(n), used = []; for (let i = 0; i < n; i++) if (freq[i]) used.push(i); if (used.length < 2) { if (used.length) len[used[0]] = 1; return len; }
+    for (let min = 1; ; min *= 2) { const w = [], up = [], leaf = used.map((s) => [Math.max(freq[s], min), s]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), m = leaf.length; for (const [f] of leaf) w.push(f); let a = 0, b = m; const pop = () => (a < m && (b >= w.length || w[a] <= w[b]) ? a++ : b++); while (w.length < 2 * m - 1) { const x = pop(), y = pop(); up[x] = up[y] = w.length; w.push(w[x] + w[y]); } const d = new Uint16Array(w.length); let max = 0; for (let i = w.length - 2; i >= 0; i--) { d[i] = d[up[i]] + 1; if (i < m && d[i] > max) max = d[i]; } if (max <= limit) { for (let i = 0; i < m; i++) len[leaf[i][1]] = d[i]; return len; } }
+  }
+  function codes(len) { const c = new Uint16Array(len.length), cnt = new Uint16Array(17), next = new Uint16Array(17); for (const l of len) cnt[l]++; cnt[0] = 0; for (let l = 1, v = 0; l < 17; l++) next[l] = v = (v + cnt[l - 1]) << 1; for (let i = 0; i < len.length; i++) { const l = len[i]; if (!l) continue; let v = next[l]++, r = 0; for (let k = 0; k < l; k++) { r = (r << 1) | (v & 1); v >>= 1; } c[i] = r; } return c; }
+  const ORDER = [17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  function table(o, freq) {
+    const used = []; for (let i = 0; i < freq.length && used.length < 3; i++) if (freq[i]) used.push(i);
+    if (used.length <= 2 && used.every((s) => s < 256)) { const [a = 0, b] = used, two = b !== undefined; o.put(1, 1); o.put(two ? 1 : 0, 1); o.put(a > 1 ? 1 : 0, 1); o.put(a, a > 1 ? 8 : 1); if (two) o.put(b, 8); return two ? (s) => o.put(s === b ? 1 : 0, 1) : () => {}; }
+    const len = lengths(freq, 15), run = []; for (let i = 0, prev = 8; i < len.length;) { const v = len[i]; let n = 1; while (i + n < len.length && len[i + n] === v) n++; i += n; if (!v) { while (n >= 11) { const k = Math.min(138, n); run.push([18, k - 11, 7]); n -= k; } if (n >= 3) { run.push([17, n - 3, 3]); n = 0; } while (n--) run.push([0]); } else { if (v !== prev) { run.push([v]); n--; prev = v; } while (n >= 3) { const k = Math.min(6, n); run.push([16, k - 3, 2]); n -= k; } while (n-- > 0) run.push([v]); } }
+    const f = new Uint32Array(19); for (const [s] of run) f[s]++; const cl = lengths(f, 7), cc = codes(cl), one = cl.reduce((n, l) => n + !!l, 0) < 2; let m = 19; while (m > 4 && !cl[ORDER[m - 1]]) m--; o.put(0, 1); o.put(m - 4, 4); for (let i = 0; i < m; i++) o.put(cl[ORDER[i]], 3); o.put(0, 1); for (const [s, x, b] of run) { if (!one) o.put(cc[s], cl[s]); if (b) o.put(x, b); }
+    const c = codes(len), solo = used.length < 2; return solo ? () => {} : (s) => o.put(c[s], len[s]);
+  }
+  function pre(v) { if (v <= 4) return [v - 1, 0, 0]; v--; const h = 31 - Math.clz32(v), x = h - 1; return [2 * h + ((v >> x) & 1), v & ((1 << x) - 1), x]; }
+  function image(o, px, W, main) {
+    const n = px.length, HB = 15, head = new Int32Array(1 << HB).fill(-1), prev = new Int32Array(n), ops = [], G = new Uint32Array(280), RR = new Uint32Array(256), BB = new Uint32Array(256), A = new Uint32Array(256), DD = new Uint32Array(40);
+    const hash = (i) => ((Math.imul(px[i], 0x9e3779b1) ^ Math.imul(px[i + 1], 0x85ebca6b) ^ Math.imul(px[i + 2], 0xc2b2ae35)) >>> (32 - HB)), near = new Map([[2 * W, 5], [2, 6], [W - 1, 4], [W + 1, 3], [1, 2], [W, 1]].filter(([d]) => d > 0)), same = (a, b) => { let k = 0; const m = Math.min(4096, n - b); while (k < m && px[a + k] === px[b + k]) k++; return k; };
+    for (let i = 0; i < n;) {
+      let best = 0, at = 0; for (const d of [W, 1]) if (d <= i) { const k = same(i - d, i); if (k > best) { best = k; at = d; } }
+      if (i + 2 < n && best < 256) for (let j = head[hash(i)], t = 0; j >= 0 && t < 48 && i - j < 1048000; j = prev[j], t++) if (px[j + best] === px[i + best]) { const k = same(j, i); if (k > best + 1) { best = k; at = i - j; if (k > 512) break; } }
+      const step = best >= 3 ? best : 1; if (best >= 3) { const l = pre(best), d = pre(near.get(at) || at + 120); ops.push([l, d]); G[256 + l[0]]++; DD[d[0]]++; } else { const v = px[i]; ops.push(v); G[(v >> 8) & 255]++; RR[(v >> 16) & 255]++; BB[v & 255]++; A[v >>> 24]++; }
+      for (let k = 0; k < step; k++, i++) if (i + 2 < n && (step < 1024 || k < 64)) { const h = hash(i); prev[i] = head[h]; head[h] = i; }
+    }
+    o.put(0, 1); if (main) o.put(0, 1); const g = table(o, G), r = table(o, RR), b = table(o, BB), a = table(o, A), d = table(o, DD);
+    for (const v of ops) if (typeof v === "number") { g((v >> 8) & 255); r((v >> 16) & 255); b(v & 255); a(v >>> 24); } else { g(256 + v[0][0]); if (v[0][2]) o.put(v[0][1], v[0][2]); d(v[1][0]); if (v[1][2]) o.put(v[1][1], v[1][2]); }
+  }
+  function encode({ data, width: w0, height: h0 }, up = 1) {
+    const W = w0 * up, H = h0 * up; if (!(W > 0 && H > 0 && W <= 16384 && H <= 16384 && Number.isInteger(up))) throw new Error("사진 크기");
+    let px = new Uint32Array(W * H), clear = 0; for (let y = 0; y < h0; y++) { const at = y * up * W; for (let x = 0; x < w0; x++) { const i = (y * w0 + x) * 4, a = data[i + 3], v = a ? ((a << 24) | (data[i] << 16) | (data[i + 1] << 8) | data[i + 2]) >>> 0 : 0; if (a < 255) clear = 1; for (let k = 0; k < up; k++) px[at + x * up + k] = v; } for (let k = 1; k < up; k++) px.copyWithin(at + k * W, at, at + W); }
+    const o = new Bits(Math.max(64, W * H >> 2)); o.put(0x2f, 8); o.put(W - 1, 14); o.put(H - 1, 14); o.put(clear, 1); o.put(0, 3);
+    const set = new Map(); for (let i = 0; i < px.length && set.size <= 256; i++) if (!set.has(px[i])) set.set(px[i], 0); let wide = W;
+    if (set.size <= 256) { const T = [...set.keys()].sort((a, b) => a - b), n = T.length, bits = n <= 2 ? 3 : n <= 4 ? 2 : n <= 16 ? 1 : 0, sub = (a, b) => ((((a >>> 24) - (b >>> 24)) & 255) * 16777216 + ((((a >> 16) - (b >> 16)) & 255) << 16) + ((((a >> 8) - (b >> 8)) & 255) << 8) + ((a - b) & 255)); T.forEach((v, i) => set.set(v, i)); o.put(1, 1); o.put(3, 2); o.put(n - 1, 8); image(o, Uint32Array.from(T, (v, i) => sub(v, i ? T[i - 1] : 0)), n, false);
+      wide = Math.ceil(W / (1 << bits)); const q = new Uint32Array(wide * H), each = 8 >> bits; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) q[y * wide + (x >> bits)] |= set.get(px[y * W + x]) << (8 + (x & ((1 << bits) - 1)) * each); for (let i = 0; i < q.length; i++) q[i] = (q[i] | 0xff000000) >>> 0; px = q; }
+    o.put(0, 1); image(o, px, wide, true); const v = o.end(), pad = v.length & 1, out = new Uint8Array(20 + v.length + pad), D = new DataView(out.buffer), tag = (s, i) => { for (let k = 0; k < 4; k++) out[i + k] = s.charCodeAt(k); }; tag("RIFF", 0); D.setUint32(4, 12 + v.length + pad, true); tag("WEBP", 8); tag("VP8L", 12); D.setUint32(16, v.length, true); out.set(v, 20); return out;
+  }
+  const X = { encode }; root.IslandWebp = X; if (typeof module === "object" && module.exports) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
+
+}).call(window);
+(function () {
+((root) => {
+  "use strict";
+  const DB = "shell.island.photo", S = "photos", MAX = 60; let db = null;
+  const ask = (q) => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error || new Error("사진첩")); });
+  function open() {
+    return (db ||= new Promise((ok, no) => { const t = setTimeout(() => no(new Error("늦음")), 5000); let q; try { q = indexedDB.open(DB, 1); } catch (e) { clearTimeout(t); return no(e); }
+      q.onupgradeneeded = () => q.result.createObjectStore(S, { keyPath: "id", autoIncrement: true }).createIndex("isle", "isle"); q.onerror = () => { clearTimeout(t); no(q.error); }; q.onsuccess = () => { clearTimeout(t); const d = q.result; d.onversionchange = d.onclose = () => { d.close?.(); db = null; }; ok(d); }; }).catch((e) => { db = null; throw e; }));
+  }
+  const store = async (mode) => (await open()).transaction(S, mode).objectStore(S), done = (s) => new Promise((ok, no) => { s.transaction.oncomplete = () => ok(); s.transaction.onabort = s.transaction.onerror = () => no(s.transaction.error || new Error("사진첩")); });
+  const list = async (isle) => (await ask((await store("readonly")).index("isle").getAll(isle))).sort((a, b) => b.at - a.at || b.id - a.id);
+  const count = async (isle) => ask((await store("readonly")).index("isle").count(isle));
+  async function add(rec) { const s = await store("readwrite"), end = done(s); if ((await ask(s.index("isle").count(rec.isle))) >= MAX) throw Object.assign(new Error("60장이 다 찼어요"), { code: "full" }); const id = await ask(s.add(rec)); await end; return id; }
+  async function del(id) { const s = await store("readwrite"), end = done(s); s.delete(id); await end; }
+  const get = async (id) => (await ask((await store("readonly")).get(id))) || null;
+  root.IslandPhotoBox = { MAX, get, list, count, add, del };
+})(window);
+
+}).call(window);
+(function () {
+((root) => {
+  "use strict";
+  const P = root.IslandPhoto, BOX = root.IslandPhotoBox, WEBP = root.IslandWebp, KEY = "shell.island.photo"; let held = null;
+  const back = () => { for (const [p, o] of held || []) Object.assign(p, o); }, FIELDS = ["dir", "mood", "moving"];
+  const clean = (f) => { if (!held) return f(); const now = [...held].map(([p]) => [p, Object.fromEntries(FIELDS.map((k) => [k, p[k]]))]); back(); try { return f(); } finally { for (const [p, o] of now) Object.assign(p, o); } };
+  function make({ w, app, cv, H, isle, sheet, shut, toast, hush, host = {}, resize, draw, beep, icon, busy, shown, looks, names, lawn, MV, AV, PARTS }) {
+    const R = root.IslandRules, opt = { bubble: true, face: "laugh", zoom: "mid", ...(() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })() }, keep = () => { try { localStorage.setItem(KEY, JSON.stringify(opt)); } catch {   } };
+    if (!P.ZOOM[opt.zoom]) opt.zoom = "mid"; if (!MV.PICK.includes(opt.face)) opt.face = "laugh";
+    let on = false, at = { x: 0, y: 0 }, V = null, drag = null, faces = false, shot = null; const el = H("div", { id: "photo", hidden: true });
+    app.insertBefore(el, app.querySelector("#sheet")); app.querySelector("#emoBox").after(H("button", { type: "button", id: "photoGo", "aria-label": "사진 찍기", textContent: "사진\n찍기", on: { click: () => open() } }));
+    const wear = (p) => { const L = looks(p), O = root.IslandOutfit; if (!L) return ""; if (O) return O.words(p === w.me ? O.lookOf(w, "me") : p === w.pal || p.crew ? O.lookOf(w, p.crew ? p.key : "pal", p) : L, true, true); const nm = (T, c) => T.find((x) => x[1] === c)?.[0] || "", N = PARTS.names; return [`${nm(AV.HAIRC, L.hc)} ${N[L.hair] || "머리"}`, `${nm(AV.TOPC, L.tc)} ${N[L.top] || "옷"}`, L.acc && N[L.acc]].filter(Boolean).map((s) => s.trim()).join(", "); };
+    const area = () => { if (!w.in) return { x: 0, y: 0, w: R.W, h: R.H }; const r = R.CHART.room; return { x: r.x * 16 - 8, y: r.y * 16 - 48, w: r.w * 16 + 16, h: r.h * 16 + 56 }; };
+    const sizes = () => (w.in ? ["near", "all"] : ["near", "mid", "all"]), zoomNow = () => (w.in && opt.zoom === "mid" ? "all" : opt.zoom), sizeNow = () => { const k = zoomNow(), a = area(); return k === "all" ? { w: a.w, h: a.h } : { w: Math.min(a.w, P.ZOOM[k].w), h: Math.min(a.h, P.ZOOM[k].h) }; };
+    const inside = () => { const a = area(), s = sizeNow(); at.x = Math.min(a.x + a.w - s.w, Math.max(a.x, at.x)); at.y = Math.min(a.y + a.h - s.h, Math.max(a.y, at.y)); };
+    function screen(W, HH, dpr) {
+      if (!on) return null; const s = sizeNow(), top = HH <= 200 ? 6 : 52  , low = el.querySelector(".ph-bot")?.offsetHeight || 150, room = Math.max(60, HH - top - low - 12), fit = Math.min((W - 6) / s.w, room / s.h, 620 / s.w), k = Math.floor(fit * dpr) >= 1 ? Math.floor(fit * dpr) / dpr : fit, vw = Math.ceil(W / k), vh = Math.ceil(HH / k), fx = Math.max(0, Math.floor((W / k - s.w) / 2)), fy = Math.max(0, Math.floor(top / k + (room / k - s.h) / 2));
+      V = { w: vw, h: vh, k, fx, fy, s, soft: fit * dpr < 1 }; const f = el.querySelector(".ph-fr"); if (f) f.style.cssText = `left:${fx * k}px;top:${fy * k}px;width:${s.w * k}px;height:${s.h * k}px`; return V;
+    }
+    const cam = () => (on && V ? { x: Math.round(at.x) - V.fx, y: Math.round(at.y) - V.fy } : null), rect = () => ({ x: Math.round(at.x), y: Math.round(at.y), w: V.s.w, h: V.s.h });
+    function pose() { if (!on || !V) return; const r = rect(); for (const [p, o] of held) { const q = R.posOf(p), here = shown(p) && q.x > r.x && q.x < r.x + r.w && q.y - 8 > r.y && q.y - 8 < r.y + r.h; Object.assign(p, here ? { mood: { k: opt.face, t: 1 }, dir: p.sit || p.rod || p.lie ? o.dir : "f" } : { mood: o.mood, dir: o.dir }, { moving: false }); } }
+    const move = () => { inside(); pose(); };
+    function open() { const no = P.cant(w) || busy(); if (no) { toast(no, 2.4); return no; } if (on) return ""; if (!app.querySelector("#sheet").hidden) shut(); hush(); on = true; held = new Map([w.me, w.pal, ...(w.crew || []), ...(w.folks || [])].filter(Boolean).map((p) => [p, Object.fromEntries(FIELDS.map((k) => [k, p[k]]))])); const m = R.posOf(w.me), s = sizeNow(); at = { x: m.x - s.w / 2, y: m.y - 14 - s.h / 2 }; app.classList.add("photo"); el.hidden = false; paint(); fresh(); return ""; }
+    function leave() { if (!on) return; back(); held = null; on = false; V = null; shot = null; faces = false; app.classList.remove("photo"); cv.style.imageRendering = ""; el.hidden = true; el.replaceChildren(); resize(); }
+    function fresh() { resize(); cv.style.imageRendering = V?.soft ? "auto" : ""; move(); draw(0); }
+    const emo = (k) => { const c = H("canvas", { width: 19, height: 20 }), im = icon("emote-" + k); if (im) c.getContext("2d").drawImage(im, 0, 0); return c; }, b = (t, fn, o = {}) => H("button", { type: "button", className: "chip btn", textContent: t, ...o, on: { click: fn } });
+    function paint() {
+      const z = zoomNow(), face = b("", () => { faces = !faces; paint(); fresh(); }, { className: "chip btn ph-face", "aria-expanded": String(faces), "aria-label": `표정 고르기 · 지금 ${MV.EMOTE[opt.face].name}` }); face.append(emo(opt.face), H("span", { textContent: "표정" }));
+      el.replaceChildren(H("div", { className: "ph-fr" + (z === "all" ? " whole" : ""), "aria-hidden": "true" }, H("i"), H("i"), H("i"), H("i")), H("div", { className: "ph-top" }, b("닫기", leave), H("span", { className: "chip", textContent: z === "all" ? (w.in ? "방 전체를 담아요" : "섬 전체를 담아요") : "끌어서 자리를 잡아요" })),
+        H("div", { className: "ph-bot" + (faces ? " pick" : "") }, faces ? H("div", { className: "ph-faces", role: "group", "aria-label": "표정" }, ...MV.PICK.map((k) => { const q = b("", () => { opt.face = k; keep(); faces = false; paint(); fresh(); }, { className: "", "aria-label": MV.EMOTE[k].name, "aria-pressed": String(k === opt.face) }); q.append(emo(k)); return q; })) : H("div", { className: "ph-seg", role: "group", "aria-label": "크기" }, ...sizes().map((k) => b(k === "all" ? (w.in ? "방 전체" : "섬 전체") : P.ZOOM[k].name, () => { const s0 = sizeNow(), c = { x: at.x + s0.w / 2, y: at.y + s0.h / 2 }, m = R.posOf(w.me), was = zoomNow(); opt.zoom = k; keep(); const s = sizeNow(), o = was === "all" ? { x: m.x, y: m.y - 14 } : c; at = { x: o.x - s.w / 2, y: o.y - s.h / 2 }; paint(); fresh(); }, { "aria-pressed": String(k === z) }))),
+          H("div", { className: "ph-ctl" }, H("div", { className: "ph-l" }, face, b("풍선", () => { opt.bubble = !opt.bubble; keep(); paint(); fresh(); }, { "aria-pressed": String(opt.bubble), "aria-label": `머리 위 표정 풍선 ${opt.bubble ? "켜짐" : "꺼짐"}` })), b("찍기", snap, { className: "ph-shot" }), H("div", { className: "ph-r" }, b("사진첩", () => album())))));
+    }
+    el.addEventListener("pointerdown", (e) => { if (e.target.closest("button") || e.target.closest(".ph-bot") || drag) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { el.setPointerCapture(e.pointerId); } catch {   } });
+    el.addEventListener("pointermove", (e) => { if (drag?.id !== e.pointerId || !V) return; at.x -= (e.clientX - drag.x) / V.k; at.y -= (e.clientY - drag.y) / V.k; Object.assign(drag, { x: e.clientX, y: e.clientY }); move(); }); for (const n of ["pointerup", "pointercancel"]) el.addEventListener(n, (e) => { if (drag?.id === e.pointerId) drag = null; });
+    addEventListener("keydown", (e) => { const d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key]; if (!on || shot || !app.querySelector("#sheet").hidden) return; if (e.key === "Escape") { leave(); return; } if (d) { e.preventDefault(); at.x += d[0]; at.y += d[1]; move(); } });
+    const label = () => { const h = R.hourOf(w.t), t = h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤", day = R.real(w) ? root.IslandClockUI.head(w)[0] : `${R.today(w)}일째`; return `${w.in ? P.place(w, names()) : (w.name || "우리 섬") + (zoomNow() === "all" ? " 전체" : "")} · ${day} ${t}`; };
+    function snap() {
+      if (!on || !V) return; move(); draw(0); const r = rect(), c = H("canvas", { width: r.w, height: r.h }), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(cv, V.fx, V.fy, r.w, r.h, 0, 0, r.w, r.h); beep(1900, 0.03, 0.05, "square", 900); beep(700, 0.05, 0.04, "square", 380, 0.07);
+      const z = w.in ? "mid" : zoomNow(); try { shot = { isle, at: Date.now(), cap: label(), zoom: w.in ? "home" : zoomNow()  , w: r.w, h: r.h, text: P.tell(w, r, z, names(), { wear, bubble: opt.bubble }), data: WEBP.encode(g.getImageData(0, 0, r.w, r.h)) }; } catch (e) { toast("사진을 못 만들었어요. 다시 찍어 주세요", 3); setTimeout(() => { throw e; }); return; } result();
+    }
+    const url = new Map(), src = (p) => { let u = url.get(p); if (!u) url.set(p, u = URL.createObjectURL(new Blob([p.data], { type: "image/webp" }))); return u; }, wipe = (all) => { for (const [p, u] of url) if (all || p !== shot) { URL.revokeObjectURL(u); url.delete(p); } };
+    const print = (p) => { const wide = Math.min(320, (app.clientWidth || 393) - 74), d = devicePixelRatio || 1, k = Math.floor((wide * d) / p.w) / d, soft = k * d < 1; return H("div", { className: "ph-pol" }, H("img", { src: src(p), alt: p.cap, className: soft ? "soft" : "", style: `width:${Math.round(p.w * (soft ? wide / p.w : k) * 100) / 100}px` }), H("span", { textContent: p.cap })); };
+    const can = () => { try { return host.snap?.ready?.() || null; } catch { return null; } };
+    async function big(p) { const i = new Image(); i.src = src(p); await i.decode(); const c = H("canvas", { width: p.w, height: p.h }), g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(i, 0, 0); return WEBP.encode(g.getImageData(0, 0, p.w, p.h), P.up(p)); }
+    function show(p, say, after) {
+      const S = can(); if (!S) return null; const input = H("input", { type: "text", maxLength: 300, className: "ph-in", placeholder: LOW.matches ? "한마디" : "한마디(안 적어도 돼요)", "aria-label": "사진과 같이 보낼 한마디" }), k = P.up(p), cost = H("p", { className: "small ph-cost", textContent: S.both ? "글과 사진을 보내요" : "글만 보내요" }), text = H("p", { className: "ph-text", hidden: true, textContent: p.text }), peek = b("가는 글 보기", () => { text.hidden = !text.hidden; peek.setAttribute("aria-expanded", String(!text.hidden)); if (!text.hidden) text.scrollIntoView({ block: "nearest" }); }, { "aria-expanded": "false" });
+      Promise.resolve().then(() => host.snap.cost?.({ note: p.text, kind: p.zoom, w: S.both ? p.w * k : 0, h: S.both ? p.h * k : 0 })).then((t) => { if (t) { cost.textContent = `${S.both ? "글과 사진을 보내요" : "글만 보내요"} · ${t}`; fitPic(); } }).catch(() => 0);
+      let busy1 = false; const go = b(`${S.to}에게 보여 주기`, async () => { if (busy1) return; busy1 = true; go.disabled = true; say.textContent = ""; try { let id = p.id; if (!id) { const { busy: _, ...rec } = p; id = await BOX.add(rec).catch(() => 0);   if (id) p.id = id; } const now = can(); if (!now || !(await host.snap.send({ id: id || 0, text: input.value.trim(), note: p.text, kind: p.zoom, w: p.w, h: p.h, img: now.both ? await big(p) : null }))) throw new Error("못 보냄"); after(); if (!now.said) toast(`${S.to}에게 보여 줬어요`);   } catch { busy1 = false; go.disabled = false; say.textContent = "못 보냈어요. 다시 눌러 주세요"; } }, { className: "chip btn main one" });
+      return { foot: [input, cost, go], peek, text };
+    }
+    const LOW = matchMedia("(max-height: 540px)"); let sheetOf = null;
+    function page(title, p, side, under, foot = null) { sheet(title, H("div", { className: `ph-sheet ph-page${foot ? " send" : ""}` }, H("div", { className: "ph-main" }, print(p), H("div", { className: "ph-two ph-side" }, ...side)), ...under, foot ? H("div", { className: "ph-foot" }, ...foot) : null)); sheetOf = p; fitPic(); }
+    function fitPic() {
+      const B = app.querySelector("#sheetB"), img = B.querySelector(".ph-page .ph-pol img"), F = B.querySelector(".ph-foot"), p = sheetOf; if (!img || !p) return; const d = devicePixelRatio || 1, low = LOW.matches, wide = low ? Math.min(240, B.clientWidth - 28 - 10 - (F ? 170   : innerHeight <= 230 ? 152   : 104  ) - 13) : Math.min(320, (app.clientWidth || 393) - 74);
+      const put = (tall) => { const most = Math.min(wide / p.w, tall / p.h), k = Math.floor(most * d) / d, soft = k <= 0 || ((low || tall < 200) && k < most * 0.86)  ; img.className = soft ? "soft" : ""; img.style.width = `${Math.round(p.w * (soft ? most : k) * 100) / 100}px`; return p.h * (soft ? most : k); };
+      if (!low && !F) { put(Infinity); return; } const room = app.clientHeight - (parseFloat(getComputedStyle(app).getPropertyValue("--top")) || 0) - (app.classList.contains("full") ? 66 : 16) - B.parentElement.querySelector("header").offsetHeight - (F?.offsetHeight || 0);
+      const h = put(low ? Math.max(48, room - (F ? 20 : 36)) : Math.max(120, app.clientHeight * 0.42)), over = B.querySelector(".ph-text:not([hidden])") ? 0   : B.scrollHeight - B.clientHeight; if (over > 0) put(Math.max(48, h - over));
+    }
+    addEventListener("resize", () => { if (sheetOf) requestAnimationFrame(fitPic); });
+    const close = () => { shot = null; wipe(true); shut(); if (on) { paint(); fresh(); } };
+    function result() {
+      const say = H("p", { className: "small ph-say", role: "status", textContent: "" }), S = show(shot, say, () => { close(); leave(); }), save = b("폰에 저장", () => phone(shot, say)), more = b("다시 찍기", close);
+      if (S) page("찍은 사진", shot, [b("간직만 하기", () => store(say)), save, more, S.peek], [S.text], [say, ...S.foot]); else page("찍은 사진", shot, [b("간직하기", () => store(say), { className: "chip btn main one" }), save, more], [say]);
+    }
+    async function store(say) { const p = shot; if (!p || p.busy) return; if (p.id) { close(); toast("사진첩에 넣었어요"); return; }   p.busy = 1; const { busy: _, ...rec } = p; try { await BOX.add(rec); close(); toast("사진첩에 넣었어요"); } catch (e) { p.busy = 0; if (e?.code === "full") return album(true); say.textContent = "이 기기에 사진을 둘 수 없어요. 「폰에 저장」으로 남겨 주세요"; } }
+    const fileOf = (p) => new File([p.data], `${p.cap.replace(/[\\/:*?"<>|·]/g, " ").replace(/\s+/g, " ").trim()}.webp`, { type: "image/webp" });
+    async function phone(p, say) { const f = fileOf(p), touch = matchMedia("(pointer: coarse)").matches; if (touch && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e?.name === "AbortError") return; } } const u = URL.createObjectURL(f), a = H("a", { href: u, download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); say.textContent = "내려받기 칸에 저장했어요"; }
+    async function album(full = false) {
+      let L; try { L = await BOX.list(isle); } catch { L = null; } wipe(); const back1 = full ? H("div", { className: "ph-full" }, H("p", { textContent: `${BOX.MAX}장이 다 찼어요. 지울 사진을 고르면 방금 찍은 사진을 넣어요.` }), b("돌아가기", result)) : null;
+      sheet("사진첩", H("div", { className: "ph-sheet" }, back1, H("p", { className: "small", textContent: !L ? "이 기기에서는 사진첩을 열 수 없어요" : L.length ? `${L.length}장 · ${BOX.MAX}장까지 둘 수 있어요. 이 기기에만 있어요` : "아직 사진이 없어요. 하트 단추의 「사진 찍기」로 찍어 보세요" }), L?.length ? H("div", { className: "ph-grid" }, ...L.map((p) => H("button", { type: "button", "aria-label": p.cap, on: { click: () => one(p, full) } }, H("span", { style: `background:${lawn()}` }, H("img", { src: src(p), alt: "", loading: "lazy" })), p.cap.split(" · ").at(-1)))) : null));
+    }
+    function one(p, full) {
+      const say = H("p", { className: "small ph-say", role: "status" }), text = H("p", { className: "ph-text", hidden: true, textContent: p.text }); let sure = false;
+      const gone = b(full ? "지우고 새 사진 넣기" : "지우기", async () => { if (!sure) { sure = true; gone.textContent = "정말 지울까요?"; return; } try { await BOX.del(p.id); } catch { say.textContent = "못 지웠어요. 다시 눌러 주세요"; return; } if (full && shot) { shot.busy = 0; await store(say); } else album(); }, full ? { className: "chip btn one" } : {}), peek = b("글 보기", () => { text.hidden = !text.hidden; peek.setAttribute("aria-expanded", String(!text.hidden)); if (!text.hidden && LOW.matches) text.scrollIntoView({ block: "start" }); }, { "aria-expanded": "false" });
+      const S = full ? null : show(p, say, () => { close(); leave(); }), save = (o) => b("폰에 저장", () => phone(p, say), o), list = b("사진첩으로", () => album(full), S ? {} : { className: "chip btn one" });
+      if (S) page("사진첩", p, [save(), gone, list, S.peek], [S.text], [say, ...S.foot]); else page("사진첩", p, [save({ className: "chip btn main one" }), full ? null : peek, gone, list], [say, text]);
+    }
+    app.querySelector("#sheetX").addEventListener("click", () => { if (on) { shot = null; paint(); fresh(); } wipe(true); }); addEventListener("pagehide", leave);
+    const box = () => [H("h3", { textContent: "사진첩" }), H("div", { className: "row" }, b("사진첩 열기", () => album()), b("사진 찍기", () => { shut(); open(); }))];
+    return { on: () => on, open, leave, screen, cam, step: () => pose(), quiet: () => on && !opt.bubble, box, album, opt, get rect() { return on && V ? rect() : null; }, get shot() { return shot; } };
+  }
+  root.IslandPhotoUI = { make, clean };
+})(window);
+
+}).call(window);
+(function () {
 (() => {
   "use strict";
   const R = window.IslandRules, BUGS = window.IslandBugs, BELT = window.IslandBelt, COOK = window.IslandCook, PAL = window.IslandPal, LANDS = window.IslandLand, PARTS = window.IslandParts, TITLE = NAME  , AV = window.IslandAvatar, MV = window.IslandMoves, T = R.T, Q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
@@ -5491,11 +5851,11 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   const island = host.id || Q.get("island") || "test", KEY = R.keyOf(island), MANUAL = Q.get("manual") === "1";
   let blind = false;   const read = (k) => { try { return localStorage.getItem(k); } catch { blind = true; return null; } };
   const raw0 = read(KEY), kind = R.look(raw0), LOCK = kind === "newer"; if (kind === "old" || kind === "bad") { const k = KEY + (kind === "old" ? ".bak-v" + JSON.parse(raw0).v : ".bak-bad"); try { if (localStorage.getItem(k) === null) localStorage.setItem(k, raw0); } catch {   } }
-  const w = R.create(LOCK || kind === "bad" ? null : raw0); window.IslandFolk.open(w); window.IslandShop.open(w); window.IslandCraft.open(w); window.IslandOnion.open(w); window.IslandHall.open(w); window.IslandDraw.open(w); window.IslandMemo.open(w); window.IslandVisit.open(w); window.IslandCrew.open(w);   if (Q.get("manual") === "1" && Q.get("wear")) window.IslandWear.force(true);     const NEW = !LOCK && !blind && !host.unsure?.() && (kind === "new" || (kind === "ok" && !!w.rest.born && !w.rest.at  )); window.IslandWear.open(w, NEW);   if (!LOCK) window.IslandClock.open(w, { fresh: raw0 === null && NEW && (Q.get("manual") !== "1" || Q.get("clock") === "real") });   if (!LOCK) { if (raw0 && !w.rest.folk.dock) try { const K = KEY + ".before-dock"; if (localStorage.getItem(K) === null) localStorage.setItem(K, raw0); } catch {   } window.IslandFolk.dock(w); window.IslandFolk.shop(w); window.IslandFolk.hall(w); }   const CAST = (Array.isArray(host.cast) ? host.cast : []).filter((c) => c?.id && c?.name);   const cv = $("view"), g = cv.getContext("2d"), app = $("app");
+  const w = R.create(LOCK || kind === "bad" ? null : raw0); w.isle = island;   window.IslandFolk.open(w); window.IslandShop.open(w); window.IslandCraft.open(w); window.IslandOnion.open(w); window.IslandHall.open(w); window.IslandDraw.open(w); window.IslandMemo.open(w); window.IslandVisit.open(w); window.IslandCrew.open(w);   if (Q.get("manual") === "1" && Q.get("wear")) window.IslandWear.force(true);     const NEW = !LOCK && !blind && !host.unsure?.() && (kind === "new" || (kind === "ok" && !!w.rest.born && !w.rest.at  )); window.IslandWear.open(w, NEW);   if (!LOCK) window.IslandClock.open(w, { fresh: raw0 === null && NEW && (Q.get("manual") !== "1" || Q.get("clock") === "real") });   if (!LOCK) { if (raw0 && !w.rest.folk.dock) try { const K = KEY + ".before-dock"; if (localStorage.getItem(K) === null) localStorage.setItem(K, raw0); } catch {   } window.IslandFolk.dock(w); window.IslandFolk.shop(w); window.IslandFolk.hall(w); }   const CAST = (Array.isArray(host.cast) ? host.cast : []).filter((c) => c?.id && c?.name);   const cv = $("view"), g = cv.getContext("2d"), app = $("app");
   if (Q.get("top")) app.style.setProperty("--top", +Q.get("top") + "px"); const SCREEN = window.IslandScreen; let zoom = SCREEN.read(localStorage), wideAt = ""; const full = () => !!shell.full && innerWidth < SCREEN.PHONE  , roomAt = () => (w.in ? w.in.at + ROOM.wide() : "");
   let dead = false, saveT = 0; const shell = { gen: false, kb: false, fold: false, full: Q.get("full") === "1" };
-  const saveNow = () => { clearTimeout(saveT); saveT = 0; if (dead || LOCK || host.mine?.() === false  ) return; w.rest.at = Math.floor(Date.now() / 60000);   try { localStorage.setItem(KEY, JSON.stringify(R.toSave(w))); w.found = null;   return true; } catch {   return false; } };
-  const save = () => { if (!saveT && !dead) saveT = setTimeout(saveNow, 400); };
+  const saveNow = () => { clearTimeout(saveT); saveT = 0; if (dead || LOCK || host.mine?.() === false  ) return; w.rest.at = Math.floor(Date.now() / 60000);   try { localStorage.setItem(KEY, JSON.stringify(window.IslandPhotoUI.clean(() => R.toSave(w))  )); w.found = null;   return true; } catch {   return false; } };
+  const goods = () => JSON.stringify([w.rest?.purse?.c, w.bag]); let kept = goods(), now = false;   const save = () => { if (dead) return; const g = goods(), was = kept; kept = g; if (g !== was) { if (!now) { now = true; queueMicrotask(() => { now = false; if (!dead) saveNow(); }); } } else if (!saveT) saveT = setTimeout(saveNow, 400); };
   const btn = $("actBtn"), seedB = $("seedBtn"), RECIPE = window.IslandRecipe;
   const DECO = window.IslandDeco; Object.assign(PARTS.foot, DECO.foot); PARTS.colors["공짜"] = DECO.colors;
   const IMG = {}, load = (k, src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { IMG[k] = i; ok(); }; i.onerror = () => no(new Error(src)); i.src = src + (window.__isQ || ""); });
@@ -5555,12 +5915,12 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   const NAMES = { ...R.FRUITS, ...Object.fromEntries(Object.entries(R.FLOWERS).flatMap(([k, n]) => [["f_" + k, n], ["s_" + k, n + " 씨앗"]])), ...Object.fromEntries(Object.entries(R.FISH).map(([k, f]) => [k, f.name])), ...Object.fromEntries(Object.entries(BUGS.BUGS).map(([k, b]) => [k, b.name])) };
   let D = 4, dpr = 1, VW = 294, VH = 270, topIn = 0, blank = false;   const cam = { x: 0, y: 0, fx: 0, fy: 0, ok: false };
   function resize() {
-    const r = app.getBoundingClientRect(); wideAt = roomAt(); app.classList.toggle("full", full()); ({ D, dpr } = SCREEN.dots(window.devicePixelRatio || 1, r.width, { full: full(), zoom, room: w.in ? ROOM.wide() : 0 }));
+    const r = app.getBoundingClientRect(); app.classList.toggle("full", full());   { const v = PHOTO?.screen(r.width, r.height, window.devicePixelRatio || 1); if (v) {   D = 1; dpr = 1 / v.k; blank = true; cv.width = VW = v.w; cv.height = VH = v.h; cv.style.width = v.w * v.k + "px"; cv.style.height = v.h * v.k + "px"; g.imageSmoothingEnabled = false; topIn = 0; cam.ok = false; return; } } wideAt = roomAt(); ({ D, dpr } = SCREEN.dots(window.devicePixelRatio || 1, r.width, { full: full(), zoom, room: w.in ? ROOM.wide() : 0 }));
     blank = true; cv.width = Math.ceil(r.width * dpr); cv.height = Math.ceil(r.height * dpr); cv.style.width = cv.width / dpr + "px"; cv.style.height = cv.height / dpr + "px"; VW = cv.width / D; VH = cv.height / D; g.imageSmoothingEnabled = false;
     topIn = (parseFloat(getComputedStyle($("hud")).top) - 8) || 0; cam.ok = false; cam.fx = cam.fy = 0;
     { const c = getComputedStyle($("actBtn")); cam.low = ((r.height - (parseFloat(c.bottom) || 34) - (parseFloat(c.height) || 84) - 6) * dpr) / D; }
   }
-  let ox = 0, oy = 0, clock = 0;
+  let PHOTO = null; let ox = 0, oy = 0, clock = 0;
   const X = (x) => Math.round(x * D) - ox, Y = (y) => Math.round(y * D) - oy;
   let NOW = null, DUSK = 0  ; const pic = (c, x, y, W = c.width, H = c.height) => { g.drawImage(c, X(x), Y(y), W * D, H * D); if (c.up && NOW) FEAST.top(NOW, c, x, y);   };
   const dot = (x, y, W = 1, H = 1) => g.fillRect(X(Math.round(x)), Y(Math.round(y)), W * D, H * D);
@@ -5661,6 +6021,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   let LGLOW = null;
   function lights(dark) { if (dark < 0.05) return; if (w.season === "winter" || w.in) return; const GLOW = GLOW1; g.globalCompositeOperation = "lighter"; g.imageSmoothingEnabled = true; g.globalAlpha = dark * 0.62; if (LGLOW?.width !== 60 * D) { const [c, q] = box(60 * D, 60 * D); q.imageSmoothingEnabled = true; q.drawImage(GLOW, 0, 0, 60 * D, 60 * D); LGLOW = c; } for (const it of w.items) if (it.k === "lamp" && seen(it.x * 16, it.y * 16, 70)) { const q = spot(it); g.drawImage(LGLOW, X(q.x + 8 - 30), Y(q.y - 13 - 30)); } for (const it of w.items) if (R.THINGS[it.k]?.lamp && seen(it.x * 16, it.y * 16, 110)) for (const [x, y, r] of WARE.glow(it, spot(it))) g.drawImage(GLOW, X(x - r), Y(y - r), r * 2 * D, r * 2 * D); g.globalAlpha = dark * 0.4; for (const it of w.items) if (it.on && seen(it.x * 16, it.y * 16, 110)) { const q = 92 + Math.round(Math.sin(clock * 7) * 2 + Math.sin(clock * 11)); g.globalAlpha = dark * 0.8; g.drawImage(GLOW, X(it.x * 16 + 8 * (R.ITEMS[it.k].w || 1) - q / 2), Y(it.y * 16 + 2 - q / 2), q * D, q * D); } g.globalAlpha = dark * 0.5; for (const it of w.items) if (it.k === "snowy-tree" && seen(it.x * 16, it.y * 16, 70)) { const q = spot(it); g.drawImage(LGLOW, X(q.x + 16 - 30), Y(q.y - 8 - 30)); } g.globalAlpha = dark * 0.4; for (const [x, y, r] of TOWN.glow(w)) if (seen(x, y)) g.drawImage(GLOW, X(x - r), Y(y - r), r * 2 * D, r * 2 * D); for (const h of R.HOUSES) for (const [i, j, r] of [[-15, -17, 11], [18, -13, 7], [-8, -55, 6]]) g.drawImage(GLOW, X(h.x + i - r), Y(h.y + j - r), r * 2 * D, r * 2 * D); g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.globalCompositeOperation = "source-over"; }
   function camera(dt) {
+    { const v = PHOTO?.cam(); if (v) { ox = v.x; oy = v.y; return; } }
     if (full() && wideAt !== roomAt()) resize();
     const me = R.posOf(w.me), f = w.fish, ty = (topIn + ($("guide").hidden || deco.on ? 0 : 60)) * dpr / D / 2  , k = cam.ok ? 1 - Math.exp(-dt * 7) : 1; if (cam.sit !== !!w.me.sit) { if (cam.ok) { cam.fx += cam.px - me.x; cam.fy += cam.py - me.y; } cam.sit = !!w.me.sit; } cam.px = me.x; cam.py = me.y;   const ny = f || w.in ? null : FEAST.focus(), lim = (v, m) => Math.max(-m, Math.min(m, v));   cam.fx += ((f ? (f.x - me.x) * 0.35 : ny ? lim(ny.x - me.x, VW / 2 - 34) : 0) - cam.fx) * (ny ? k * 0.4 : k); cam.fy += ((f ? (f.y - me.y) * 0.35 : ny ? lim(ny.y - me.y, VH / 2 - 46) : 0) - cam.fy) * (ny ? k * 0.4 : k); cam.ok = true;
     cam.x = me.x + cam.fx; cam.y = me.y - 12 - ty + cam.fy + (full() && !HOLD ? 60 * dpr / D : 0)  ; aside(me, dt); if (w.in) { const pick = app.classList.contains("picking"), [x, y] = ROOM.view(me, VW, VH, (deco.on ? $(pick || slim() ? "hud" : "toolTabs").getBoundingClientRect().bottom - cv.getBoundingClientRect().top + 4   : topIn) * dpr / D, deco.on && onWall() && (pick ? 2 : 1)); ox = Math.round(x * D); oy = Math.round((y + (full() && !deco.on && !HOLD ? 50 * dpr / D : 0)  ) * D); return; }
@@ -5694,7 +6055,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
     if (!inn) { const sx = Math.max(0, Math.floor(ox / D)), sy = Math.max(0, Math.floor(oy / D)), sw = Math.min(R.W - sx, Math.ceil(VW) + 2), sh = Math.min(R.H - sy, Math.ceil(VH) + 2), lay = (c) => g.drawImage(c, sx, sy, sw, sh, sx * D - ox, sy * D - oy, sw * D, sh * D); { const n = [0, 1, 2, 1][Math.floor(clock * 1.6) % 4], up = Math.ceil(-oy / D), dn = Math.ceil((oy + cv.height) / D) - R.H, flip = (y, h, at) => { g.save(); g.translate(0, at); g.scale(1, -1); g.drawImage(GROUND.sea[n], sx, y, sw, h, sx * D - ox, y === 0 ? 0 : -h * D, sw * D, h * D); g.restore(); }; if (sw > 0 && up > 0) flip(0, Math.min(up, R.H), -oy); if (sw > 0 && dn > 0) flip(R.H - Math.min(dn, R.H), Math.min(dn, R.H), R.H * D - oy); }   if (sw > 0 && sh > 0) { const n = [0, 1, 2, 1][Math.floor(clock * 1.6) % 4]; if (!BASE[n]) { const [c, q] = box(R.W, R.H); q.drawImage(GROUND.sea[n], 0, 0); q.drawImage(GROUND.land, 0, 0); q.drawImage(PATHC[0], 0, 0); FIELD.paint(q); BASE[n] = c; } lay(BASE[n]); } }
     if (!inn) { const P = R.PIER, c = PIC.pier; g.fillStyle = "rgba(60,80,120,.16)"; g.fillRect(X(P.x + 3), Y(P.y0 + 18), 30 * D, 64 * D); for (let i = 0; i < 5; i++) g.drawImage(c, 0, (i === 0 ? 0 : i === 4 ? 2 : 1) * 16, 32, 16, X(P.x), Y(P.y0 + i * 16), 32 * D, 16 * D); const b = Math.round(Math.sin(clock * 1.3)); if (!w.trip) pic(PIC.boat, P.x - 48, P.y1 - 38 + b); }
     for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; if (r.t > 0.7) { rings.splice(i, 1); continue; } const a = 1 - r.t / 0.7, q = 3 + r.t * 14; g.fillStyle = `rgba(255,255,255,${a * 0.8})`; for (let k = 0; k < 18; k++) { const an = (k / 18) * 6.283; dot(r.x + Math.cos(an) * q, r.y + Math.sin(an) * q * 0.45); } }
-    const night = window.IslandInside.here(w) || w.nysun || w.vtn   ? 0   : Math.max(0, Math.min(1, (() => { const h = R.hourOf(w.t); return h >= 17.5 ? (h - 17.5) / 1.5 : h < 5.5 ? 1 : h < 6.5 ? 6.5 - h : 0; })())), a = deco.on ? null : R.action(w); if (a && (a.k === "plant" || a.k === "water" || a.k === "pick" || a.k === "farm")) { const x = a.x * 16, y = a.y * 16; g.fillStyle = "rgba(255,255,255,.8)"; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { dot(x + i * 12, y + j * 15, 4, 1); dot(x + i * 15, y + j * 12, 1, 4); } }
+    const night = window.IslandInside.here(w) || w.nysun || w.vtn   ? 0   : Math.max(0, Math.min(1, (() => { const h = R.hourOf(w.t); return h >= 17.5 ? (h - 17.5) / 1.5 : h < 5.5 ? 1 : h < 6.5 ? 6.5 - h : 0; })())), a = deco.on || PHOTO?.on() ? null : R.action(w); if (a && (a.k === "plant" || a.k === "water" || a.k === "pick" || a.k === "farm")) { const x = a.x * 16, y = a.y * 16; g.fillStyle = "rgba(255,255,255,.8)"; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { dot(x + i * 12, y + j * 15, 4, 1); dot(x + i * 15, y + j * 12, 1, 4); } }
     const V = { g, D, cv, X, Y, pic, shade, seen, clock, night, basket: PIC.basket }, L = []; NOW = V; DUSK = w.vtn ? 1   : night; if (inn) { ROOM.base(V); ROOM.stand(V, L); if (window.IslandGlass.here(w)) GLASS.stand(V, L, a); } else { TOWN.moor(V, w); TOUR.lots(V); TOWN.add(V, w, L); GLASS.add(V, L); } if (!inn) { FIELD.add(V, L, a && "x" in a && "y" in a ? a : null); if (!w.trip) FEAST.add(V, L); } const up = w.lift?.plant; for (const f of w.flowers) L.push(up?.f === f ? [f.y * 16 - 9e3, () => hole(f.x * 16 + 8, f.y * 16 + 12)] : [f.y * 16 + 13, () => flower(f)]); R.TREES.forEach((t, i) => L.push(up?.i === i ? [t.y - 9e3, () => hole(t.x, t.y - 1)] : [t.y, () => tree(t, i)])); if (up) { L.push([w.me.y + 0.2, () => carry(up)]); if (!deco.on) L.push([-9e3 + 1e3, () => { const [cx, cy] = MV.target(w), no = MV.cant(w, cx, cy); g.fillStyle = no ? "rgba(226,120,140,.42)" : "rgba(255,255,255,.55)"; g.fillRect(X(cx * 16), Y(cy * 16), 16 * D, 16 * D); }]);   }
     { const lit = night > 0.05 && !inn && !w.trip && !!w.crew && window.IslandNest.any(w)  ; for (const h of R.HOUSES) { const im = lit ? TOWN.homeAt(h.id, h.who === "me" || !w.lead ? 1 : -1, PIC[h.id]) : PIC[h.id]; L.push([h.y - 2, () => { shade(h.x, h.y + 1, 30, 0.13); pic(im, h.x - 31, h.y - 78); }]); } }
     for (const it of w.items) { const { x, y } = spot(it), up = w.lift?.it === it, low = up ? (w.lift.big ? w.lift.py : w.me.y - 11.9) : y; if (!seen(x + 24, y, R.THINGS[it.k] ? 130 : 70)) continue; const D0 = R.ITEMS[it.k], wd = 8 * (D0.w || 1); if (R.THINGS[it.k]) { WARE.add(V, it, L, x, y, low, up && !w.lift.big ? "small" : ""); continue; } if (D0.flat) { const F = PARTS.foot[it.k]; L.push([y - 1e4, () => pic(PIC[skin(it)], x + wd - F[0], y + 15 - F[1])]); continue; }   if (D0.seats) { const im = D0.img || skin(it); L.push([low + 12.5, () => { const b = R.benchAt({ ...it, x: x / 16, y: y / 16 }), who = [[w.me, "me"], [w.pal?.on ? w.pal : null, "pal"], ...(w.crew || []).map((p) => [p, p.key])  ].filter(([p]) => p?.sit?.it === it); shade(x + wd, low + 13, D0.iw ? D0.iw / 2 - 1 : 25, 0.12); pic(PIC[im], b.x, b.y); for (const [p, n] of who) { const q = R.posOf(p); g.drawImage(seated(n, p, D0.dir), X(q.x - foot.x), Y(q.y - foot.y), 24 * D, 30 * D); mien(n, p, D0.dir, q.x, q.y); meal(n, p, D0.dir, q.x, q.y, true); } if (who.length && PIC[im + "-top"]) pic(PIC[im + "-top"], b.x, b.y); }]); continue; }
@@ -5718,8 +6079,8 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
     if (night > 0.05) for (const it of w.items) if (litOf(it, night) && seen(it.x * 16, it.y * 16)) ember(it, litOf(it, night)); else if (it.k === "lamp" && night > 0.3 && (w.season === "winter" || w.in) && LIT["lamp-on"] && seen(it.x * 16, it.y * 16)) ember(it, "lamp-on"); else if (it.k === "campfire" && it.on && seen(it.x * 16, it.y * 16)) { const F = PARTS.foot.campfire; g.drawImage(FLAME, [0, 1, 2, 1][Math.floor(clock / 0.19) % 4] * 25, 0, 25, 27, X(it.x * 16 + 8 - F[0]), Y(it.y * 16 + 13 - F[1]), 25 * D, 27 * D); }
     snowfall();
     if (w.lift && !w.lift.big && !w.lift.plant && !deco.on) { const [cx, cy] = MV.target(w), no = MV.cant(w, cx, cy); g.fillStyle = no ? "rgba(226,120,140,.42)" : "rgba(255,255,255,.5)"; g.fillRect(X(cx * 16), Y(cy * 16), 16 * (R.ITEMS[w.lift.it?.k]?.w || 1) * D, 16 * D); }
-    if (deco.on) grid(); TOUR.ghost(V); GUIDE.mark(V, { x: ox / D, y: oy / D, w: VW, h: VH, top: (topIn + 112) * dpr / D }, CALM?.matches); NOTE.mark(V, { x: ox / D, y: oy / D, w: VW, h: VH, top: (topIn + 112) * dpr / D }, CALM?.matches);
-    for (const p of [w.me, w.pal?.on ? w.pal : null, ...(w.crew || []).filter((q) => CREW.shown(w, q)), ...(w.folks || []).filter((f) => f.mood && !f.home && !f.lie)]) { const m = MV.mood(p); if (!m || (p.gag && (p.gag.k === "toy-hammer" || p.gag.t < 0.45))   || (!p.mood && saying(p === w.me ? "me" : "pal"))) continue;   const q = R.posOf(p); SND.feel(p, m.k, { me: p === w.me, near: p === w.me || (seen(q.x, q.y, 0) && Math.hypot(q.x - w.me.x, q.y - w.me.y) < 110) }); const [tx, ty] = PARTS.emote["꼬리끝"], up = p === w.me && w.lift && !w.lift.big ? 19 : 0, sh = p === w.me ? w.show : p.show; const c = PIC["emote-" + m.k], bx = Math.max(ox / D + 2, Math.min(ox / D + VW - c.width - 2, q.x - tx)), by = Math.max(oy / D + (topIn * dpr) / D + 2, q.y - 30 - ty - up - (sh ? 12 : 0) + (m.t < 0.12 ? 2 : 0)); pic(c, bx, by); }
+    if (deco.on) grid(); TOUR.ghost(V); if (!PHOTO?.on()) { GUIDE.mark(V, { x: ox / D, y: oy / D, w: VW, h: VH, top: (topIn + 112) * dpr / D }, CALM?.matches); NOTE.mark(V, { x: ox / D, y: oy / D, w: VW, h: VH, top: (topIn + 112) * dpr / D }, CALM?.matches); }
+    for (const p of PHOTO?.quiet() ? [] : [w.me, w.pal?.on ? w.pal : null, ...(w.crew || []).filter((q) => CREW.shown(w, q)), ...(w.folks || []).filter((f) => f.mood && !f.home && !f.lie)]) { const m = MV.mood(p); if (!m || (p.gag && (p.gag.k === "toy-hammer" || p.gag.t < 0.45))   || (!p.mood && saying(p === w.me ? "me" : "pal"))) continue;   const q = R.posOf(p); SND.feel(p, m.k, { me: p === w.me, near: p === w.me || (seen(q.x, q.y, 0) && Math.hypot(q.x - w.me.x, q.y - w.me.y) < 110) }); const [tx, ty] = PARTS.emote["꼬리끝"], up = p === w.me && w.lift && !w.lift.big ? 19 : 0, sh = p === w.me ? w.show : p.show; const c = PIC["emote-" + m.k], bx = Math.max(ox / D + 2, Math.min(ox / D + VW - c.width - 2, q.x - tx)), by = Math.max(oy / D + (topIn * dpr) / D + 2, q.y - 30 - ty - up - (sh ? 12 : 0) + (m.t < 0.12 ? 2 : 0)); pic(c, bx, by); }
     if (w.fish?.st === "bite" && w.fish.q) pic(ICON.bang, w.me.x - 2, w.me.y - 42 - Math.round(Math.abs(Math.sin(clock * 12)) * 2));
     for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; p.t += dt; if (p.t > 0.9) { pops.splice(i, 1); continue; } if (p.t < 0) continue; const k = Math.min(1, p.t / 0.25), y = p.y - 34 * k - Math.max(0, p.t - 0.55) * 20; g.globalAlpha = Math.min(1, (0.9 - p.t) * 4); pic(ICON[p.it], p.x - ICON[p.it].width / 2, y); g.globalAlpha = 1; }
     ROOM.shade(V, dt);
@@ -5758,12 +6119,12 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   const chime = () => [523, 659, 784].forEach((f, i) => beep(f, 0.1, 0.05, "triangle", f, i * 0.08)), soon = () => { for (const e of w.ev) if (e.k === "cooked" && !e.heard) { e.heard = true; SND.event(e, chime); } };
   function one(e) {
     if (e.k === "crewin") { const p = ACT; if (p?.key) wear1(p); toast(`${who()}${ga(who())} 배를 타고 왔어요`, 2.6); [523, 659, 784].forEach((f, i) => beep(f, 0.12, 0.04, "triangle", f, i * 0.09)); return; } if (e.k === "crewout") { toast(`${who()}${ga(who())} 배를 타고 떠났어요 · 「섬」에서 다시 부를 수 있어요`, 3); return; }
-    { if (!e.crew) { window.IslandRP?.watch(w, e); CHAT.watch(w, e, deco.on); window.IslandMemo.watch(w, e); }   TIPS.event(w, e); window.__islandOuch?.event(e); window.IslandGuide.event(w, e); window.IslandNote.event(w, e); TOUR.event(e); STORE.event(e); MARKET.event(e); FIELD.event(e); GLASS.event(e); OFFICE.event(e); PRESENT.event(e); WEARSHOP.event(e); FEAST.event(e); TOYS.event(e); ROOM.event(e); if (e.k === "indoors" || e.k === "outdoors" || e.k === "room") { cam.ok = false; pathRev = -1; w.gr = (w.gr || 0) + 1; rings.length = pops.length = puffs.length = 0; if (e.k !== "room") { $("tools").replaceChildren(); $("toolTabs").replaceChildren(); deco.kind = ""; } WARE.need(WARE.used()); beep(e.k === "outdoors" ? 392 : 330, 0.1, 0.04, "triangle", e.k === "outdoors" ? 330 : 440); saveNow(); if (e.k === "indoors" && w.pal && !w.pal.on && w.in?.late > 0) toast(`${who()}${end1(who()) ? "은" : "는"} 곧 따라 들어올 거예요`, 2.6); } if (e.k === "nestsite") { toast(e.n > 1 ? `${e.all ? "모두" : window.IslandFit.count(e.n) + " 명이"} 집터를 골랐어요 · ${window.IslandNest.when(w)} 다 돼요` : `${e.name || "상대"}${end1(e.name || "대") ? "이" : "가"} ${e.small ? "작은 " : ""}집터를 골랐어요${e.why ? " · " + e.why : ""} · ${window.IslandNest.when(w)} 다 돼요${e.left?.length ? ` (${e.left.join(" · ")}네는 자리가 없어요)` : ""}`, 3.8); [523, 659].forEach((f, i) => beep(f, 0.13, 0.045, "triangle", f, i * 0.1, "built")); saveNow(); }
+    { if (!e.crew) { window.IslandRP?.watch(w, e); CHAT.watch(w, e, deco.on); window.IslandMemo.watch(w, e); }   TIPS.event(w, e); window.__islandOuch?.event(e); window.IslandGuide.event(w, e); window.IslandNote.event(w, e); TOUR.event(e); STORE.event(e); MARKET.event(e); FIELD.event(e); GLASS.event(e); OFFICE.event(e); PRESENT.event(e); GAB.event(e); WEARSHOP.event(e); FEAST.event(e); TOYS.event(e); ROOM.event(e); if (e.k === "indoors" || e.k === "outdoors" || e.k === "room") { cam.ok = false; pathRev = -1; w.gr = (w.gr || 0) + 1; rings.length = pops.length = puffs.length = 0; if (e.k !== "room") { $("tools").replaceChildren(); $("toolTabs").replaceChildren(); deco.kind = ""; } WARE.need(WARE.used()); beep(e.k === "outdoors" ? 392 : 330, 0.1, 0.04, "triangle", e.k === "outdoors" ? 330 : 440); saveNow(); if (e.k === "indoors" && w.pal && !w.pal.on && w.in?.late > 0) toast(`${who()}${end1(who()) ? "은" : "는"} 곧 따라 들어올 거예요`, 2.6); } if (e.k === "nestsite") { toast(e.n > 1 ? `${e.all ? "모두" : window.IslandFit.count(e.n) + " 명이"} 집터를 골랐어요 · ${window.IslandNest.when(w)} 다 돼요` : `${e.name || "상대"}${end1(e.name || "대") ? "이" : "가"} ${e.small ? "작은 " : ""}집터를 골랐어요${e.why ? " · " + e.why : ""} · ${window.IslandNest.when(w)} 다 돼요${e.left?.length ? ` (${e.left.join(" · ")}네는 자리가 없어요)` : ""}`, 3.8); [523, 659].forEach((f, i) => beep(f, 0.13, 0.045, "triangle", f, i * 0.1, "built")); saveNow(); }
       if (e.k === "nestdone") { toast(`${e.names.join(" · ")}네 집이 다 지어졌어요! 놀러 가 봐요`, 3.8); [523, 659, 784].forEach((f, i) => beep(f, 0.14, 0.05, "triangle", f, i * 0.09, "built")); saveNow(); }
       if (e.k === "nestfull") { nestAsk = e.names; saveNow(); }
       if ((e.k === "indoors" && w.hosted) || e.k === "outdoors") wear();
       if (e.k === "wide") { dress(); cam.ok = false; pathRev = -1; w.gr = (w.gr || 0) + 1; rings.length = pops.length = 0; [392, 523, 659, 784, 1047].forEach((f, i) => beep(f, 0.16, 0.05, "triangle", f, i * 0.11)); for (let i = 0; i < 28; i++) { const a = i * 0.2244, q = { x: R.ISLE.x + Math.cos(a) * R.ISLE.rx * 0.9, y: R.ISLE.y + Math.sin(a) * R.ISLE.ry * 0.9 }; puffs.push({ x: q.x, y: q.y, a, r: 4 + (i % 3), t: -(i % 7) * 0.08 }); } for (let i = 0; i < 12; i++) puffs.push({ x: w.me.x, y: w.me.y - 14, a: i * 0.5236, r: 4 + (i % 3), t: 0 }); MV.cheer(w, true); toast(e.dock === "old" ? "섬이 넓어졌어요! 비행장은 빈 바닷가가 없어 그 자리에 뒀어요 · 동사무소에서 옮길 수 있어요" : e.dock === "moved" ? "섬이 넓어졌어요! 선착장과 비행장은 새 바닷가로 옮겼어요" : "섬이 넓어졌어요!", 4.2); }
-      if (e.k === "isle") { beep(150, 0.12, 0.08, "square", 80, 0, "stamp"); [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 0.05, "triangle", f, 0.2 + i * 0.09)); for (let i = 0; i < 12; i++) puffs.push({ x: w.me.x, y: w.me.y - 14, a: i * 0.5236, r: 4 + (i % 3), t: 0 }); MV.cheer(w, true); saveNow(); } if (e.k === "closing") toast("단잠 · 「이제 문 닫을 시간… 천천히 보고 가요」", 3.4); if (e.k === "indoors" && e.at === "villa") { const n = window.IslandFolk.info(w, e.id)?.name || "주민"; ROOM.warm(null, e.id); toast(window.IslandLodge.asleep(w, e.id) ? `${n}${ga(n)} 자고 있어요. 조용조용…` : `${n}의 집에 놀러 왔어요`, 2.4); } if (e.k === "greet") { const n = window.IslandFolk.info(w, e.id)?.name || "주민"; toast(`${n} · 「${e.say}」`, 3.2); beep(e.nap ? 330 : 587, 0.1, 0.04, "sine", e.nap ? 294 : 740); } if (e.k === "indoors" && e.at === "pal") { toast(`${who()}의 집에 놀러 왔어요`, 2.2); MV.emote(w, "note", "pal"); } if (e.k === "palbuy") { const n = R.ITEMS[e.it].name; toast(`${who()}${ga(who())} 번 조가비로 집에 ${n}${josa(n)} 새로 들였어요`, 3.4); [659, 880].forEach((f, i) => beep(f, 0.12, 0.04, "sine", f, i * 0.08)); saveNow(); } if (e.k === "palin") { MV.emote(w, "note", "pal"); beep(660, 0.08, 0.04, "triangle", 880); } if (e.k === "shake") doing(e.by === "char" ? "pal" : "me", "shake"); else if (e.k === "plant" || e.k === "water") doing(e.by === "char" ? "pal" : "me", e.k, e.x * 16 + 8); else if (e.k === "pick" || e.k === "got") doing("me", "grab"); else if (e.k === "palgot") doing("pal", "grab");
+      if (e.k === "isle") { beep(150, 0.12, 0.08, "square", 80, 0, "stamp"); [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.14, 0.05, "triangle", f, 0.2 + i * 0.09)); for (let i = 0; i < 12; i++) puffs.push({ x: w.me.x, y: w.me.y - 14, a: i * 0.5236, r: 4 + (i % 3), t: 0 }); MV.cheer(w, true); saveNow(); } if (e.k === "closing") toast("단잠 · 「문 닫을 시간인데… 하암, 보던 건 마저 보고 가요.」", 3.4); if (e.k === "indoors" && e.at === "villa") { const n = window.IslandFolk.info(w, e.id)?.name || "주민"; ROOM.warm(null, e.id); toast(window.IslandLodge.asleep(w, e.id) ? `${n}${ga(n)} 자고 있어요. 조용조용…` : `${n}의 집에 놀러 왔어요`, 2.4); } if (e.k === "greet") { const n = window.IslandFolk.info(w, e.id)?.name || "주민"; toast(`${n} · 「${e.say}」`, 3.2); beep(e.nap ? 330 : 587, 0.1, 0.04, "sine", e.nap ? 294 : 740); } if (e.k === "indoors" && e.at === "pal") { toast(`${who()}의 집에 놀러 왔어요`, 2.2); MV.emote(w, "note", "pal"); } if (e.k === "palbuy") { const n = R.ITEMS[e.it].name; toast(`${who()}${ga(who())} 번 조가비로 집에 ${n}${josa(n)} 새로 들였어요`, 3.4); [659, 880].forEach((f, i) => beep(f, 0.12, 0.04, "sine", f, i * 0.08)); saveNow(); } if (e.k === "palin") { MV.emote(w, "note", "pal"); beep(660, 0.08, 0.04, "triangle", 880); } if (e.k === "shake") doing(e.by === "char" ? "pal" : "me", "shake"); else if (e.k === "plant" || e.k === "water") doing(e.by === "char" ? "pal" : "me", e.k, e.x * 16 + 8); else if (e.k === "pick" || e.k === "got") doing("me", "grab"); else if (e.k === "palgot") doing("pal", "grab");
       if (e.k === "pal" && (e.act === "bug" || e.got)) { toast(`${who()}${ga(who())} ${e.act === "bug" ? (NAMES[e.it] || "벌레") + josa(NAMES[e.it] || "벌레") + " 잡아" : e.act === "chop" ? `나무 재료 ${e.n}개를 모아` : `돌 재료 ${e.n}개를 캐`} 줬어요`, 2.4); if (e.act === "bug") [784, 1047].forEach((f, i) => beep(f, 0.1, 0.04, "sine", f, i * 0.07)); }
       if (e.k === "soil") { for (let i = 0; i < 7; i++) puffs.push({ x: e.x, y: e.y - 2, a: 3.3 + i * 0.45, r: 3 + (i % 2), c: "150,118,88" }); beep(150, 0.12, 0.05, "triangle", 90); } else if (e.k === "uproot") { beep(300, 0.1, 0.05, "triangle", 480); if (!w.rest.tips?.dig) { w.rest.tips = { ...w.rest.tips, dig: 1 }; toast("심을 곳으로 걸어가서 「심기」를 눌러요", 3); } } else if (e.k === "replant") { doing("me", "plant", e.x * 16 + 8); for (let i = 0; i < 6; i++) puffs.push({ x: e.x * 16 + 8, y: e.y * 16 + 13, a: i * 1.05, r: 3, c: "150,118,88" }); [392, 523].forEach((f, i) => beep(f, 0.1, 0.05, "triangle", f, i * 0.07)); }
       if (e.k === "craft") MAKE.open(e.it); else if (e.k === "tok") { if (e.far < RECIPE.N.hear) beep(230, 0.06, 0.055 * (1 - e.far / RECIPE.N.hear) + 0.008, "square", 130); } else if (e.k === "tokend") { for (let i = 0; i < 8; i++) puffs.push({ x: e.x, y: e.y - 14, a: i * 0.785, r: 3 + (i % 3), t: 0 }); } else if (e.k === "bang") { saveNow(); toast(window.IslandFlaunt.gave(w, e), 4); if (e.it) [659, 784, 988].forEach((f, i) => beep(f, 0.13, 0.05, "triangle", f, i * 0.09)); } else if (e.k === "learn" && e.by !== "folk") { saveNow(); const n = window.IslandCraft.MADE[e.it].name; if (e.by === "pal") MV.emote(w, "idea", "pal"); toast(e.by === "pal" ? `${who()}${ga(who())} 떠올렸어요! 「${n}」 만드는 법` : `${e.by === "jar" ? "유리병" : "별 주머니"}에서 레시피가 나왔어요 · 「${n}」`, 4); [659, 784, 988].forEach((f, i) => beep(f, 0.13, 0.05, "triangle", f, i * 0.09)); } else if (e.k === "sky") { beep(1175, 0.16, 0.03, "sine", 1568); if (e.first) toast("별 주머니가 떠가요 · 가까이 가서 새총으로 맞혀 봐요", 3.4); } else if (e.k === "shot") beep(520, 0.09, 0.05, "triangle", 260); else if (e.k === "hit") { for (let i = 0; i < 10; i++) puffs.push({ x: e.x, y: e.y, a: i * 0.628, r: 3 + (i % 3), t: 0 }); [988, 1319].forEach((f, i) => beep(f, 0.12, 0.05, "triangle", f, i * 0.07)); MV.cheer(w); } else if (e.k === "whiff") toast("빗나갔어요 · 조금 더 가까이 가 봐요"); else if (e.k === "cook") STOVE.open(e.it); else if (e.k === "cooked") { if (!e.heard) chime(); } else if (e.k === "ate" || e.k === "fed" || e.k === "share") { for (let i = 0; i < 4; i++) beep(260 + (i % 2) * 40, 0.05, 0.035, "square", 180, 1 + i * 0.3); saveNow(); } else if (e.k === "pour") { doing(e.by, "water", e.x); [900, 760, 640].forEach((f, i) => beep(f, 0.07, 0.03, "sine", f * 0.8, 0.25 + i * 0.07)); } else if (e.k === "prank") { if (e.it === "toy-hammer") { beep(620, 0.07, 0.07, "square", 1240); beep(1240, 0.09, 0.05, "square", 700, 0.07); } else if (e.it === "slingshot") beep(880, 0.08, 0.06, "triangle", 440); else if (e.it === "net") beep(300, 0.12, 0.05, "sine", 160); if (e.re === "sulk") { beep(330, 0.14, 0.05, "triangle", 260, 0.35); toast(`${e.who === "pal" ? who() + ga(who()) : (window.IslandFolk.info(w, e.who)?.name || "주민") + ga(window.IslandFolk.info(w, e.who)?.name || "주민")} 삐졌어요 · 조금 지나면 풀려요`, 2.6); } } else if (e.k === "knock") { rings.push({ x: e.x, y: e.y, t: 0.35 }); beep(210, 0.06, 0.07, "square", 120); } else if (e.k === "made") { saveNow(); MV.cheer(w, e.first); [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.13, 0.05, "triangle", f, i * 0.08)); MAKE.done(e.it, e.first); } else if (e.k === "bench") toast("재료가 생겼어요 · 꾸미기의 가구에 있는 작업대를 놓으면 가구를 만들 수 있어요", 4); else if (e.k === "nodrop") { toast(e.why); beep(170, 0.1, 0.04, "triangle", 130); } else if (e.k === "grab") beep(300, 0.1, 0.05, "triangle", 420); else if (e.k === "moved") beep(330, 0.1, 0.05, "triangle", 220); else if (e.k === "back") toast("가구를 처음 자리로 돌려놓았어요");
@@ -5784,7 +6145,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   const under = (y) => { const e = $("guide"); return !e.hidden && y > e.offsetTop - 2 && y - 24 < e.offsetTop + e.offsetHeight; };
   function tokTag() { const e = $("tok"), b = w.bang, still = CALM?.matches, S = RECIPE.N, on = !!b && !R.away(w) && !(b.bye > 0) && !deco.on && $("sheet").hidden && (still || (RECIPE.busy(b) && b.t % (S.beat * S.hits + S.rest) % S.beat >= S.up)) && seen(b.x, b.y, 10) && !under(Y(b.me.y - 44) / dpr); show(e, on); if (on) { put(e, still ? "뚝딱뚝딱" : ["뚝", "딱", "뚝딱!"][Math.floor((b.t % (S.beat * S.hits + S.rest)) / S.beat)]); e.style.transform = `translate(${Math.round(X(b.me.x + 13) / dpr)}px,${Math.round(Y(b.me.y - 24) / dpr)}px) translate(0,-100%)`; } }
   const tagY = () => { const q = R.posOf(w.pal); return HOLD && w.crew?.length ? Y(q.y + 4) / dpr + 21 : Y(q.y - 33) / dpr; };
-  function labels() { signTag(); FIELD.tag(); whoTag(); tokTag(); { const t = $("tag"), on = !!w.pal?.on && !!w.pal.name && !w.pal.sit   && !w.pal.task?.tool   && (crowded() && aimedAt(w.pal)   || !MV.mood(w.pal) && !(MV.mood(w.me) && Math.abs(w.me.x - w.pal.x) < 48 && Math.abs(w.me.y - w.pal.y) < 26))   && (!saying("pal") || (!!HOLD && !!w.crew?.length && (crowded() ? aimedAt(w.pal) : !AIM()))) && !under(Y(R.posOf(w.pal).y - 33) / dpr) && (!w.crew?.length || aimedAt(w.pal) || Math.hypot(w.pal.x - w.me.x, w.pal.y - w.me.y) < TAGFAR);   t.classList.toggle("on", !!w.crew?.length && aimedAt(w.pal));   show(t, on); if (on) { put(t, w.pal.name); t.style.transform = `translate(${Math.round(X(R.posOf(w.pal).x) / dpr)}px,${Math.round(tagY())}px) translate(-50%,-100%)`; const lid = lidded(X(R.posOf(w.pal).x) / dpr - t.offsetWidth / 2, tagY() - 19, t.offsetWidth) ? "hidden" : ""; if (t.style.visibility !== lid) t.style.visibility = lid; } crewTags(on ? { x: X(R.posOf(w.pal).x) / dpr, y: tagY(), w: t.offsetWidth } : null); nestTags(); } }
+  function labels() { signTag(); FIELD.tag(); whoTag(); tokTag(); { const t = $("tag"), on = !!w.pal?.on && !!w.pal.name && !w.pal.sit   && !w.pal.task?.tool   && (crowded() && aimedAt(w.pal)   || !MV.mood(w.pal) && !(MV.mood(w.me) && Math.abs(w.me.x - w.pal.x) < 48 && Math.abs(w.me.y - w.pal.y) < 26))   && (!saying("pal") || (!!HOLD && !!w.crew?.length && (crowded() ? aimedAt(w.pal) : !AIM()))) && !under(Y(R.posOf(w.pal).y - 33) / dpr) && (!w.crew?.length || aimedAt(w.pal) || Math.hypot(w.pal.x - w.me.x, w.pal.y - w.me.y) < TAGFAR);   t.classList.toggle("on", !!w.crew?.length && aimedAt(w.pal));   show(t, on); if (on) { put(t, w.pal.name); t.style.transform = `translate(${Math.round(X(R.posOf(w.pal).x) / dpr)}px,${Math.round(tagY())}px) translate(-50%,-100%)`; const lid = lidded(X(R.posOf(w.pal).x) / dpr - t.offsetWidth / 2, tagY() - 19, t.offsetWidth) || laid(X(R.posOf(w.pal).x) / dpr - t.offsetWidth / 2, tagY() - 19, t.offsetWidth) ? "hidden" : ""; SHY = !lid && laid(X(R.posOf(w.pal).x) / dpr - t.offsetWidth / 2, tagY() - 19, t.offsetWidth, 1)  ; if (t.style.visibility !== lid) t.style.visibility = lid; if (t.style.opacity !== (SHY ? "0" : "")) t.style.opacity = SHY ? "0" : ""; } crewTags(on ? { x: X(R.posOf(w.pal).x) / dpr, y: tagY(), w: t.offsetWidth } : null); nestTags(); } }
   const HTAG = []; let TAGB = [];   function nestTags() {
     const NS = window.IslandNest, on = !!w.crew && !R.away(w) && !TOUR.flying && NS.any(w), f = CREW.first(w), k = D / dpr, L = !on ? [] : [...R.HOUSES.map((h) => ({ id: h.id, x: h.x + 2, y: h.y, top: 78, eave: 50, t: h.who === "me" ? "내 집" : `${f?.name || "상대"}네 집`, dim: h.who !== "me" && !!w.lead })), ...(w.lots || []).filter((l) => l.k === "nest").map((l) => { const st = NS.state(w, l.cid), n = NS.name(w, l.cid); return { id: l.id, x: l.small ? l.x : l.x + 2, y: l.y, top: st === "site" ? 36 : l.small ? 52 : 78, eave: st === "site" ? 24 : l.small ? 34 : 50, t: st === "site" ? `${n}네 집터` : st === "sent" ? `${n}네 집 · 비어 있어요` : `${n}네 집`, dim: st !== "home" && st !== "site" }; })].filter((o) => seen(o.x, o.y, 60));
     while (HTAG.length < L.length) { const e = document.createElement("div"); e.className = "hplate"; e.setAttribute("aria-hidden", "true"); $("tag").before(e); HTAG.push(e); }
@@ -5795,19 +6156,20 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
       e.slot = best; put1.push(box1(best)); e.style.transform = `translate(${Math.round(cx)}px,${Math.round(at[best])}px) translate(-50%,0)`; });
   }
   let LID = null;   const lidded = (x, y, wd) => !!HOLD && !!LID && x < LID.x + LID.w + 1 && x + wd + 1 > LID.x && y < LID.y + LID.h + 1 && y + 20 > LID.y;
+  let SHY = false, LIDS = [];   const laid = (x, y, wd, dot = 0  ) => LIDS.some((r) => !!r.dot === !!dot && x < r.x + r.w && x + wd > r.x && y < r.y + r.h && y + 20 > r.y);
   const CTAG = [], TAGFAR = 64;   function crewTags(first) {
-    const k = D / dpr, near = (p) => aimedAt(p) || Math.hypot(p.x - w.me.x, p.y - w.me.y) < TAGFAR, man = [w.me, w.pal?.on && !R.away(w) ? w.pal : null, ...(w.crew || []).filter((p) => CREW.shown(w, p))].filter(Boolean), body = (p) => { const q = R.posOf(p); return { p, x: X(q.x) / dpr - 9 * k, y: Y(q.y - 28) / dpr, w: 18 * k, h: 28 * k }; }, B = [...man.map(body), ...(w.crew || []).filter((p) => CREW.shown(w, p) && CREW.bagged(w, p) && !p.moving && !p.sit).map((p) => ({ p: null, x: X(p.x + 8) / dpr, y: Y(p.y - 16) / dpr, w: 18 * k, h: 16 * k }))];
+    const k = D / dpr, near = (p) => aimedAt(p) || Math.hypot(p.x - w.me.x, p.y - w.me.y) < TAGFAR, man = [w.me, w.pal?.on ? w.pal : null, ...(w.crew || []).filter((p) => CREW.shown(w, p))].filter(Boolean), body = (p) => { const q = R.posOf(p); return { p, x: X(q.x) / dpr - 9 * k, y: Y(q.y - 28) / dpr, w: 18 * k, h: 28 * k }; }, B = [...man.map(body), ...(w.crew || []).filter((p) => CREW.shown(w, p) && CREW.bagged(w, p) && !p.moving && !p.sit).map((p) => ({ p: null, x: X(p.x + 8) / dpr, y: Y(p.y - 16) / dpr, w: 18 * k, h: 16 * k }))];
     const L = (w.crew || []).filter((p) => p.name && !p.sit   && CREW.shown(w, p) && near(p) && !p.task?.tool && (crowded() && aimedAt(p) || !MV.mood(p) && !(MV.mood(w.me) && Math.abs(w.me.x - p.x) < 48 && Math.abs(w.me.y - p.y) < 26))   && !saying(p.key)).map((p) => ({ p, x: X(p.x) / dpr, y: Y(p.y - 33) / dpr, low: Y(p.y + 3) / dpr })).filter((o) => o.x > -30 && o.x < innerWidth + 30 && o.y > 0 && o.y < innerHeight + 40 && !under(o.y)).sort((a, b) => a.y - b.y);
     while (CTAG.length < L.length) { const e = document.createElement("div"); e.className = "ctag"; e.setAttribute("aria-hidden", "true"); $("tag").after(e); CTAG.push(e); } const HT = 19, put = TAGB = first ? [{ x: first.x - first.w / 2, y: first.y - HT, w: first.w, h: HT }] : [], hit = (x, y, wd, r) => x < r.x + r.w + 2 && x + wd + 2 > r.x && y < r.y + r.h + 1 && y + HT + 1 > r.y;
     CTAG.forEach((e, i) => { const o = L[i]; show(e, !!o); if (!o) { e.classList.remove("lid"); return; } if (e.textContent !== o.p.name) { e.textContent = o.p.name; e.wide = 0; } e.classList.toggle("on", aimedAt(o.p)); const wd = (e.wide ||= e.offsetWidth || 40), x = o.x - wd / 2, free = (y) => !put.some((r) => hit(x, y, wd, r)) && !B.some((r) => r.p !== o.p && hit(x, y, wd, r));
-      let y = HOLD && aimedAt(o.p) && free(o.low) ? o.low   : o.y - HT; if (!free(y) || lidded(x, y, wd)) { if (free(o.low) && !lidded(x, o.low, wd)) y = o.low;   else for (let n = 0; n < 10 && !free(y); n++) y -= 7; } const lid = lidded(x, y, wd); e.classList.toggle("lid", lid); if (lid) { show(e, false); return; } put.push({ x, y, w: wd, h: HT }); TAGB = put; e.style.transform = `translate(${Math.round(o.x)}px,${Math.round(y + HT)}px) translate(-50%,-100%)`; });
+      let y = HOLD && aimedAt(o.p) && free(o.low) ? o.low   : o.y - HT; if (!free(y) || lidded(x, y, wd)) { if (free(o.low) && !lidded(x, o.low, wd)) y = o.low;   else for (let n = 0; n < 10 && !free(y); n++) y -= 7; } const lid = lidded(x, y, wd) || laid(x, y, wd); e.classList.toggle("lid", lid); if (lid) { show(e, false); return; } put.push({ x, y, w: wd, h: HT }); TAGB = put; { const o0 = laid(x, y, wd, 1) ? "0" : ""; if (e.style.opacity !== o0) e.style.opacity = o0; } e.style.transform = `translate(${Math.round(o.x)}px,${Math.round(y + HT)}px) translate(-50%,-100%)`; });
   }
   const napSay = () => { const s = w.me.sit, L = s && R.ITEMS[s.it.k].lie; return L && !L.only && L.at[s.i] ? (s.lie ? "앉기" : "눕기") : ""; };
   let gfNow = null, warmed = ""; const end1 = (n) => { const c = n.charCodeAt(n.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
   function hud(dt) {
     const h = R.hourOf(w.t), hh = Math.floor(h), part = hh < 5 ? "새벽" : hh < 11 ? "아침" : hh < 17 ? "낮" : hh < 20 ? "저녁" : "밤"; { const on = R.real(w); if (app.classList.contains("real") !== on) app.classList.toggle("real", on); } if (R.real(w)) { const [a, b] = window.IslandClockUI.head(w); put($("dayN"), a); put($("hour"), b); } else { put($("dayN"), `${R.today(w)}일째`); put($("hour"), `${part} ${hh % 12 || 12}시`); } { const no = !!w.trip || window.IslandHome.guest(w), e = $("decoBtn"); if (e.classList.contains("dim") !== no) e.classList.toggle("dim", no); }
     { const off = deco.on || !!w.tour || !!shell.kb || LOCK; show($("belt"), !off); if (!off) BAR.refresh(); else BAR.fold(); if (off || !$("sheet").hidden) foodBox(false); }
-    const open = !$("sheet").hidden || deco.on, a = open || TOUR.lot ? null : BRAG.action() || FIELD.held() || R.action(w),   pre = (a?.k === "enter" || a?.k === "visit" || a?.k === "inside" || a?.k === "lodge" || a?.k === "nest") && warmed !== a.k + (a.at || a.id || "") && (warmed = a.k + (a.at || a.id || ""), a.k === "nest" ? ROOM.warm(window.IslandDen.peek(w, a.id)) : a.k === "lodge" ? ROOM.warm(null, a.id) : a.at ? WARE.need(window.IslandInside.art(w, a.at)) : ROOM.warm(a.k === "visit" && w.pal?.on ? window.IslandDen.room(w) : null)), mv = open || TOUR.lot || w.trip ? null : MV.movable(w); { const nap = open ? "" : napSay(); const gv = open || nap ? null : COOK.who(w); gvNow = gv; const lid = open || nap || gv || TOUR.lot ? null : FIELD.lidHeld() || window.IslandGlass.chip(w);   gfNow = open || nap || gv || lid || TOUR.lot ? null : PRESENT.chip(!!mv);   show($("moveBtn"), !!mv || !!nap || !!gv || !!lid || !!gfNow); if (mv || nap || gv || lid || gfNow) put($("moveBtn"), nap || gv?.say || lid?.say || gfNow?.say || mv.say); } show(btn, !!a || (!open && !TOUR.lot && !!w.tool && w.tool.job !== "make" && !btn.hidden));   if (a) { actSay(a); btn.classList.toggle("hot", w.fish?.st === "bite"); } TARGET = !w.crew?.length || open ? null : HOLD && (AIM() || w.pal?.on) ? AIM() || w.pal   : a?.k === "hi" ? (a.id ? manOf(a.id) : w.pal) : a?.k === "prank" || gvNow ? [{ id: "pal", p: w.pal }, ...w.crew.map((p) => ({ id: p.id, p }))].find((c) => c.id === (a?.k === "prank" ? a.id : gvNow.id))?.p || null : null;
+    const open = !$("sheet").hidden || deco.on || GAB.on(), a = open || TOUR.lot ? null : BRAG.action() || FIELD.held() || R.action(w),   pre = (a?.k === "enter" || a?.k === "visit" || a?.k === "inside" || a?.k === "lodge" || a?.k === "nest") && warmed !== a.k + (a.at || a.id || "") && (warmed = a.k + (a.at || a.id || ""), a.k === "nest" ? ROOM.warm(window.IslandDen.peek(w, a.id)) : a.k === "lodge" ? ROOM.warm(null, a.id) : a.at ? WARE.need(window.IslandInside.art(w, a.at)) : ROOM.warm(a.k === "visit" && w.pal?.on ? window.IslandDen.room(w) : null)), mv = open || TOUR.lot || w.trip ? null : MV.movable(w); { const nap = open ? "" : napSay(); const gv = open || nap ? null : COOK.who(w); gvNow = gv; const lid = open || nap || gv || TOUR.lot ? null : FIELD.lidHeld() || window.IslandGlass.chip(w);   gfNow = open || nap || gv || lid || TOUR.lot ? null : PRESENT.chip(!!mv);   show($("moveBtn"), !!mv || !!nap || !!gv || !!lid || !!gfNow); if (mv || nap || gv || lid || gfNow) put($("moveBtn"), nap || gv?.say || lid?.say || gfNow?.say || mv.say); } show(btn, !!a || (!open && !TOUR.lot && !!w.tool && w.tool.job !== "make" && !btn.hidden));   if (a) { actSay(a); btn.classList.toggle("hot", w.fish?.st === "bite"); } TARGET = !w.crew?.length || open ? null : HOLD && (AIM() || w.pal?.on) ? AIM() || w.pal   : a?.k === "hi" ? (a.id ? manOf(a.id) : w.pal) : a?.k === "prank" || gvNow ? [{ id: "pal", p: w.pal }, ...w.crew.map((p) => ({ id: p.id, p }))].find((c) => c.id === (a?.k === "prank" ? a.id : gvNow.id))?.p || null : null;
     const seeds = Object.keys(R.FLOWERS).filter((k) => w.bag["s_" + k] > 0); if (seeds.length && !seeds.includes(w.seed)) w.seed = seeds[0]; const ps = a?.k === "plant"; show(seedB, ps);
     if (ps) { const n = `${w.bag["s_" + w.seed]}`; if (seedB.dataset.k !== w.seed) { seedB.dataset.k = w.seed; const c = seedB.querySelector("canvas").getContext("2d"); c.clearRect(0, 0, 16, 16); c.drawImage(ICON["f_" + w.seed], 0, 0); seedB.setAttribute("aria-label", `씨앗 바꾸기: ${R.FLOWERS[w.seed]}`); } put(seedB.querySelector("span"), "× " + n); }
     const f = w.fish?.st === "fight" ? w.fish : null; show($("fight"), !!f); if (f) { $("fight").classList.toggle("mad", f.mad); put($("fightSay"), f.mad ? "버둥거려요! 손을 떼요" : "꾹 눌러 감아요"); $("fight").querySelector(".go u").style.transform = `scaleX(${f.prog.toFixed(3)})`; $("fight").querySelector(".pull u").style.transform = `scaleX(${f.pull.toFixed(3)})`; }
@@ -5822,11 +6184,11 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   let pen = null; cv.addEventListener("pointerdown", (e) => { picShut(); if (TOUR.flying) { TOUR.skip(); return; } if (deco.on || TOUR.lot) { const r = stick.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); if (d > 70 || (deco.on && small.matches && !slim())  ) { e.preventDefault(); wake(); if (pen === null) { pen = e.pointerId; try { cv.setPointerCapture(pen); } catch {   } paintAt(e, true); } return; } } if (pid !== null) return; e.preventDefault(); wake(); pid = e.pointerId; try { cv.setPointerCapture(pid); } catch {   } const r = stick.getBoundingClientRect(); c0 = { x: e.clientX, y: e.clientY }; stick.style.transform = `translate(${Math.round(e.clientX - r.left - r.width / 2)}px,${Math.round(e.clientY - r.top - r.height / 2)}px)`; stick.classList.add("on"); });
   cv.addEventListener("pointermove", (e) => { if (e.pointerId === pen) { paintAt(e, false); return; } if (e.pointerId !== pid) return; let dx = e.clientX - c0.x, dy = e.clientY - c0.y; const n = Math.hypot(dx, dy); if (n > REACH) { dx *= REACH / n; dy *= REACH / n; } input.x = dx / REACH; input.y = dy / REACH; knob.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`; });
   for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) cv.addEventListener(n, (e) => { if (e.pointerId === pen) pen = null; if (e.pointerId === pid) { if (n === "pointerup" && c0 && Math.hypot(e.clientX - c0.x, e.clientY - c0.y) < 7) { if (deco.on && w.in && onWall()) { paintAt(e, true); drop(); return; }   const r = cv.getBoundingClientRect(), sk = w.sky, tx = ((e.clientX - r.left) * dpr + ox) / D, ty = ((e.clientY - r.top) * dpr + oy) / D; if (sk && !deco.on && Math.abs(tx - sk.x) < 24 && Math.abs(ty - sk.y + window.IslandCraft.N.sky.high + 15) < 24) {   if (!window.IslandCraft.shoot(w) && !w.tool) toast(window.IslandCraft.aim(w) ? "지금은 쏠 수 없어요" : "조금 더 가까이 가야 닿아요"); drop(); return; } const nb = !deco.on && (w.bugs || []).find((b) => !b.st && Math.abs(tx - b.x) < 13 && Math.abs(ty - b.y + 5 + b.h) < 13); if (nb) {   if (!BUGS.swing(w, nb) && !w.tool) toast(BUGS.aim(w) === nb ? "지금은 잡을 수 없어요" : "살금살금 더 다가가 봐요"); drop(); return; } const p = TOWN.who(w, { x: ((e.clientX - r.left) * dpr + ox) / D, y: ((e.clientY - r.top) * dpr + oy) / D }); if (p) { tapped = { id: p.id, t: 2.5 }; window.IslandLooks.meet(w, p.id, p.name || window.IslandFolk.info(w, p.id)?.name || ""); } } drop(); } });
-  const down = () => { wake(); if (w.fish) R.press(w, true); else if (!BRAG.act()) FIELD.hold(R.act(w) === "farm"); btn.classList.add("down"); }, up = () => { R.press(w, false); FIELD.hold(false); btn.classList.remove("down"); };
+  const down = () => { wake(); if (GAB.on()) return; if (w.fish) R.press(w, true); else if (!BRAG.act()) FIELD.hold(R.act(w) === "farm"); btn.classList.add("down"); }, up = () => { R.press(w, false); FIELD.hold(false); btn.classList.remove("down"); };
   addEventListener("contextmenu", (e) => e.preventDefault());
   btn.addEventListener("pointerdown", (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch {   } down(); }); for (const n of ["pointerup", "pointercancel"]) btn.addEventListener(n, up); btn.addEventListener("click", (e) => { if (e.detail === 0) { down(); up(); } });
   {   let took = false; const b = $("moveBtn"), lid = () => (napSay() || COOK.who(w) ? null : window.IslandGlass.chip(w)), go = () => { const a = lid(); if (!a) return false; window.IslandGlass.act(w, a); FIELD.lidOn(a); return true; }; b.addEventListener("pointerdown", () => { wake(); took = go(); }); for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) addEventListener(n, () => FIELD.lidOn(null)); b.addEventListener("click", (e) => { if (took || go()) { took = false; e.stopImmediatePropagation(); if (!e.detail) FIELD.lidOn(null); } }); }
-  $("moveBtn").addEventListener("click", () => { wake(); if (!napSay() && COOK.who(w)) { const why = COOK.give(w); if (why) toast(why); return; } if (napSay()) { R.lie(w, w.me, !w.me.sit.lie); return; } if (gfNow) { PRESENT.open(gfNow.id); return; } const why = MV.grab(w); if (why) toast(why); });
+  $("moveBtn").addEventListener("click", () => { wake(); if (!napSay() && COOK.who(w)) { const why = COOK.give(w); if (why) toast(why); return; } if (napSay()) { R.lie(w, w.me, !w.me.sit.lie); return; } if (gfNow) { if (gfNow.twice) GAB.enough(gfNow.id); else PRESENT.open(gfNow.id); return; } const why = MV.grab(w); if (why) toast(why); });
   function emoBox(on) { const e = $("emoBox"); if (on && !e.children.length) e.append(...MV.PICK.map((k) => { const d = MV.EMOTE[k], b = document.createElement("button"), c = document.createElement("canvas"); b.type = "button"; b.dataset.k = k; b.setAttribute("aria-label", d.name); b.title = d.name; c.width = 19; c.height = 20; b.append(c, H("span", { textContent: d.name })); b.addEventListener("click", () => { MV.emote(w, k); emoBox(false); if (small.matches) toast(d.name, 1.2);   }); return b; })); if (on) for (const b of e.children) { const q = b.firstElementChild.getContext("2d"); q.clearRect(0, 0, 19, 20); q.drawImage(PIC["emote-" + b.dataset.k], 0, 0); } e.hidden = !on; app.classList.toggle("pick", on); $("emoBtn").setAttribute("aria-expanded", String(on)); }
   $("emoBtn").addEventListener("click", () => { wake(); GUIDE.felt(); TIPS.saw(w, "emote"); emoBox($("emoBox").hidden); }); cv.addEventListener("pointerdown", () => { if (!$("emoBox").hidden) emoBox(false); });
   seedB.addEventListener("click", () => { const L = Object.keys(R.FLOWERS).filter((k) => w.bag["s_" + k] > 0); w.seed = L[(L.indexOf(w.seed) + 1) % L.length] || w.seed; save(); });
@@ -5864,7 +6226,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   const FEAST = window.IslandFeastUI.make({ w, H, sheet, shut, toast, save: () => save(), dress: () => dress(), wear: () => wear(), calm: () => !!CALM?.matches, beep, sfx: (n) => SND.play(n), face: () => clerk(), sky: (k) => TOWN?.PIC[k], sheetOf: (id) => TOWN?.sheet(id), turn: (ms) => CLOCK.begin(ms ?? window.IslandClock.phone()), host, app, el: $("ny"), sheetAt: (id) => TOWN?.sheet(id), fx: (n, v) => SND.play(n, v), mood: (p, k) => { if (p) p.mood = { k, t: 0 }; }, bar: () => ($("hud").getBoundingClientRect().bottom - cv.getBoundingClientRect().top) * dpr / D, small: () => VH < 230, icon: (id) => ICON[id], part: (k) => PIC[k], ware: (k) => WARE.still(LIT[k + "-on"] ? k + "-on" : k), need: (L) => WARE.need(L), lit: (k) => LIT[k], pop: (it, p) => { const k = ICON[it] ? it : "m_" + it; if (ICON[k]) pops.push({ it: k, x: p.x, y: p.y, t: 0 }); }, burst: (x, y) => { for (let i = 0; i < 10; i++) puffs.push({ x, y, a: i * 0.628, r: 3 + (i % 3), t: 0 }); }, cheer: () => { for (const p of [w.me, w.pal?.on ? w.pal : null, ...(w.crew || []), ...(w.folks || [])]) if (p && !p.home) p.mood = { k: "laugh", t: 0 }; } }), TOYS = window.IslandGifts.make({ w, SND, toast });
   const CLOCK = window.IslandClockUI.make({ w, H, sheet, shut, toast, saveNow, dress: () => dress(), hush: () => { toastT = 0; $("toast").hidden = true; }, leap: (...a) => WHEN.leap(...a) });
   const FIT = window.IslandFit.make({ H, w, host, draw: () => isle.draw?.(), save });
-  const folkOf = () => { const F = CREW.first(w); return [F, w.pal !== F && !w.pal.ghost ? w.pal : null, ...(w.crew || []).filter((p) => !p.twin  )].filter(Boolean); }, outOf = (p) => !!p.off || (CAST.length > 0 && !!p.cid && !CAST.some((c) => c.id === p.cid));
+  const folkOf = () => { const F = CREW.first(w); return [F, w.pal !== F && !w.pal.ghost ? w.pal : null, ...(w.crew || []).filter((p) => !p.twin && !p.tmp  )].filter(Boolean); }, outOf = (p) => !!p.off || (CAST.length > 0 && !!p.cid && !CAST.some((c) => c.id === p.cid));
   let WHO = ""; function folkBox() {
     const L = folkOf(), many = L.length > 1, p = L.find((x) => x.cid === WHO) || L[0], F = CREW.first(w), M = window.IslandFit.mate(w, p), away = outOf(p), nm = p.name || "이름 없음", btnOf = (t, f, x = {}) => H("button", { type: "button", className: "chip btn", textContent: t, on: { click: f }, ...x }), bar = (n, v, f, more = {}) => H("input", { type: "range", min: 0, max: 100, step: 5, value: v, ariaLabel: many ? `${nm} ${n}` : n, on: { input: (e) => { f(+e.target.value); save(); } }, ...more });
     const typed = (t) => Object.keys(PAL.TRAITS).every((k) => p.tr[k] === t[k]) && (M.near === t.near || (p !== F && M.near === CREW.NEAR0)  ), last = p === F ? (CAST.length > 1 ? btnOf("상대 바꾸기", () => askPal()) : null) : p.crew && !away && p.st === "here" && !p.land ? btnOf(bye === p.cid ? `정말 ${p.name || "이 사람"}${end1(p.name || "람") ? "을" : "를"} 배웅할까요? 모습과 기록은 남아요` : "배웅하기", () => { if (bye !== p.cid) { bye = p.cid; isle.draw(); return; } bye = ""; if (CREW.send(w, p.cid)) { shut(); save(); } }) : null;
@@ -5886,7 +6248,7 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
         H("h3", { textContent: "섬 이름" }), H("div", { className: "row" }, H("b", { className: "now", textContent: w.name || "아직 없어요" }), H("button", { type: "button", className: "chip btn", textContent: w.name ? "이름 바꾸기" : "이름 짓기", on: { click: () => NAMING.ask() } })),
         H("h3", { textContent: "계절" }), seasonRow(again),
         H("h3", { textContent: "시간" }), H("div", { className: "row" }, H("b", { className: "now", textContent: R.real(w) ? window.IslandClockUI.head(w).join(" ") : `${R.today(w)}일째` }), R.real(w) ? null : H("button", { type: "button", className: "chip btn", id: "leapBtn", textContent: "시간 건너뛰기", on: { click: () => WHEN.open() } }), H("button", { type: "button", className: "chip btn", id: "clockBtn", textContent: R.real(w) ? "시계 맞추기" : "시계 고르기", on: { click: () => CLOCK.open() } })),
-        ...FEAST.box(),
+        ...FEAST.box(), ...PHOTO.box(),
         H("h3", { textContent: "섬 색" }), H("div", { className: "row three" }, ...Object.entries(R.THEMES).map(([t, n]) => H("button", { type: "button", className: "theme", "aria-pressed": String(same && w.theme.base === t), on: { click: () => { w.theme = R.themeOf({ base: t }, t); again(); } } }, H("i", { style: `background:linear-gradient(100deg,${swatch("sea", t)[0]} 0 34%,${swatch("grass", t)[0]} 34% 67%,${swatch("tree", t)[0]} 67%)` }), n))),
         ...Object.entries(R.PARTS).map(([k, n]) => H("div", { className: "mix" }, H("span", { textContent: n }), ...Object.keys(R.THEMES).map((t) => H("button", { type: "button", "aria-pressed": String(w.theme[k] === t), "aria-label": `${n} ${R.THEMES[t]}`, style: `background:linear-gradient(90deg,${swatch(k, t)[0]} 50%,${swatch(k, t)[1]} 50%)`, on: { click: () => { w.theme[k] = t; again(); } } })))),
         w.season === "winter" && [w.theme.base, ...Object.keys(R.PARTS).map((k) => w.theme[k])].includes("pack") ? H("p", { className: "small", textContent: "텃밭색은 겨울 동안 물빛으로 보여요. 봄날로 돌리면 원래 색으로 돌아와요." }) : H("span"),
@@ -5959,10 +6321,13 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   const GUIDE = window.IslandGuide.make({ w, H, el: $("guide"), btn: $("decoBtn"), emo: $("emoBtn"), saveNow, toast, hush: () => { toastT = 0; $("toast").hidden = true; }, deco: () => deco.on, tap: () => !!host.openTalk, come: () => PAL.order(w, "come"), face: clerk, open: () => !LOCK && !NAMING.busy() && w.named && !w.in && !w.trip && !w.fish && !band() && !HOLD && $("sheet").hidden && !TOUR.busy() && !TOUR.talk && !(deco.on && small.matches && !slim()) && (!$("guide").hidden || !(toastT > 0))   });
   const NOTE = window.IslandNote.make({ w, H, el: $("guide"), btn: $("decoBtn"), face: clerk, sheet, shut, saveNow, deco: () => deco.on, gift: () => gfNow?.say || ""  , pot: () => PIC["yuja-pot"], coin: () => TOWN.PIC.money, back: () => OFFICE.open(), leave: (k) => { if (window.IslandInside.here(w)) window.IslandHome.leave(w); }, beep: (k) => (k === "gift" ? [784, 988, 1175, 1568] : [523, 784]).forEach((f, i) => beep(f, 0.12, 0.045, "triangle", f, i * 0.09, k))  , warm: () => WARE.need([window.IslandNote.POT]),   later: () => !!w.rest.clock?.hi   || FEAST.due()   || !!w.rest.nameAsk || !!nestAsk || (w.rest.fitAsk === 1 && fitCan), open: () => { return !LOCK && !w.ring && $("fitAsk").hidden && !NAMING.busy() && w.named && !w.trip && !HOLD && $("sheet").hidden && !TOUR.busy() && !TOUR.talk && !band() && !LINE.wait() && !saying("me") && !saying("pal") && !small.matches   && (!(toastT > 0) || (!$("guide").hidden && w.study?.mode === "do"))  ; } });
   const NAMING = window.IslandNaming.make({ w, H, host, el: $("naming"), sheet, shut, toast, saveNow, face: clerk, come: () => PAL.order(w, "come"), hold: () => !!HOLD, shown: () => !$("sheet").hidden, bar: () => !LOCK && $("sheet").hidden && !TOUR.busy() && !TOUR.talk && !deco.on, open: () => !LOCK && !w.ring && !GUIDE.busy() && !w.in && !w.trip && !w.fish && !band() && !HOLD && !deco.on && $("sheet").hidden && !TOUR.busy() && !TOUR.talk && !(toastT > 0) });
+  PHOTO = window.IslandPhotoUI.make({ host, w, app, cv, H, isle: island, sheet, shut, toast, hush: () => { GAB.close();   emoBox(false); yieldToast(); toastT = 0; $("toast").hidden = true; }, resize, draw, beep, icon: (k) => PIC[k], MV, AV, PARTS, lawn: () => GROUND.lawn, names: () => ({ me: host.me?.name, pal: w.pal?.name }), shown: (p) => p === w.me || (p === w.pal ? !!p.on : p.crew ? CREW.shown(w, p) : !p.home && !p.lie), looks: (p) => (p === w.me ? AV.lookOf(w.look, "me") : p === w.pal ? AV.lookOf(p.look, "pal") : p.crew ? p.look : isGuest(p.id) ? guestLook(p.id) : null),
+    busy: () => (LOCK ? "새로고침한 다음에 찍어요" : GUIDE.busy() ? "유자의 안내가 끝나면 찍을 수 있어요" : w.fish || w.tool || w.lift || w.show || deco.on || HOLD || TOUR.busy() || TOUR.talk ? "하던 일을 마치고 찍어요" : "") });
   const BRAG = window.IslandFlaunt.make({ w, app, H, img: (k) => PIC[k], pic: (id) => FISHC[id], name: (id) => NAMES[id] || "", who: (id) => (id === "pal" ? w.pal?.name || "상대" : (w.crew || []).find((p) => p.id === id)?.name || window.IslandFolk.info(w, id)?.name || "주민"), toast, beep: () => [660, 880, 1047].forEach((f, i) => beep(f, 0.11, 0.045, "triangle", f, i * 0.08)), quiet: () => deco.on || !!w.tour || !!shell.kb || !!LOCK || !!HOLD });
   const FIELD = window.IslandField.make({ w, H, sheet, shut, toast, save: () => saveNow(), ICON, NAMES, app, at: (x, y) => [X(x) / dpr, Y(y) / dpr], quiet: () => deco.on || !$("sheet").hidden || !!TOUR.lot || !!w.lift || HOLD, doing: (who, k, x) => doing(who, k, x), play: (n) => SND.play(n), beep, pop: (o) => pops.push(o), puff: (o) => puffs.push(o) });
   const GLASS = window.IslandGlassView.make({ w, H, sheet, shut, toast, save: () => saveNow(), beep, ICON, NAMES, FIELD: () => FIELD, place: (k) => TOUR.place(k), doing: (who, k, x) => doing(who, k, x) });
-  const PRESENT = window.IslandPresent.make({ cloth: (id, again) => WEARVIEW.icon(id, again), w, H, sheet, shut, toast, save: () => saveNow(), beep, pop: (it, p) => { if (ICON[it]) pops.push({ it, x: p.x, y: p.y, t: 0 }); }, icon: (id) => ICON[id], food: (id) => PIC["food-" + id], WARE, TOWN: () => TOWN, person: (cid) => AV.compose(IMG, lastLook(cid)).f[0] });
+  const PRESENT = window.IslandPresent.make({ cloth: (id, again) => WEARVIEW.icon(id, again), w, H, sheet, shut, toast, save: () => saveNow(), beep, pop: (it, p) => { if (ICON[it]) pops.push({ it, x: p.x, y: p.y, t: 0 }); }, icon: (id) => ICON[id], food: (id) => PIC["food-" + id], WARE, TOWN: () => TOWN, person: (cid) => AV.compose(IMG, lastLook(cid)).f[0], again: (c) => GAB.again(c) });
+  const GAB = window.IslandGabUI.make({ w, H, app, spots: () => window.__islandRP.spots(true), top: () => Math.round($("hud").getBoundingClientRect().bottom + 6), toastBox: () => { const e = $("toast"); if (e.hidden) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }, busy: () => !!PHOTO?.on() || !$("sheet").hidden || deco.on || !!HOLD || !!w.fish || !!w.lift || !!w.trip || !!TOUR.lot || TOUR.busy() || !!TOUR.talk, toast, save: () => save(), beep, talk: (id) => { const f = { sweet: 660, easy: 440, prank: 784, busy: 587 }[window.IslandFolk.info(w, id)?.type] || 587; [f, f * 1.12, f].forEach((q, i) => beep(q, 0.06, 0.03, "triangle", q, i * 0.07)); } });
   const MARKET = window.IslandMarket.make({ w, H, sheet, toast, beep, saveNow, TOWN: () => TOWN, img: (k) => TOWN.PIC[k], feel: (k, whom) => MV.emote(w, k, whom), pal: () => (w.pal?.on ? w.pal.name || "상대" : "") });
   const LOOKS1 = new Map(), body9 = (l) => { const k = JSON.stringify(l) + (IMG[l.top] ? 1 : 0) + (IMG[l.acc] ? 1 : 0); let b = LOOKS1.get(k); if (!b) { if (LOOKS1.size > 60) LOOKS1.clear(); LOOKS1.set(k, (b = AV.compose(IMG, l))); } return b; };
   const WEARVIEW = window.IslandWearView.make({ mini: (id, again) => WARE.mini(id, again), w, IMG, need: (id) => WARE.need([id]), TOWN: () => TOWN, calm: () => !!CALM?.matches });
@@ -5976,17 +6341,18 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   let HOLD = 0;
   const TIPS = window.IslandTips, CHAT = window.IslandChat, tell = () => { if (host.did) for (const d of CHAT.news(w)) try { host.did(d); } catch {   } };
   const hold = (on) => { if (on) window.IslandHome.arrive(w);   if (on && !HOLD) { if (!ready()) return false; if (tipUp && toastT > 0) { toastT = 0; $("toast").hidden = true; }   GUIDE.talked(); drop(); up(); emoBox(false); w.me.moving = false; w.me.sp = 0; HOLD = 1; } else if (!on) HOLD = 0; app.classList.toggle("talk", !!HOLD); return !!HOLD === !!on; };
-  const ready = () => !(LOCK || !w.named || w.fish || w.lift || deco.on || !$("sheet").hidden || TOUR.busy() || TOUR.talk);
+  const ready = () => !(LOCK || PHOTO.on() || !w.named || w.fish || w.lift || deco.on || !$("sheet").hidden || TOUR.busy() || TOUR.talk);
   w.idle = 0; for (const n of ["pointerdown", "keydown"]) addEventListener(n, () => { w.idle = 0; }, true);
   function frame(dt) {
     idleT = w.me.moving || w.tool ? 0 : idleT + dt;
     w.idle += dt;
+    if (PHOTO.on()) { w.idle = 0; if (toastT > 0 && (toastT -= dt) <= 0) $("toast").hidden = true; PHOTO.step(); draw(dt); return; }
     if (TOUR.scene(dt)) return;
-    let i = input; if (keys.size) { i = { x: 0, y: 0 }; for (const k of keys) { i.x += KEYS[k][0]; i.y += KEYS[k][1]; } } if (!$("sheet").hidden) i = { x: 0, y: 0 };
+    let i = input; if (keys.size) { i = { x: 0, y: 0 }; for (const k of keys) { i.x += KEYS[k][0]; i.y += KEYS[k][1]; } } if (!$("sheet").hidden || GAB.on()) i = { x: 0, y: 0 }; if (GAB.up() && !$("sheet").hidden) GAB.close();
     if (HOLD) i = { x: 0, y: 0 }; away = w.fish?.st === "wait" && !btn.classList.contains("down") && Math.hypot(i.x, i.y) > 0.7 ? away + dt : 0; if (away > 0.35) { away = 0; R.press(w, true); R.press(w, false); }
     if (!$("sheet").hidden) { soon(); hud(dt); draw(dt); labels(); return; }
     if (HOLD) { const to = AIM(), L = CROWD?.length ? CROWD : to ? [to.cid] : [], far = L.length > 0 && !L.includes(w.pal?.cid)  ; if (HOLD === 1 && L.length) { if (far && w.pal) w.pal.come = false; for (const p of w.crew) if (L.includes(p.cid)) p.moving = false; CREW.heed(w, L); } PAL.wait(w, dt, HOLD === 1 && !far  ); BELT.step(w, dt, true); HOLD = 2; }   else { w.nestHold = deco.on || !!TOUR.lot;   window.IslandFlaunt.step(w, dt); R.step(w, dt, i); CREW.step(w, dt); window.IslandWield.step(w, dt); if (nestAsk && $("sheet").hidden && !deco.on && !TOUR.busy() && !TOUR.talk && !w.in && !w.trip && !w.fish && !w.tool && !GUIDE.busy() && !NAMING.busy() && !w.rest.nameAsk && !band() && !(toastT > 0) && (!NOTE.busy() || w.study.mode === "do")) { const n = nestAsk; nestAsk = null; OFFICE.full(n); } } CHAT.step(w, dt); window.IslandMemo.step(w, dt); for (const f of w.flowers) if (w.me.moving && Math.hypot(f.x * 16 + 8 - w.me.x, f.y * 16 + 12 - w.me.y) < 8 && !wob.has(f.x + "," + f.y)) wob.set(f.x + "," + f.y, 0.4); for (const [k, v] of wob) v > dt ? wob.set(k, v - dt) : wob.delete(k);
-    for (const k in DO) if (DO[k] && ((DO[k].t += dt) > 1 || (w[k] || manOf(k))?.moving)) DO[k] = null; widen(dt); if (w.season !== dressed) { dress(); save(); }   FIELD.step(dt); if (!LOCK) wearDay(dt); WEARSHOP.step(dt); if (!LOCK) window.IslandWear.watch(w);   WEARVIEW.step(dt); evt = true; try { events(); } finally { evt = false; } tell(); if (!LOCK) { if (GUIDE.busy()) { GUIDE.frame(dt); NOTE.reset(); } else NOTE.frame(dt); NAMING.frame(dt); fitHint(dt); if (w.rest.clock?.hi) CLOCK.hello(!GUIDE.busy() && !NAMING.busy() && !band() && !LINE.wait() && (!NOTE.busy() || w.study.mode === "do") && !w.rest.nameAsk && !nestAsk && $("fitAsk").hidden && !(w.rest.fitAsk === 1 && fitCan)   && w.named && $("sheet").hidden && !w.in && !HOLD && !saying("me") && !saying("pal") && !(toastT > 0), dt); } { const s = LOCK || GUIDE.busy() || NOTE.busy() || NAMING.busy() ? "" : TIPS.step(w, dt, $("sheet").hidden && $("card").hidden && !LINE.wait() && $("fitAsk").hidden && !deco.on && !HOLD && !w.lift && !(toastT > 0) && !TOUR.busy() && !TOUR.talk && !saying("me") && !saying("pal")); if (s) { toast(s, TIPS.SHOW); tipUp = true; } } TOYS.frame(dt);if (!LOCK) FEAST.frame(dt, w.named && !GUIDE.busy() && !band() && !LINE.wait() && (!NOTE.busy() || w.study.mode === "do") && $("fitAsk").hidden && !(w.rest.fitAsk === 1 && fitCan) && !NAMING.busy() && !w.rest.nameAsk && !nestAsk && $("sheet").hidden && $("card").hidden && !deco.on && !HOLD && !w.in && !w.trip && !w.fish && !w.show && !w.lift && !(toastT > 0) && !TOUR.busy() && !TOUR.talk && !saying("me") && !saying("pal")); TOUR.step(); BRAG.frame(dt); hud(dt); draw(dt); labels(); if ((autoT += dt) > 15) { autoT = 0; save(); }
+    for (const k in DO) if (DO[k] && ((DO[k].t += dt) > 1 || (w[k] || manOf(k))?.moving)) DO[k] = null; widen(dt); if (w.season !== dressed) { dress(); save(); }   FIELD.step(dt); if (!LOCK) wearDay(dt); WEARSHOP.step(dt); if (!LOCK) window.IslandWear.watch(w);   WEARVIEW.step(dt); evt = true; try { events(); } finally { evt = false; } tell(); if (!LOCK) { if (GUIDE.busy()) { GUIDE.frame(dt); NOTE.reset(); } else NOTE.frame(dt); NAMING.frame(dt); fitHint(dt); if (w.rest.clock?.hi) CLOCK.hello(!GUIDE.busy() && !NAMING.busy() && !band() && !LINE.wait() && (!NOTE.busy() || w.study.mode === "do") && !w.rest.nameAsk && !nestAsk && $("fitAsk").hidden && !(w.rest.fitAsk === 1 && fitCan)   && w.named && $("sheet").hidden && !w.in && !HOLD && !saying("me") && !saying("pal") && !(toastT > 0), dt); } { const s = LOCK || GUIDE.busy() || NOTE.busy() || NAMING.busy() ? "" : TIPS.step(w, dt, $("sheet").hidden && $("card").hidden && !LINE.wait() && $("fitAsk").hidden && !deco.on && !HOLD && !w.lift && !(toastT > 0) && !TOUR.busy() && !TOUR.talk && !saying("me") && !saying("pal")); if (s) { toast(s, TIPS.SHOW); tipUp = true; } } TOYS.frame(dt); if (!LOCK) GAB.frame(dt); if (!LOCK) FEAST.frame(dt, w.named && !GUIDE.busy() && !band() && !LINE.wait() && (!NOTE.busy() || w.study.mode === "do") && $("fitAsk").hidden && !(w.rest.fitAsk === 1 && fitCan) && !NAMING.busy() && !w.rest.nameAsk && !nestAsk && $("sheet").hidden && $("card").hidden && !deco.on && !HOLD && !w.in && !w.trip && !w.fish && !w.show && !w.lift && !(toastT > 0) && !TOUR.busy() && !TOUR.talk && !saying("me") && !saying("pal"), !!HOLD || deco.on || !!TOUR.lot || !$("card").hidden || GAB.on()  ); TOUR.step(); BRAG.frame(dt); hud(dt); draw(dt); labels(); if ((autoT += dt) > 15) { autoT = 0; save(); }
   }
   const rest = () => SCREEN.rest({ idle: w.idle, full: full(), gen: !!shell.gen, busy: w.me.moving || window.IslandWield.busy(w) || !!w.fish || !!window.IslandFlaunt.now(w) || !!w.lift || !!HOLD || TOUR.busy(), show: !!w.me.eat || !!w.feed || !!w.pal?.eat || (w.folks || []).some((f) => f.eat) || !!w.me.gag || !!w.pal?.gag || !!w.pal?.task?.tool || saying("me") || saying("pal") || !!DO.me || !!DO.pal || !!MV.mood(w.me) || !!(w.pal?.on && (w.pal.show || MV.mood(w.pal) || w.pal.rod?.st === "fight")), walk: !!(w.pal?.on && w.pal.moving && seen(w.pal.x, w.pal.y)) || (w.folks || []).some((f) => f.moving && seen(f.x, f.y)), fly: pops.length + puffs.length + rings.length > 0 || !!(w.pal?.on && w.pal.rod) || !$("tok").hidden || (w.snow && !!window.IslandSeason.falls(w)) || (w.bugs || []).some((b) => seen(b.x, b.y - b.h, 24)) });
   const beat = (t) => { try { loop(t); } catch (e) { const m = $("toast"); m.textContent = "섬이 잠깐 멈췄어요. 닫았다 다시 열어 주세요"; m.hidden = false; m.style.visibility = "visible"; toastAt(); throw e; } };
@@ -5994,14 +6360,14 @@ window.IslandFeastArt = {"from":"f30cb005c","png":["acc-bat","acc-cat","acc-dog"
   addEventListener("islandhost", (e) => { Object.assign(shell, e.detail || {}); if (Number.isFinite(e.detail?.safe)) { const t = Math.max(0, Math.min(120, Math.round(e.detail.safe))) + "px"; if (app.style.getPropertyValue("--top") !== t) app.style.setProperty("--top", t); } { const k = [app.style.getPropertyValue("--top"), !!shell.full].join(); if (k !== fitAt) { fitAt = k; resize(); } }   SND.hush(!!shell.fold || document.hidden); if (shell.kb || shell.fold) { drop(); up(); if (shell.fold) { MV.cancel(w); hold(false); } saveNow(); } });
   addEventListener("visibilitychange", () => { SND.hush(!!shell.fold || document.hidden); if (document.hidden) saveNow(); last = performance.now(); }); addEventListener("pagehide", saveNow); window.__islandPause = () => { saveNow(); dead = true; SND.close(); };
   Promise.all([...["grass", "trees", "plants"].map((k) => load(k, `../assets/sprout/${k}.png`)), load("deco", "../assets/deco/deco.png"), ...PARTS.png.filter((k) => !window.IslandWares.LATE.has(k)).map((k) => load(k, `../assets/parts/${k}.png`))]).then(() => { bake(); WARE.need(WARE.used()).catch(() => 0); resize(); addEventListener("resize", resize); if (!LOCK) crewSync(); if (!LOCK && !MANUAL) first(); if (!LOCK && Array.isArray(host.cast) && host.cast.length > CAST.length) crewSync(host.cast.slice());   if (!LOCK) { const t = window.IslandSpare?.swapped(host, w); if (t) toast(t, 5); }
-    const spots = () => { const k = cv.getBoundingClientRect(), z = k.width / cv.width, at = (p) => { const q = R.posOf(p), x = k.left + ((q.x * D) - ox) * z, y = k.top + ((q.y - 29) * D - oy) * z; return { x: Math.round(x), y: Math.round(y), on: x > 0 && x < k.right && y > topIn && y < k.bottom }; }, box = (id) => { const e = $(id); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; }; return { ok: ready(), spot: at, me: at(w.me), pal: w.pal?.on ? at(w.pal) : null, w: Math.round(k.width), h: Math.round(k.height), tall: Math.round(30 * D * z), night: DUSK > 0.5  , still: !!(w.nysun || w.vtn)  , roof: ["clock", "bagBtn", "decoBtn", "isleBtn"].map((k) => { const r = HOLD ? null : box(k); return r && k === "clock" ? { ...r, soft: 1 } : r; }).filter(Boolean)  , mood: !!MV.mood(w.me)  , avoid: [...(w.nysun || w.vtn ? [...$("ny").querySelectorAll("button")].map((e) => { const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; }) : ["stick", "actBtn", "seedBtn", "moveBtn", "emoBtn", "guide", "naming", "fitAsk"  ].map((k) => (HOLD && k !== "naming" ? null : box(k)))), ...(w.crew || []).filter((p) => CREW.shown(w, p)).map((p) => { const q = at(p), wd = Math.round(18 * D * z); return q.on ? { x: q.x - wd / 2, y: q.y, w: wd, h: Math.round(20 * D * z), ...(p.sit ? { face: 1 } : {}), who: p.cid } : null; })  ].filter(Boolean), talkTo: w.crew?.length ? (CROWD?.length > 1 ? "모두" : (AIM() || w.pal)?.name || "") : ""   }; };
+    const spots = () => { const k = cv.getBoundingClientRect(), z = k.width / cv.width, at = (p) => { const q = R.posOf(p), x = k.left + ((q.x * D) - ox) * z, y = k.top + ((q.y - 29) * D - oy) * z; return { x: Math.round(x), y: Math.round(y), on: x > 0 && x < k.right && y > topIn && y < k.bottom }; }, box = (id) => { const e = $(id); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; }; return { ok: ready(), spot: at, me: at(w.me), pal: w.pal?.on ? at(w.pal) : null, w: Math.round(k.width), h: Math.round(k.height), tall: Math.round(30 * D * z), night: DUSK > 0.5  , still: !!(w.nysun || w.vtn)  , roof: ["clock", "bagBtn", "decoBtn", "isleBtn"].map((k) => { const r = HOLD ? null : box(k); return r && k === "clock" ? { ...r, soft: 1 } : r; }).filter(Boolean)  , mood: !!MV.mood(w.me)  , tags: deco.on || !$("sheet").hidden ? [] : [...($("tag").style.visibility === "hidden" && TAGB.length ? TAGB.slice($("tag").hidden ? 0 : 1) : TAGB), ...(WHOB ? [WHOB] : [])].map((r) => ({ x: Math.round(r.x) - 1, y: Math.round(r.y) - 2, w: Math.round(r.w) + 2, h: Math.round(r.h) + 2 }))  , avoid: [...(w.nysun || w.vtn ? [...$("ny").querySelectorAll("button")].map((e) => { const r = e.getBoundingClientRect(); return r.width ? { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) } : null; }) : ["stick", "actBtn", "seedBtn", "moveBtn", "emoBtn", "guide", "naming", "fitAsk"  ].map((k) => (HOLD && k !== "naming" ? null : box(k)))), ...(w.crew || []).filter((p) => CREW.shown(w, p)).map((p) => { const q = at(p), wd = Math.round(18 * D * z); return q.on ? { x: q.x - wd / 2, y: q.y, w: wd, h: Math.round(20 * D * z), ...(p.sit ? { face: 1 } : {}), who: p.cid } : null; })  , ...GAB.boxes()  ].filter(Boolean), talkTo: w.crew?.length ? (CROWD?.length > 1 ? "모두" : (AIM() || w.pal)?.name || "") : ""   }; };
     let poke = null; cv.addEventListener("pointerdown", (e) => { poke = e.isPrimary && !HOLD && ready() ? [e.clientX, e.clientY, e.timeStamp] : null; }); cv.addEventListener("pointerup", (e) => { const o = poke; poke = null; if (!o || !host.openTalk || e.timeStamp - o[2] > 500 || Math.hypot(e.clientX - o[0], e.clientY - o[1]) > 10 || !ready()) return; const q = spots(), tall = q.tall, on = (p) => p && Math.abs(e.clientX - p.x) < 22 && e.clientY > p.y - 8 && e.clientY < p.y + tall + 6; const hit = on(q.me) || on(q.pal) || w.crew?.length ? [[q.me, ""], [q.pal, w.pal?.cid], ...(w.crew || []).filter((p) => CREW.calm(w, p)).map((p) => [q.spot(p), p.cid])].filter(([p]) => on(p)).map(([p, c]) => [Math.hypot(e.clientX - p.x, e.clientY - p.y - tall / 2), c]).sort((a, b) => a[0] - b[0])[0] : null; if (!hit) return;   GUIDE.talked();   try { opened = host.openTalk("", hit[1] || "") !== false; } catch {   } }); let opened = false; cv.addEventListener("touchend", (e) => { if (opened && e.cancelable) e.preventDefault(); opened = false; }, { passive: false });   cv.addEventListener("pointercancel", () => { poke = null; });
     const heardBy = (cid) => (CROWD?.length > 1 ? CROWD : []).filter((c) => c !== cid).map((c) => (c === w.pal?.cid ? w.pal : CREW.find(w, c))).filter(Boolean)  , sceneOf = (p, max, id, lead = w.pal?.name, near = heardBy(p.cid)) => CREW.as(w, p, () => CHAT.scene(w, { me: host.me?.name, pal: p.name, lead, plain: true, near, room: max, id }));
-    window.__islandRP = { can: () => (LOCK ? [] : CHAT.can(w)), say: (m) => { if (LOCK) return false; if (m?.who === "pal") window.IslandNaming.hear(w, m.text); if (m?.id) SND.talk(String(m.id)); return CHAT.say(w, m); }, scene: (cid, max = 399  , id = ""  ) => (LOCK ? "" : cid && cid !== w.pal?.cid && CREW.find(w, cid) ? sceneOf(CREW.find(w, cid), max, id) : ((L) => [CHAT.scene(w, { me: host.me?.name, pal: w.pal?.name, near: heardBy(w.pal?.cid), room: L.reduce((n, s) => n - s.length - 1, max), id }), ...L])([window.IslandNaming.line(w, (w.pal?.name || "상대").slice(0, 20)), window.IslandVisit.line(w)].filter(Boolean)).reduce((a, s) => (a.length + s.length < max + 1 ? (a ? a + " " : "") + s : a), ""))  , ouched: (cid, max) => window.IslandBelt.told(w, cid, () => window.__islandRP.scene(cid !== w.pal?.cid ? cid : "", max))  , tapAt: (x, y) => NAMING.tapAt(x, y),   hear: (o = {}) => { if (LOCK) return null; const k = cv.getBoundingClientRect(), z = k.width / cv.width; return CREW.hear(w, { ...o, on: (p) => { const q = R.posOf(p), x = (q.x * D - ox) * z, y = ((q.y - 14) * D - oy) * z; return x > 0 && x < k.width && y > 0 && y < k.height; } }); }, cover: (b) => { LID = b && w.crew?.length ? b : null; }, crowd: (L) => { CROWD = Array.isArray(L) && w.crew?.length ? L : null; }, heed: (L) => { if (!LOCK) CREW.heed(w, L); },   tone: (t) => (LOCK ? t : window.IslandFeast.talk(w, t)), took: (ids) => CHAT.took(w, ids),   memo: { list: () => (LOCK ? [] : window.IslandMemo.list(w)), del: (id) => !LOCK && window.IslandMemo.del(w, id) && (saveNow(), true), star: (id, on = true) => !LOCK && window.IslandMemo.star(w, id, on) && (saveNow(), true), edit: (id, text) => !LOCK && window.IslandMemo.edit(w, id, text) && (saveNow(), true) }, spots, hold, prompt: (max) => (LOCK ? "" : (window.IslandHome.arrive(w), window.IslandRP.situation(w, { me: host.me?.name, pal: w.pal?.name, max }))), sent: () => { window.IslandRP.sent(w); saveNow(); }, reply: (m) => { if (!LOCK) window.IslandHome.arrive(w); const n = LOCK ? 0 : window.IslandRP.reply(w, m || {}); saveNow(); return n; } };
+    window.__islandRP = { can: () => (LOCK ? [] : CHAT.can(w)), say: (m) => { if (LOCK) return false; if (m?.who === "pal") window.IslandNaming.hear(w, m.text); if (m?.id) SND.talk(String(m.id)); return CHAT.say(w, m); }, scene: (cid, max = 399  , id = ""  ) => (LOCK ? "" : cid && cid !== w.pal?.cid && CREW.find(w, cid) ? sceneOf(CREW.find(w, cid), max, id) : ((L) => [CHAT.scene(w, { me: host.me?.name, pal: w.pal?.name, near: heardBy(w.pal?.cid), room: L.reduce((n, s) => n - s.length - 1, max), id }), ...L])([window.IslandNaming.line(w, (w.pal?.name || "상대").slice(0, 20)), window.IslandVisit.line(w)].filter(Boolean)).reduce((a, s) => (a.length + s.length < max + 1 ? (a ? a + " " : "") + s : a), ""))  , ouched: (cid, max) => window.IslandBelt.told(w, cid, () => window.__islandRP.scene(cid !== w.pal?.cid ? cid : "", max))  , tapAt: (x, y) => NAMING.tapAt(x, y),   hear: (o = {}) => { if (LOCK) return null; const k = cv.getBoundingClientRect(), z = k.width / cv.width; return CREW.hear(w, { ...o, on: (p) => { const q = R.posOf(p), x = (q.x * D - ox) * z, y = ((q.y - 14) * D - oy) * z; return x > 0 && x < k.width && y > 0 && y < k.height; } }); }, cover: (b, L) => { LID = b && w.crew?.length ? b : null; LIDS = Array.isArray(L) ? L : []; }, crowd: (L) => { CROWD = Array.isArray(L) && w.crew?.length ? L : null; }, heed: (L) => { if (!LOCK) CREW.heed(w, L); },   tone: (t) => (LOCK ? t : window.IslandFeast.talk(w, t)), took: (ids) => CHAT.took(w, ids),   memo: { list: () => (LOCK ? [] : window.IslandMemo.list(w)), del: (id) => !LOCK && window.IslandMemo.del(w, id) && (saveNow(), true), star: (id, on = true) => !LOCK && window.IslandMemo.star(w, id, on) && (saveNow(), true), edit: (id, text) => !LOCK && window.IslandMemo.edit(w, id, text) && (saveNow(), true) }, spots: (raw) => { const s = spots(); if (!raw && GAB.on()) s.me = { ...s.me, on: false }; return s; }  , hold, prompt: (max) => (LOCK ? "" : (window.IslandHome.arrive(w), window.IslandRP.situation(w, { me: host.me?.name, pal: w.pal?.name, max }))), sent: () => { window.IslandRP.sent(w); saveNow(); }, reply: (m) => { if (!LOCK) window.IslandHome.arrive(w); const n = LOCK ? 0 : window.IslandRP.reply(w, m || {}); saveNow(); return n; } };
     if (!LOCK && !MANUAL) window.IslandOuch?.boot({ w, ready });
-    if (!LOCK && !MANUAL) window.IslandFirst?.boot({ w, cv, view: () => ({ ox, oy, D }), ready, shell, host });
+    if (!LOCK && !MANUAL) window.IslandFirst?.boot({ w, cv, view: () => ({ ox, oy, D }), ready: () => ready() && !GAB.up()  , shell, host });
     if (MANUAL) w.bugT = w.skyT = 1e9;
-    window.__island = { NOTE, BRAG, NEST: window.IslandNest, GLASS, FIELD, CREW, crewSync, host, toast, BUGS, rodAt, CAST, first, askPal, w, R, P: PAL, MV, DO, get TOWN() { return TOWN; }, TOUR, TRIP: window.IslandTrip, LOOKS: window.IslandLooks, FOLK: window.IslandFolk, SHOP: window.IslandShop, ONION: window.IslandOnion, MARKET, HALL: window.IslandHall, OFFICE, GUIDE, TEACH: window.IslandGuide, HOME: window.IslandHome, DEN: window.IslandDen, ROOM, STORE, WARE, AV, dressUp, fromPhoto, wear, BODY, deco, decoMode, isle, NAMING, NAME: window.IslandNaming, dress, shell, PIC, frame, input, down, up, resize, saveNow, view: () => ({ ox, oy }), tone: () => GROUND.tone, ground: () => GROUND, info: () => ({ D, VW, VH, cw: cv.width, ch: cv.height }), rest }; if (LOCK) {   const e = $("talk"), t = document.createElement("p"), r = document.createElement("div"), b = document.createElement("button"); t.textContent = "이 확장보다 새 판에서 놀던 섬이에요. 조가비섬을 새 판으로 올리면 열려요. 섬은 그대로 있어요."; t.style.margin = "0 0 8px"; r.style.flex = "1"; b.type = "button"; b.className = "chip btn main"; b.textContent = "다시 열어 보기"; b.addEventListener("click", () => location.reload()); r.append(t, b); e.replaceChildren(r); e.hidden = false; } if (MANUAL) frame(0); else requestAnimationFrame((t) => { last = t; loop(t); }); }).catch((e) => { toast("그림을 못 읽었어요: " + e.message, 99); });
+    window.__island = { GAB, PHOTO,  NOTE, BRAG, NEST: window.IslandNest, GLASS, FIELD, CREW, crewSync, host, toast, BUGS, rodAt, CAST, first, askPal, w, R, P: PAL, MV, DO, get TOWN() { return TOWN; }, TOUR, TRIP: window.IslandTrip, LOOKS: window.IslandLooks, FOLK: window.IslandFolk, SHOP: window.IslandShop, ONION: window.IslandOnion, MARKET, HALL: window.IslandHall, OFFICE, GUIDE, TEACH: window.IslandGuide, HOME: window.IslandHome, DEN: window.IslandDen, ROOM, STORE, WARE, AV, dressUp, fromPhoto, wear, BODY, deco, decoMode, isle, NAMING, NAME: window.IslandNaming, dress, shell, PIC, frame, input, down, up, resize, saveNow, view: () => ({ ox, oy }), tone: () => GROUND.tone, ground: () => GROUND, info: () => ({ D, VW, VH, cw: cv.width, ch: cv.height }), rest }; if (LOCK) {   const e = $("talk"), t = document.createElement("p"), r = document.createElement("div"), b = document.createElement("button"); t.textContent = "이 확장보다 새 판에서 놀던 섬이에요. 조가비섬을 새 판으로 올리면 열려요. 섬은 그대로 있어요."; t.style.margin = "0 0 8px"; r.style.flex = "1"; b.type = "button"; b.className = "chip btn main"; b.textContent = "다시 열어 보기"; b.addEventListener("click", () => location.reload()); r.append(t, b); e.replaceChildren(r); e.hidden = false; } if (MANUAL) frame(0); else requestAnimationFrame((t) => { last = t; loop(t); }); }).catch((e) => { toast("그림을 못 읽었어요: " + e.message, 99); });
 })();
 
 }).call(window);
@@ -6041,7 +6407,7 @@ function sheet(host, title, ...kids) {
 }
 const ask = (title, lines, yes) => new Promise((ok) => {
   const end = (v) => { el.remove(); ok(v); }, el = h("div.jg-ask", { role: "alertdialog", "aria-label": title }, h("div", h("b", title), ...lines.map((t) => h("p", t)), h("div.jg-row", h("button", { type: "button", onclick: () => end(false) }, "그만두기"), h("button.main", { type: "button", onclick: () => end(true) }, yes))));
-  document.body.append(el); el.querySelector("button.main").focus();
+  (document.querySelector(".isl-full") || document.body).append(el); el.querySelector("button.main").focus();
 });
 const day = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`; };
 async function out() {
@@ -6055,6 +6421,11 @@ function remind(host) {
   const el = h("div.jg-nag", { role: "status" }, h("p", "기록을 내보내 둘까요? 오래 안 열면 브라우저가 기록을 지울 때가 있어요."), h("div.jg-row", h("button", { type: "button", onclick: () => { shut(); __jogabi.nag.off(true); toast("이제 안 알려요. 「메뉴」에서 다시 켤 수 있어요"); } }, "그만 알리기"), h("button", { type: "button", onclick: () => { shut(); __jogabi.nag.done(); } }, "나중에"), h("button.main", { type: "button", onclick: () => { shut(); void out(); } }, "내보내기")));
   host.append(el); return el;
 }
+async function news(host) {
+  if (!(await __jogabi.more.due()) || !host.isConnected || host.querySelector(".jg-nag")) return; const shut = () => { el.remove(); __jogabi.more.done(); };
+  const el = h("div.jg-nag", { role: "status" }, h("b", "모델을 부르는 수가 조금 늘었어요"), h("p", "여럿이 같이 듣는 자리에서 둘이 답하는 때가 늘었어요. 말 하나에 평균 1.25번 부르던 것이 1.5번이 돼요. 「한 명만」으로 바꾸면 늘 한 번이에요."), h("div.jg-row", h("button", { type: "button", onclick: () => { shut(); void __jogabi.more.one().then(() => toast("이제 한 명만 답해요. 「대화」의 「설정」에서 바꿀 수 있어요")); } }, "한 명만"), h("button.main", { type: "button", onclick: shut }, "알겠어요")));
+  host.append(el);
+}
 async function into(file) {
   let v = null; try { v = __jogabi.unpack(await file.text()); } catch { v = null; }
   if (!v) return void toast("이 파일은 읽을 수 없어요. 지금 기록은 그대로예요");
@@ -6064,44 +6435,124 @@ async function into(file) {
 async function openMenu(host) {
   const pick = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: () => { const f = pick.files[0]; pick.value = ""; if (f) void into(f); } }), was = await __jogabi.kept();
   sheet(host, "메뉴",
-    h("h4", "기록"), h("p", "기록은 이 브라우저에만 있어요. 브라우저의 사이트 데이터를 지우면 같이 사라지니 가끔 내보내 두세요. 휴대폰과 컴퓨터의 섬은 서로 달라요."),
+    h("h4", "기록"), h("p", "기록은 이 브라우저에만 있어요. 브라우저의 사이트 데이터를 지우면 같이 사라지니 가끔 내보내 두세요. 사진첩의 사진은 내보내기에 안 들어가니 남길 사진은 따로 저장해 두세요. 휴대폰과 컴퓨터의 섬은 서로 달라요."),
     h("div.jg-row", h("button", { type: "button", onclick: () => void out() }, "내보내기"), h("button", { type: "button", onclick: () => pick.click() }, "가져오기")), pick,
     was ? h("button", { type: "button", onclick: async () => { if (await ask("되돌리기", ["가져오기 전의 기록으로 되돌려요. 지금 것은 대신 남겨 두어요."], "되돌리기")) await __jogabi.load(was).catch(() => toast("되돌리지 못했어요. 지금 기록은 그대로예요")); } }, "가져오기 전으로 되돌리기") : null,
     h("label.jg-check", h("input", { type: "checkbox", checked: !__jogabi.nag.isOff(), onchange: (e) => __jogabi.nag.off(!e.target.checked) }), "이레마다 한 번 내보내기를 알려 주기"),
     h("h4", "읽는 것과 보내는 것"), h("p", "연 채팅방의 캐릭터와 페르소나의 이름, 프사를 마리나라에서 읽어요. 수다를 떨 때는 캐릭터 카드, 페르소나, 채팅 요약과 최근 말 몇 개도 읽어서 내가 고른 연결의 모델에 보내요. 그 밖의 곳으로는 보내지 않아요."),
-    h("h4", "모델을 부르는 때"), h("p", "「대화」의 「설정」에서 수다 모델을 고르기 전에는 한 번도 부르지 않아요. 고른 뒤에는 내가 말을 보낼 때, 성격을 맞출 때, RP로 가져갈 글을 줄일 때 한 번씩 불러요. 먼저 말 걸기, 기억 정리, 추억 찾기는 모두 꺼져 있고, 켠 것만 저절로 불러요. 하루에 300번까지예요. 부를 때마다 내 연결의 요금이 나가요."),
+    h("h4", "모델을 부르는 때"), h("p", "「대화」의 「설정」에서 수다 모델을 고르기 전에는 한 번도 부르지 않아요. 고른 뒤에는 내가 말을 보낼 때, 성격을 맞출 때, RP로 가져갈 글을 줄일 때 한 번씩 불러요. 먼저 말 걸기, 기억 정리, 추억 찾기는 모두 꺼져 있고, 켠 것만 저절로 불러요. 여럿이 같이 듣는 자리에서는 둘이 답할 때가 있어서 말 하나에 평균 1.5번이에요. 「다 같이 수다」를 「한 명만」으로 하면 늘 한 번이에요. 하루에 300번까지예요. 부를 때마다 내 연결의 요금이 나가요."),
     h("h4", "만든 곳과 조건"), h("pre", TERMS), h("p", `${NAME} ${VERSION} · 시험판`));
 }
 
-return { sheet, ask, out, remind, openMenu };
+return { sheet, ask, out, remind, news, openMenu };
+};
+$mods["modules/topslot.js"] = function () {
+const topSlot = null;
+const TOP_MQ = "(max-width: 1099.98px) and (min-height: 600px)";
+const SIZES = ["s", "m", "l"];
+const SIZE_NAMES = { s: "작게", m: "반반", l: "크게" };
+const PART = { s: 0.3, m: 0.4225, l: 0.56 };
+const KEEP = 270;
+const heightOf = (size, screenH) => Math.min(PART[size] * screenH, screenH - KEEP);
+function nearest(h, screenH, foldH) {
+  let best = { d: Math.abs(h - foldH), fold: true, size: null };
+  for (const s of SIZES) { const d = Math.abs(h - heightOf(s, screenH)); if (d < best.d) best = { d, fold: false, size: s }; }
+  return { fold: best.fold, size: best.size };
+}
+const BACK = 72;
+function landing(h, screenH, foldH, fullH, from) {
+  const big = heightOf("l", screenH);
+  if (from ? fullH - h < Math.min(BACK, (fullH - big) / 2) : h > (big + fullH) / 2) return { full: true };
+  return nearest(from ? Math.max(h, heightOf("s", screenH)) : h, screenH, foldH);
+}
+
+
+return { topSlot, TOP_MQ, SIZES, SIZE_NAMES, PART, KEEP, heightOf, nearest, BACK, landing };
 };
 $mods["modules/kit.js"] = function () {
 const { h } = $use("screens/dom.js");
-const { openMenu, remind } = $use("modules/jogabi-menu.js");
+const { openMenu, remind, news } = $use("modules/jogabi-menu.js");
+const { TOP_MQ, SIZES, SIZE_NAMES, heightOf, nearest, landing } = $use("modules/topslot.js");
 const skin = () => {};
 const assetOf = () => (p) => p;
 const pageOf = () => (p) => p;
+const BAR = 56, MS = 130;
 let now = null;
+let view = null;
 const X = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>';
 function openFull({ title = "", onClose, top = {} } = {}) {
   now?.finish();
-  const body = h("div.mod-full-body"), el = h("section.sh.mod-full.mod-side.mod-top-on.open", { role: "dialog", "aria-modal": "true", "aria-label": title }, body,
-    h("div.mod-top-bar", h("button.mod-top-swap", { type: "button", onclick: () => openMenu(el) }, "메뉴"), h("button.mod-top-x", { type: "button", "aria-label": "닫기", html: X, onclick: () => __jogabi.close() })));
-  document.body.append(el); const nag = setTimeout(() => { if (el.isConnected) remind(el); }, __jogabi.nagWait);
-  const vv = window.visualViewport; let dead = false, last = "";
-  const tell = () => { if (dead) return; const s = { mode: "top", size: "l", full: true, fold: false, kb: !!vv && innerHeight - vv.height > 120, gen: false, h: body.clientHeight, safe: __jogabi.top }, k = JSON.stringify(s); if (k === last) return; last = k; top.onState?.(s); };
-  vv?.addEventListener("resize", tell); window.addEventListener("resize", tell); tell();
-  const me = (now = { finish() { if (dead) return; dead = true; clearTimeout(nag); vv?.removeEventListener("resize", tell); window.removeEventListener("resize", tell); if (now === me) now = null; try { onClose?.(); } finally { el.remove(); } } });
+  const P = __jogabi.half, root = document.documentElement;
+  if (!view) { const [a, s] = String(P.saved() || "").split(":"); view = { full: a !== "half", size: SIZES.includes(s) ? s : "m", fold: false }; }
+  const save = () => P.save(`${view.full ? "full" : "half"}:${view.size}`);
+  const swap = h("button.mod-top-swap", { type: "button", onclick: () => setFull(!view.full) }, h("span")), foldBtn = h("button.mod-top-fold", { type: "button", onclick: () => setFold(!folded()) });
+  const grip = h("button.mod-top-grip", { type: "button", onclick: () => (folded() ? setFold(false) : setSize(SIZES[(SIZES.indexOf(view.size) + 1) % SIZES.length])) }, h("i"), h("span"));
+  const bar = h("div.mod-top-bar", h("button.jg-more", { type: "button", onclick: () => openMenu(el) }, "메뉴"), swap, foldBtn, grip, h("button.mod-top-x", { type: "button", "aria-label": "닫기", html: X, onclick: () => __jogabi.close() }));
+  const body = h("div.mod-full-body"), el = h("section.sh.mod-full.mod-side.mod-top-on.open", { role: "dialog", "aria-label": title }, body, bar);
+  document.body.append(el);   const free = () => { try { return ![...el.querySelectorAll("iframe")].some((f) => { const s = f.contentDocument?.getElementById("sheet"); return s && !s.hidden; }) && ![...el.querySelectorAll(".isl-log, .isl-say, .jg-sheet, .jg-ask")].some((e) => e.getClientRects().length); } catch { return true; } };
+  let nag = setTimeout(function ring() { if (!el.isConnected) return; if (!free()) { nag = setTimeout(ring, Math.min(1500, __jogabi.nagWait)); return; } void news(el).then(() => { if (el.isConnected) remind(el); }); }, __jogabi.nagWait);
+  let dead = false, last = "", can = P.fits(TOP_MQ), pull = false;
+  const isFull = () => !can || view.full, folded = () => !isFull() && (view.fold || P.kb() === "chat" || P.over()), tall = () => P.tall(), foldH = () => __jogabi.top + BAR;
+  const tell = () => { if (dead) return; const s = { mode: "top", size: isFull() ? "l" : view.size, full: isFull(), fold: folded(), kb: !!P.kb(), gen: false, h: folded() ? 0 : body.clientHeight, safe: __jogabi.top }, k = JSON.stringify(s); if (k === last) return; last = k; top.onState?.(s); };
+  const paint = () => {
+    if (dead) return; const full = isFull(), fold = folded(), c = root.classList;
+    c.toggle("sh-top-full", full); c.toggle("sh-top-open", !full); c.toggle("sh-top-fold", fold); bar.classList.toggle("mod-top-pull", can); swap.hidden = !can; el.setAttribute("aria-modal", String(full));
+    swap.firstChild.textContent = full ? "채팅" : "전체"; swap.setAttribute("aria-label", full ? "채팅과 같이 보기" : "전체 화면");
+    foldBtn.setAttribute("aria-label", fold ? "펴기" : "접기"); grip.lastChild.textContent = fold ? "펴기" : SIZE_NAMES[view.size]; grip.setAttribute("aria-label", fold ? "펴기" : `크기 바꾸기 · 지금 ${SIZE_NAMES[view.size]}`);
+    __jogabi.low(full);
+    if (!pull) { const v = fold ? foldH() : heightOf(view.size, tall()); P.put(full ? null : { h: v, chat: v, fold }); }
+    tell();
+  };
+  const wake = () => { const r = P.room(); if (!r || r === __jogabi.room) return false; void __jogabi.move(r); return true; };
+  function setFull(v, keep = true) { if (dead || !can) return; stop(); if (v) P.unfocus(); view.full = v; view.fold = false; if (keep) save(); if (!wake()) paint(); }
+  function setFold(v) { stop(); view.fold = v; if (!v) { P.unfocus(); P.skip(); if (wake()) return; } paint(); }
+  function setSize(s) { view.size = s; save(); paint(); }
+  el.addEventListener("mod-top-half", () => { if (view.full) setFull(false, false); });
+  let drag = null, glide = 0, swallow = 0, bottom = 0;
+  const big = () => heightOf("l", tall()), clamp = (v) => Math.max(foldH(), Math.min(bottom, v));
+  const live = (px) => { pull = true; P.put({ h: Math.round(px), chat: Math.round(Math.min(px, big())), drag: true }); };
+  const measure = () => { const on = root.classList.contains("sh-top-full"); if (on) return Math.round(bar.getBoundingClientRect().top) + BAR; return Math.round(tall() - __jogabi.bottom - 58 + BAR); };
+  function stop() { cancelAnimationFrame(glide); if (drag) cancelAnimationFrame(drag.raf); glide = 0; drag = null; pull = false; bar.classList.remove("dragging"); }
+  const land = (d, v) => landing(v, tall(), foldH(), bottom, d.full), hint = (n) => { grip.lastChild.textContent = n.full ? "전체" : n.fold ? "접기" : SIZE_NAMES[n.size]; };
+  const settle = (from, n) => {
+    const to = n.full ? bottom : n.fold ? foldH() : heightOf(n.size, tall()), t0 = performance.now();
+    const end = () => { glide = 0; pull = false; if (n.size) view.size = n.size; view.full = !!n.full; view.fold = !!n.fold; if (view.full) P.unfocus(); if (n.keep) save(); if (!(n.fold ? false : wake())) paint(); };
+    if (Math.abs(to - from) < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return end();
+    const step = (t) => { const k = Math.min(1, Math.max(0, (t - t0) / MS)); if (dead) return; if (k >= 1) return end(); live(from + (to - from) * (1 - (1 - k) ** 3)); glide = requestAnimationFrame(step); };
+    glide = requestAnimationFrame(step);
+  };
+  bar.addEventListener("pointerdown", (e) => {
+    if (glide || drag || !can || P.kb() || e.button > 0) return;
+    drag = { id: e.pointerId, y: e.clientY, dy: 0, moved: false, full: view.full, h0: 0, raf: 0 }; swallow = 0;
+    try { (e.target.closest?.("button") || bar).setPointerCapture(e.pointerId); } catch {   }
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return; drag.dy = e.clientY - drag.y;
+    if (!drag.moved) { if (Math.abs(drag.dy) < 6) return; drag.moved = true; bottom = measure(); drag.h0 = view.full ? bottom : el.getBoundingClientRect().height; bar.classList.add("dragging"); live(drag.h0); view.full = view.fold = false; P.skip(); paint(); }
+    drag.raf ||= requestAnimationFrame(() => { if (!drag) return; drag.raf = 0; const v = clamp(drag.h0 + drag.dy); live(v); hint(land(drag, v)); });
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; cancelAnimationFrame(d.raf); bar.classList.remove("dragging"); if (!d.moved) return;
+    swallow = performance.now() + 400; const v = clamp(d.h0 + d.dy), n = d.full && e.type === "pointercancel" ? { full: true } : land(d, v); live(v); hint(n); settle(v, { ...n, keep: !!n.full !== d.full || !!n.size });
+  };
+  bar.addEventListener("pointerup", drop); bar.addEventListener("pointercancel", drop);
+  bar.addEventListener("click", (e) => { if (swallow > performance.now()) { swallow = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+    for (const k of ["selectstart", "dragstart"]) bar.addEventListener(k, (e) => e.preventDefault());
+  const heard = () => {
+    if (dead || drag || glide) return; if (!P.kb()) can = P.fits(TOP_MQ);
+    const r = P.room(); if (!isFull() && !view.fold && r && r !== __jogabi.room) { __jogabi.save(); view.fold = true; }
+    paint();
+  };
+  const unhear = P.listen(heard);
+  const cover = () => P.cover(el.classList.contains("isl-kb") || !!document.querySelector(".jg-sheet, .jg-ask")), eye = new MutationObserver(cover);
+  eye.observe(el, { attributes: true, attributeFilter: ["class"], childList: true }); eye.observe(document.body, { childList: true });
+  window.addEventListener("resize", tell); paint();
+  const me = (now = { finish() { if (dead) return; stop(); dead = true; clearTimeout(nag); unhear(); eye.disconnect(); P.cover(false); window.removeEventListener("resize", tell); if (now === me) now = null; try { onClose?.(); } finally { el.remove(); } } });
   return { body, el };
 }
 const shutFull = () => now?.finish();
 
 return { skin, assetOf, pageOf, openFull, shutFull };
-};
-$mods["modules/topslot.js"] = function () {
-const topSlot = null;
-
-return { topSlot };
 };
 $mods["connection/marinara.js"] = function () {
 const enc = encodeURIComponent;
@@ -6186,7 +6637,7 @@ function islandSync({ id, key, look, ver = 2, onNewer, mine = () => true  , onRe
   const markOf = (v) => key + ".sync" + (v > 2 ? "-v" + v : ""), MARK = markOf(ver), mark = () => { for (let v = ver; v >= 2; v--) { const m = parse(get(markOf(v))); if (m) return m; } return null; }, ASK = key + ".ask", bak = (side) => `${key}.bak-${side}`, url = `/shell-lite/island/${enc(id)}`;
   const TRY = MARK + ".try";
   let away = false, missed = 0, alone = false;
-  let off = false, busy = null, rev = 0, last = null, timer = 0, dead = false, gone = false;
+  let off = false, busy = null, rev = 0, last = null, timer = 0, dead = false, gone = false, asked = false;
   const api = async (...a) => { try { return await ask(...a); } catch (e) { if (e?.status === 410 && !gone) { gone = off = true; clearInterval(timer); if (!dead) onGone?.(e.body?.to || null); } throw e; } };
   const get = (k) => { try { return store.getItem(k); } catch { return null; } }, set = (k, v) => { try { store.setItem(k, v); return true; } catch { return false; } };
   const keep = (side, raw) => { if (get(ASK) === side && look(get(bak(side))) === "ok" && ahead(parse(get(bak(side))), parse(raw)) >= 0) return; if (set(bak(side), raw)) set(ASK, side); };
@@ -6216,11 +6667,13 @@ function islandSync({ id, key, look, ver = 2, onNewer, mine = () => true  , onRe
     if (p.push) await push();
     return p.use;
   }
-  function push() {
+  const later = () => !asked && rest();
+  function push(now = false) {
     if (off || !mine()) return Promise.resolve(false);
-    if (busy) return busy;
+    if (busy) { asked ||= now; return busy; }
     const ready = (raw) => raw && raw !== last && look(raw) === "ok";
     if (!away && !ready(get(key))) return Promise.resolve(false);
+    asked = now;
     busy = (async () => {
       if (away && !(await join())) return false;
       for (let i = 0; i < 2; i++) {
@@ -6233,18 +6686,18 @@ function islandSync({ id, key, look, ver = 2, onNewer, mine = () => true  , onRe
           if (e?.status !== 409) { reach(false); return false; }
           const s = await api("GET", url).catch(() => null);
           if (!s) { reach(false); return false; }
-          if (!mineBack(s)) { newer(); return false; }
+          if (!mineBack(s)) { if (!later()) newer(); return false; }
         }
       }
       return false;
-    })().finally(() => { busy = null; });
+    })().finally(() => { busy = null; asked = false; });
     return busy;
   }
   async function join() {
     const s = await api("GET", url).catch((e) => { if (e?.status === 404) off = true; else if (!gone) reach(false); return null; });
     if (!s) return false;
     if (typeof s !== "object" || !("rev" in s)) { off = true; return false; }
-    if (!mineBack(s)) { if (s.data && mark()?.rev !== s.rev) { newer(); return false; } rev = Number(s.rev) || 0; }
+    if (!mineBack(s)) { if (s.data && mark()?.rev !== s.rev) { if (!later()) newer(); return false; } rev = Number(s.rev) || 0; }
     away = false; reach(true);
     return true;
   }
@@ -6264,9 +6717,9 @@ function islandSync({ id, key, look, ver = 2, onNewer, mine = () => true  , onRe
     await push();
     return true;
   }
-  async function check() {
-    if (off || dead || busy || !mine()) return;
-    if (away) return void (await push());
+  async function check(now = false) {
+    if (off || dead || busy || !mine() || (!now && rest())) return;
+    if (away) return void (await push(now));
     const s = await api("GET", url).catch(() => null);
     if (s && !busy && !dead && !off && mine() && (Number(s.rev) || 0) !== rev && !mineBack(s)) newer();
   }
@@ -6327,6 +6780,8 @@ function cookie(b, p, other = null, tall = 40) {
   const f = far && other && headOf(other, tall); if (f && f.y < p.y && at(n) > f.x - 6 && at(n) < f.x + f.w + 6) { const side = p.x >= other.x ? 1 : -1; let k = n; while (k + side >= 0 && k + side <= last && at(k) > f.x - 6 && at(k) < f.x + f.w + 6) k += side; n = k; }
   const d = p.x - at(n); slant = d < -5 ? -1 : d > 5 ? 1 : 0; return { ...b, tail: CELL / 2 + n * CELL, dir: (up ? "u" : slant ? "" : "d") + (slant < 0 ? "l" : slant > 0 ? "r" : ""), up, far };
 }
+const picOf = (b, p) => ({ x: b.x + 4, y: b.y >= p.y ? b.y : b.y + 16, w: 36, h: 28 });
+const round = (q, r) => { const R = r.w / 2, x = r.x + R, y = r.y + R; return Math.hypot(x - clamp(x, q.x, q.x + q.w), y - clamp(y, q.y, q.y + q.h)) < R; };
 const dotAt = (s, top = 0, low = false) => dotsAt(s, top, low)[0] || null;
 function dotsAt(s, top = 0, low = false) {
   if (!s?.ok || !s.me?.on) return [];
@@ -6339,8 +6794,13 @@ function dotsAt(s, top = 0, low = false) {
   if (pal && pal.y - DOT >= top - 12) tries.push({ ...lim(me.x - DOT / 2, top), y: Math.round(pal.y - DOT) });
   for (const dx of [-36, 36]) tries.push(lim(me.x - DOT / 2 + dx, me.y - DOT));
   { const low0 = lim(me.x - DOT / 2, me.y + BODY + 4), off = (b) => Math.abs(b.x + DOT / 2 - me.x); tries.push(...no.filter((r) => hit(low0, r)).flatMap((r) => [lim(r.x + r.w + 1, low0.y), lim(r.x - DOT - 1, low0.y)]).sort((a, b) => off(a) - off(b))); }
-  const mine = headOf(me, BODY);
-  return tries.filter((t, i) => !no.some((r) => hit(t, r)) && !(pal && hit(t, pal)) && !(i !== n && hit(t, mine)) && Math.abs(t.x + DOT / 2 - me.x) <= 66).map((b) => tailed(b, me));
+  const mine = headOf(me, BODY), tags = s.tags || [], named = (b) => tags.some((r) => hit(picOf(b, me), r)), fit = (t, i) => !no.some((r) => hit(t, r)) && !(pal && hit(t, pal)) && !(i !== n && hit(t, mine)) && Math.abs(t.x + DOT / 2 - me.x) <= 66;
+  const spare = () => { const y = me.y + BODY + 4, L = [me.x - DOT / 2, 0, s.w - DOT, ...(pal ? [pal.x - DOT - 1, pal.x + pal.w + 1] : [])].map((x) => lim(x, y)); for (const r of tags) if (r.y - DOT - 1 >= top - 14) for (const x of [me.x - DOT / 2, r.x - 41, r.x + r.w - 3]) L.push({ ...lim(x, top), y: Math.round(r.y - DOT - 1) }); return L.filter((t) => { const q = picOf(t, me); return Math.abs(t.x + DOT / 2 - me.x) <= 66 && !hit(q, mine) && !(pal && hit(q, pal)) && !tags.some((r) => hit(q, r)) && !no.some((r) => (Math.abs(r.w - r.h) < 4 ? round(q, r) : hit(q, r))); }).sort((a, b) => off(a) - off(b)); }, off = (b) => Math.abs(b.x + DOT / 2 - me.x) + (b.y < me.y ? Math.max(0, me.y - DOT - b.y) * 1.4 : 40);
+  const own = (b) => !!s.talkTo && hit(picOf(b, me), { x: mine.x + 4, y: mine.y + 8, w: mine.w - 8, h: mine.h - 8 }), best = (L) => (L[0] && own(L[0]) ? [...L.filter((b) => !own(b)), ...spare(), ...L] : L);
+  if (!tags.length) { const L = tries.filter(fit); return best(L.length ? L : spare()).map((b) => tailed(b, me)); }
+  const ok = tries.filter(fit), first = ok[0]; if (!first || !named(first)) return best(first ? ok : spare()).map((b) => tailed(b, me));
+  const by = tags.flatMap((r) => [...[r.x - 41, r.x + r.w - 3].map((x) => lim(x, first.y)), ...(r.y - DOT - 1 >= top - 12 ? [{ ...lim(me.x - DOT / 2, top), y: Math.round(r.y - DOT - 1) }] : [])]).filter((t) => fit(t, -1) && !named(t) && Math.abs(t.x + DOT / 2 - me.x) <= 22).sort((a, b) => off(a) - off(b));
+  return best([...by, ...ok]).map((b) => tailed(b, me));
 }
 function boxAt(s, w, h, top = 0, p = s.me) {
   return cookie({ x: Math.round(middle(s, p, w)), y: Math.round(clamp(p.y - h - GAP, top + EDGE, s.h - h - EDGE)), w, h }, p);
@@ -6431,7 +6891,7 @@ function put(s, size, top, dot) {
   return out;
 }
 
-return { DOT, hit, wordy, dotAt, boxAt, layout, askAt };
+return { DOT, hit, wordy, picOf, dotAt, boxAt, layout, askAt };
 };
 $mods["modules/island/bridge/room.js"] = function () {
 const { call } = $use("connection/marinara.js");
@@ -6439,6 +6899,7 @@ const enc = encodeURIComponent, newId = () => Date.now().toString(36) + Math.ran
 const GAP_MS = 10 * 60e3;
 const CAP = { rp: 600 };
 const grouped = (lines) => lines.map((l, i) => { const p = lines[i - 1], gap = !p || l.at - p.at > GAP_MS; return { ...l, gap, first: gap || p.who !== l.who || (l.who === "pal" && (p.c || "") !== (l.c || "")) }; });
+const BLIND = "이 모델은 사진을 못 봐요\n글로만 보낼까요?"  ;
 function talkRoom({ chatId, palId = () => "", to = () => ""  , here = () => true  , rp = () => null, api = call, onChange: tell = () => {}, onPal = () => {}, poll = 2500, soon = 1000  , most = 70e3  , lag = 1200, slow = 20e3 }) {
   const url = `/shell-lite/island-talk/room/${enc(chatId)}`, st = { lines: [], taken: [], day: null, connectionId: null, effort: null, busy: false, more: false, ready: false, off: false, slow: false, nature: false, memo: false, scene: 399  , chorus: null  , next: ""  , use: null, memoSet: null, c0: null, names: {} };
   let rev = -1, last = null, mine = [], dids = [], flying = 0, hurt = ""  , timer = 0, didT = 0, slowT = 0, nextT = 0, dead = false; const asks = {};
@@ -6446,12 +6907,13 @@ function talkRoom({ chatId, palId = () => "", to = () => ""  , here = () => true
   const onChange = () => { count(false); tell(); };
   const one = (l) => /^(ny-\d{4}-(ask|ans)|vt-\d{4}-note)$/.test(l.id), calm = (l) => (l.fail && one(l) ? { ...l, fail: undefined, code: undefined } : l);
   const lines = () => { const has = new Set(st.lines.map((l) => l.id)); return [...st.lines, ...[...dids.map((d) => ({ ...d, who: "did", t: d.text })), ...mine].filter((l) => !has.has(l.id)).sort((a, b) => a.at - b.at)].map(calm); };
+  const pics = new Map();
   const take = (v, own = false) => {
     if (dead || !v || !Array.isArray(v.lines) || v.rev < rev) return;
     rev = v.rev;
     const seen = last, old = st.lines.length && v.lines.length && st.lines[0].n < v.lines[0].n ? st.lines.filter((l) => l.n < v.lines[0].n) : [];
     const next = (own ? flying > 1 : flying > 0) ? ""   : String(v.next || ""); if (next !== st.next) nextT = next ? Date.now() : 0;
-    Object.assign(st, { next, lines: [...old, ...v.lines], taken: v.taken || [], day: v.day || null, connectionId: v.connectionId ?? null, effort: v.effort ?? null, busy: !!v.busy, more: old.length ? st.more : !!v.more, ready: true, off: false, nature: !!v.nature, memo: !!v.memo, scene: Math.max(400, Math.min(1200, Number(v.sceneMax) || 400)) - 1, chorus: v.chorus ? { ...st.chorus, ...v.chorus } : null, use: v.use || null, c0: v.c0 || null, names: v.who || {} });
+    Object.assign(st, { next, lines: [...old, ...v.lines.map((l) => (l.code === "vision" ? { ...l, fail: BLIND } : l))], taken: v.taken || [], day: v.day || null, connectionId: v.connectionId ?? null, effort: v.effort ?? null, busy: !!v.busy, more: old.length ? st.more : !!v.more, ready: true, off: false, nature: !!v.nature, memo: !!v.memo, scene: Math.max(400, Math.min(1200, Number(v.sceneMax) || 400)) - 1, chorus: v.chorus ? { ...st.chorus, ...v.chorus } : null, photo: v.photo || null, use: v.use || null, c0: v.c0 || null, names: v.who || {} });
     CAP.rp = Math.max(600, Math.min(1200, Number(v.rpMax) || 600));
     const has = new Set(st.lines.map((l) => l.id));
     mine = mine.filter((l) => !has.has(l.id));
@@ -6475,7 +6937,7 @@ function talkRoom({ chatId, palId = () => "", to = () => ""  , here = () => true
   const crowd = (line, n) => { if (!(line.h?.length > 1)) return null; const lead = line.h.includes(n.pal); return { pal: lead ? n.pal : line.h[0], can: lead ? n.can : []  , near: line.h, ...(line.ask ? { first: line.ask } : {}) }; };
   const post = async (line) => {
     if (line.h && !st.chorus?.on) delete line.h; const pal = line.h?.length > 1 ? (line.h.includes(nowPal()) ? nowPal() : line.h[0]) : aim(line.c), n = now(pal !== nowPal() ? pal : "", line.id), g = crowd(line, n);   line.c = pal; drop();   flying++; onChange();
-    try { const v = await api("POST", `${url}/say`, { id: line.id, text: line.t, memo: 1  , ...n, ...(g || (pal !== n.pal ? { pal, can: []   } : {})), did: wire() }); take(v, true); return true; }
+    try { const v = await api("POST", `${url}/say`, { id: line.id, text: line.t, memo: 1  , ...n, ...(g || (pal !== n.pal ? { pal, can: []   } : {})), ...(line.ph && st.photo ? { photo: { ...line.ph, ...(st.photo.can && st.photo.on && pics.has(line.id) ? { img: pics.get(line.id) } : {}) } } : {}), did: wire() }); take(v, true); if (!st.lines.find((x) => x.id === line.id)?.fail) pics.delete(line.id); return true; }
     catch (e) {
       if (dead) return false;
       if (e?.status) { line.fail = e.body?.error || "보내지 못했어요"; line.code = e.body?.code; return false; }
@@ -6492,11 +6954,11 @@ function talkRoom({ chatId, palId = () => "", to = () => ""  , here = () => true
     waitee() { if (hurt) return hurt !== nowPal() ? hurt : ""; if (st.next) return st.next === nowPal() ? "" : st.next; const L = lines(), i = L.findLastIndex((l) => l.who === "me"), l = L[i]; if (!l?.c) return this.other(l); return l.c !== nowPal() && !L.slice(i + 1).some((x) => x.who === "pal")   ? l.c   : ""; },
     crowded() { const L = lines(), i = L.findLastIndex((l) => l.who === "me"); return this.many(L[i]) && !L.slice(i + 1).some((l) => l.who === "pal"); },
     many: (l) => l?.h?.length > 1,
-    say(text, g = null, to1 = ""  ) { const t = String(text || "").trim().slice(0, 500); if (!t) return null; const line = { id: newId(), who: "me", c: to1 || aim(), t, at: Date.now(), ...(g?.near.length > 1 ? { h: g.near, ...(g.first ? { ask: g.first } : {}) } : {}) }; mine.push(line); hurt = ""; void post(line); return line; },
+    say(text, g = null, to1 = ""  , pic = null  ) { const t = String(text || "").trim().slice(0, 500); if (!t && !pic) return null; const line = { id: newId(), who: "me", c: to1 || aim(), t, at: Date.now(), ...(pic ? { ph: { note: pic.note, kind: pic.kind } } : {}), ...(g?.near.length > 1 ? { h: g.near, ...(g.first ? { ask: g.first } : {}) } : {}) }; if (pic?.img) pics.set(line.id, pic.img); mine.push(line); hurt = ""; void post(line); return line; },
     async ouch(b) { hurt = b.cid; flying++; onChange(); try { let it = null; if (b.why === "ouch") try { it = rp()?.ouched?.(b.cid, st.scene) || null; } catch {   } const r = await api("POST", `${url}/first`, { ...b, pal: nowPal(), scene: it ? it.scene : now(b.cid !== nowPal() ? b.cid : "").scene, can: [], did: wire() }); if (r?.said) it?.done();   if (r?.view) take(r.view); return r; } finally { flying--; hurt = ""; if (!dead) onChange(); } },
     canOnce: () => st.ready && !st.off && !!st.connectionId && (!st.day || st.day.n < st.day.max) && !flying && !st.busy,
     async once({ id, text, c = "" }) { const t = String(text || "").trim().slice(0, 500), line = { id: String(id), who: "me", c: String(c || "") || aim(), t, at: Date.now() }; if (!t || !one(line) || !this.canOnce() || lines().some((l) => l.id === line.id)) return false; mine.push(line); hurt = ""; await post(line); const got = st.lines.find((l) => l.id === line.id); return !line.fail && !!got && !got.fail && st.lines.some((l) => l.who === "pal" && l.n > got.n); },
-    again(id) { const l = mine.find((x) => x.id === id) || st.lines.find((x) => x.id === id && x.who === "me"); if (!l || !l.fail || one(l)) return; delete l.fail; if (l.h) { l.h = l.h.filter((c) => here(c)); if (l.h.length < 2) { if (l.h[0]) l.c = l.h[0]; delete l.h; } if (!l.h?.includes(l.ask)) delete l.ask; }   void post(l); },
+    again(id) { const l = mine.find((x) => x.id === id) || st.lines.find((x) => x.id === id && x.who === "me"); if (!l || !l.fail || one(l)) return; if (l.code === "vision") pics.delete(l.id);   delete l.code; delete l.fail; if (l.h) { l.h = l.h.filter((c) => here(c)); if (l.h.length < 2) { if (l.h[0]) l.c = l.h[0]; delete l.h; } if (!l.h?.includes(l.ask)) delete l.ask; }   void post(l); },
     async stop() { count(true); drop(); tell(); try { take(await api("POST", `${url}/stop`, {})); } catch { await load(); } },
     did(x) {
       const id = String(x?.id || "").slice(0, 64), text = String(x?.text || "").trim().slice(0, 80);
@@ -6509,7 +6971,8 @@ function talkRoom({ chatId, palId = () => "", to = () => ""  , here = () => true
     async older() { const first = st.lines[0]?.n; if (!first || !st.more) return; const v = await api("GET", `${url}?before=${first}`); st.lines = [...v.lines, ...st.lines]; st.more = !!v.more; onChange(); },
     async model(connectionId) { await api("PUT", "/shell-lite/island-talk/set", { connectionId }); st.connectionId = connectionId; onChange(); },
     async effort(effort) { await api("PUT", "/shell-lite/island-talk/set", { effort }); st.effort = effort; onChange(); },
-    async chorus(on) { const v = await api("PUT", "/shell-lite/island-talk/set", { chorus: { on } }); st.chorus = { ...st.chorus, on, ...v?.chorus }; onChange(); },
+    async photo(on) { const v = await api("PUT", "/shell-lite/island-talk/set", { photo: { on } }); st.photo = { ...st.photo, on, ...v?.photo }; onChange(); },
+    async chorus(on, both) { const c = both === undefined ? { on } : { on, both }; const v = await api("PUT", "/shell-lite/island-talk/set", { chorus: c }); st.chorus = { ...st.chorus, ...c, ...v?.chorus }; onChange(); },
     memo: { list: () => api("GET", `${url}/memo`), edit: (i, b) => api("PUT", `${url}/memo/${enc(i)}`, b), del: (i) => api("DELETE", `${url}/memo/${enc(i)}`) },
     sets,
     ahead(text) { const t = String(text || "").trim(); if (st.memoSet?.emb && t.length > 3 && !dead) void Promise.resolve(api("POST", `${url}/ahead`, { text: t.slice(0, 300) })).catch(() => {}); },
@@ -6528,7 +6991,7 @@ function talkRoom({ chatId, palId = () => "", to = () => ""  , here = () => true
   };
 }
 
-return { GAP_MS, CAP, grouped, talkRoom };
+return { GAP_MS, CAP, grouped, BLIND, talkRoom };
 };
 $mods["modules/island/bridge/look.js"] = function () {
 const CELL = 20;
@@ -6621,7 +7084,7 @@ function memoSetting({ room, conns, cost, redo }) {
   };
   const tip = h("p.isl-hint.isl-emb-tip", s.emb ? "뜻이 비슷한 추억도 찾아요. 옛일을 물으면 3초까지 기다릴 수 있어요" : embeds.length ? `낱말이 겹치는 추억만 찾아요. 「${embeds[0].name || embeds[0].model}」 연결을 고르면 다른 말로 물어도 찾아요` : "낱말이 겹치는 추억만 찾아요");
   const used = h("p.isl-hint"), u = room.st.use || {}, sum = async (l) => { const t = await Promise.all((l || []).map((x) => cost({ at: Date.now(), use: x }).catch(() => null))), n = (l || []).reduce((a, x) => a + x.n, 0); return [n, t.length === 1 && t[0] ? t[0].split(" · ")[0] : ""]; };
-  void Promise.all([sum(u.talk), sum(u.memo)]).then(([a, b]) => { used.textContent = `오늘 · 수다 ${a[0]}번${a[1] ? ` ${a[1]}` : ""} · 기억 정리 ${b[0]}번${b[1] ? ` ${b[1]}` : ""} · 추억 찾기 ${u.emb?.n || 0}번`; }).catch(() => {});
+  void Promise.all([sum(u.talk), sum(u.memo), sum(u.photo)]).then(([a, b, c]) => { used.textContent = `오늘 · 수다 ${a[0]}번${a[1] ? ` ${a[1]}` : ""}${c[0] ? ` · 사진 ${c[0]}번${c[1] ? ` ${c[1]}` : ""}` : ""} · 기억 정리 ${b[0]}번${b[1] ? ` ${b[1]}` : ""} · 추억 찾기 ${u.emb?.n || 0}번`; }).catch(() => {});
   return [h("h4.isl-mem-h", "기억"), h("div.isl-set-row", h("span", "기억 정리"), flip), ...(s.on ? [h("label.isl-set-row", h("span", "정리하는 모델"), pick), ...(s.connectionId ? [h("label.isl-set-row", h("span", "정리 추론"), think)] : [])] : []), h("p.isl-hint", s.on && !__jogabi.back.alone() ? FALLBACK : s.on ? "오래된 말이 30마디 쌓일 때마다 한 번 불러 짧게 적어요. 하루 수에 같이 세요" : "꺼 두면 새 추억을 적지 않아요. 적힌 것은 그대로 떠올려요"),
     h("label.isl-set-row", h("span", "추억 찾기"), find), ask, tip, say, used];
 }
@@ -6635,7 +7098,7 @@ const { measure, LOG_WIDE } = $use("modules/island/bridge/look.js");
 const { isEmbed, memoPanel, memoSetting } = $use("modules/island/bridge/memo.js");
 const clock = new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit" }), date = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" });
 const when = (at) => { const d = new Date(at), t = clock.format(d); return d.toDateString() === new Date().toDateString() ? t : `${date.format(d)} ${t}`; };
-function talkLog({ room, who, tone = () => "pal"  , face, people = async () => "", models, bubble, carry, first = () => null  , cost = async () => null, isle = () => null, onClose }) {
+function talkLog({ room, who, tone = () => "pal"  , face, people = async () => "", models, bubble, carry, first = () => null  , pic = () => null  , cost = async () => null, isle = () => null, onClose }) {
   const list = h("div.isl-log-list", { role: "log", "aria-label": "나눈 말" }), foot = h("div.isl-log-foot"), set = h("div.isl-log-set", { hidden: true });
   const gear = h("button.isl-log-gear", { type: "button", "aria-label": "수다 설정", "aria-expanded": "false", onclick: () => setting(set.hidden) }, "설정");
   const mem = memoPanel({ room, who, isle }), memo = h("button.isl-log-mem", { type: "button", hidden: true, "aria-expanded": "false", onclick: () => recall(mem.el.hidden) }, "추억");
@@ -6660,8 +7123,8 @@ function talkLog({ room, who, tone = () => "pal"  , face, people = async () => "
   const hue = (l) => tone(room.other(l));
   const row = (l) => {
     if (l.who === "did") return h("p.isl-did", `${l.by === "pal" ? palName(l) : who.me.name} · ${l.t}`);
-    const mine = l.who === "me", body = [l.t ? h(`p.isl-b.isl-c-${l.fail ? "fail" : mine ? "me" : hue(l)}`, l.use ? { role: "button", tabindex: "0", "aria-expanded": String(shown === l.id), onclick: () => { shown = shown === l.id ? null : l.id; key = ""; stay = true; paint(); } } : {}, l.t) : null, l.use && shown === l.id ? priceEl(l) : null, l.act && !l.t ? h("p.isl-did", "말없이 움직였어요") : null];
-    if (l.fail) body.push(h("p.isl-fail", h("span", l.fail), l.code === "model" ? h("button", { type: "button", onclick: () => setting(true) }, "고르기") : h("button", { type: "button", onclick: () => room.again(l.id) }, "다시")));
+    const mine = l.who === "me", body = [l.t ? h(`p.isl-b.isl-c-${l.fail ? "fail" : mine ? "me" : hue(l)}`, l.use ? { role: "button", tabindex: "0", "aria-expanded": String(shown === l.id), onclick: () => { shown = shown === l.id ? null : l.id; key = ""; stay = true; paint(); } } : {}, l.t) : null, l.ph ? pic(l) : null, l.use && shown === l.id ? priceEl(l) : null, l.act && !l.t ? h("p.isl-did", "말없이 움직였어요") : null];
+    if (l.fail) body.push(h(`p.isl-fail${l.code === "vision" ? ".isl-ask2" : ""}`, h("span", l.fail), l.code === "model" ? h("button", { type: "button", onclick: () => setting(true) }, "고르기") : h("button", { type: "button", onclick: () => room.again(l.id) }, l.code === "vision" ? "글로만 보내기" : "다시")));
     if (l.fb) body.push(h("p.isl-fail", "다른 연결이 대신 답했어요"));
     return h(`div.isl-row${mine ? ".me" : ""}${l.first ? "" : ".next"}`, l.first ? faceEl(l.who, mine ? "" : room.other(l)) : null, h("div.isl-col", l.first && !mine ? h(`span.isl-name.isl-c-${hue(l)}`, palName(l)) : null, ...body));
   };
@@ -6860,21 +7323,23 @@ const ASK_MS = 3 * 60e3, TOLD = "shell.islandChorusTold";
 const NOTE = "둘이 답하면 두 번 값이 들어요 · 설정에서 한 명만으로 바꿀 수 있어요";
 const gapOf = (t) => Math.max(1800, Math.min(5000, 1200 + String(t || "").length * 80));
 function islandChorus({ room, rp = () => null, lead = () => "", drafting = () => false, now = () => Date.now(), store = globalThis.localStorage }) {
-  let asked = null  , talked = -Infinity, at = 0  , only = false  , last = null, wait = [];
+  let asked = null  , talked = -Infinity, at = 0  , only = false  , last = null, wait = [], held = null  ;
   const safe = (f, d) => { try { return f() ?? d; } catch { return d; } };
   const on = () => room.st.chorus?.on === true;
   function pick() {
     if (only && !safe(drafting, false)) only = false;
     if (!on() || only) return null;
     if (asked && now() > asked.until) asked = null;
-    const near = safe(() => rp()?.hear?.({ must: asked?.cid || "", talk: now() - talked < ASK_MS }), null);
+    const near = safe(() => rp()?.hear?.({ must: asked?.cid || "", talk: now() - talked < ASK_MS, keep: held?.many ? held.near : [] }), null);
+    if (held && Array.isArray(near)) { held.many ??= near.length > 1; if (held.many) held.near = near; }
     return Array.isArray(near) ? { near, first: asked && near.includes(asked.cid) ? asked.cid : "" } : null;
   }
   return {
     on, pick,
     one: (g) => (g.near.length === 1 && g.near[0] !== lead() ? g.near[0] : ""),
     toLead() { only = true; },
-    sent() { only = false; asked = null; talked = now(); },
+    opened(v) { held = v ? { many: null, near: [] } : null; },
+    sent() { only = false; asked = null; talked = now(); if (held) held = { many: null, near: [] }; },
     came(l) { talked = now(); if (l.first && !(asked && l.fid && asked.fid === l.fid)) asked = { cid: l.c || lead(), fid: l.fid || "", until: now() + ASK_MS }; },
     later(l, run) {
       const before = last, rest = gapOf(before?.t) - (now() - at); last = l; if (l.first || !l.to || before?.to !== l.to || (before.c || "") === (l.c || "") || rest <= 0) { at = now(); return false; }
@@ -6888,25 +7353,86 @@ function islandChorus({ room, rp = () => null, lead = () => "", drafting = () =>
     told() { safe(() => store.setItem(TOLD, "1")); },
   };
 }
-function chorusCost(est, prices) {
+const modeOf = (c) => (c?.on !== true ? 0 : c.both === true ? 2 : 1), three = (c) => typeof c?.both === "boolean";
+function chorusCost(est, prices, mode = 1) {
   const L = (Array.isArray(est) ? est : []).slice(0, 2); if (!L.length || !L[0]) return "";
   const won = (x) => `약 ₩${x < 10 ? (Math.round(x * 10) / 10).toLocaleString("ko-KR") : Math.round(x).toLocaleString("ko-KR")}`, credit = (x) => `약 ${(Math.round(x * 10) / 10).toLocaleString("ko-KR")}크레딧`;
   const one = (e, p) => (p?.won != null ? won(p.won) : p?.credit != null ? credit(p.credit) : `입력 ${Math.round(e.in).toLocaleString("ko-KR")}토큰쯤`);
+  if (mode !== 1) { const i = mode ? 1 : 0; return L[i] ? `말 한 번에 ${one(L[i], prices?.[i])}` : ""; }
   return L.map((e, i) => e && `${["한 명이", "둘이"][i]} 답하면 ${one(e, prices?.[i])}`).filter(Boolean).join(" · ");
 }
 function chorusSetting({ room, many = () => false, price = priceOf }) {
   if (!room.st.chorus || !many()) return null;
   const box = h("div.isl-first.isl-chorus"), say = h("p.isl-hint", { role: "status" }), cost = h("p.isl-first-cost", { hidden: true });
   const draw = () => {
-    const on = room.st.chorus?.on === true, one = (v, t) => h("button", { type: "button", role: "radio", "aria-checked": String(on === v), onclick: async () => { if (room.st.chorus?.on === v) return; say.textContent = ""; try { await room.chorus(v); } catch { say.textContent = "못 바꿨어요. 다시 눌러 주세요"; } draw(); } }, t);
-    box.replaceChildren(h("span.isl-first-head", "다 같이 수다"), h("div.isl-seg.two", { role: "radiogroup", "aria-label": "다 같이 수다" }, one(false, "한 명만"), one(true, "다 같이")), cost, h("p.isl-hint", on ? "곁에 있는 사람들이 듣고 보통 한 명, 가끔 둘이 답해요. 답하는 사람마다 모델을 한 번씩 불러요" : "늘 한 명에게만 말해요"), say);
+    const c = room.st.chorus, all = three(c), m = modeOf(c), one = (v, t) => h("button", { type: "button", role: "radio", "aria-checked": String(m === v), onclick: async () => { if (modeOf(room.st.chorus) === v) return; say.textContent = ""; try { await (all ? room.chorus(v > 0, v === 2) : room.chorus(v > 0)); } catch { say.textContent = "못 바꿨어요. 다시 눌러 주세요"; } draw(); price1(); } }, t);
+    box.replaceChildren(h("span.isl-first-head", "다 같이 수다"), h(all ? "div.isl-seg.three" : "div.isl-seg.two", { role: "radiogroup", "aria-label": "다 같이 수다" }, one(0, "한 명만"), ...(all ? [one(1, "가끔 둘"), one(2, "늘 둘")] : [one(1, "다 같이")])), cost, h("p.isl-hint", m === 2 ? "곁에 둘 이상 있으면 늘 둘이 답해요. 말할 때마다 모델을 두 번 불러요" : m ? "곁에 있는 사람들이 듣고 보통 한 명, 가끔 둘이 답해요. 답하는 사람마다 모델을 한 번씩 불러요" : "늘 한 명에게만 말해요"), say);
   };
+  let est = null, won = null; const price1 = () => { const t = est ? chorusCost(est, won, three(room.st.chorus) ? modeOf(room.st.chorus) : 1) : ""; cost.replaceChildren(...t.split(" · ").flatMap((x, i) => [i ? " · " : "", h("span", { style: "white-space:nowrap" }, x)]));   cost.hidden = !t; };
   draw();
-  void Promise.resolve(room.sets()).then(async () => { const est = room.st.chorus?.est; if (!est) return; const show = (p) => { const t = chorusCost(est, p); cost.replaceChildren(...t.split(" · ").flatMap((x, i) => [i ? " · " : "", h("span", { style: "white-space:nowrap" }, x)]));   cost.hidden = !t; }; show(null); show(await Promise.all(est.map((e) => Promise.resolve(e && price(e)).catch(() => null)))); }).catch(() => {});
+  void Promise.resolve(room.sets()).then(async () => { est = room.st.chorus?.est || null; draw(); if (!est) return; price1(); won = await Promise.all(est.map((e) => Promise.resolve(e && price(e)).catch(() => null))); price1(); }).catch(() => {});
   return box;
 }
 
-return { NOTE, gapOf, islandChorus, chorusCost, chorusSetting };
+return { NOTE, gapOf, islandChorus, modeOf, chorusCost, chorusSetting };
+};
+$mods["screens/presets-logic.js"] = function () {
+function estTokens(t) {
+  let w = 0;
+  for (const ch of String(t || "")) { const c = ch.codePointAt(0); w += (c >= 0xac00 && c <= 0xd7a3) || (c >= 0x3131 && c <= 0x318e) ? 50 : (c >= 0x3040 && c <= 0x30ff) || (c >= 0x4e00 && c <= 0x9fff) ? 67 : 25; }
+  return Math.ceil(w / 100);
+}
+return { estTokens };
+};
+$mods["modules/island/bridge/photo.js"] = function () {
+const { h } = $use("screens/dom.js");
+const { estTokens } = $use("screens/presets-logic.js");
+const { priceOf } = $use("modules/island/bridge/first.js");
+const WARN = "「사진도 같이」를 켜면 사진이 고른 연결의 모델로 나가요. 그림을 못 보는 모델이면 글로만 보낼지 물어봐요. 무료나 중계 연결은 사진을 어떻게 쓰는지 그곳의 약관을 봐 주세요.";
+const LOCKED = "여기서는 그림을 같이 보내는 길이 없어서 「사진도 같이」는 잠겨 있어요. 사진에 찍힌 것은 글로 적어 보내요";
+const FIT = 212  , SENT = "shell.island.photo.sent", num = (n) => Math.round(n).toLocaleString("ko-KR");
+function picTokens(w, hh, model = "") {
+  if (!w || !hh) return 0; if (/claude|opus|sonnet|haiku|fable/i.test(model)) return Math.ceil(w / 28) * Math.ceil(hh / 28);
+  return /gemini/i.test(model) ? (w <= 384 && hh <= 384 ? 258 : Math.ceil(w / 768) * Math.ceil(hh / 768) * 258) : null;
+}
+async function costLine({ note = "", w = 0, h: hh = 0 }, est, price = priceOf) {
+  const t = estTokens(note), pic = picTokens(w, hh, est?.m), more = t + (pic || 0), odd = w && pic === null ? " · 사진 값은 이 모델의 셈을 몰라 빠졌어요" : "", own = `글 ${num(t)}토큰쯤${pic ? ` + 사진 ${num(pic)}토큰쯤` : ""}`;
+  if (!est?.in) return own + odd; const e = { ...est, in: est.in + more }, p = await Promise.resolve(price(e)).catch(() => null), won = (x) => (x < 10 ? (Math.round(x * 10) / 10).toLocaleString("ko-KR") : num(x));
+  return `${p?.won != null ? `답까지 약 ₩${won(p.won)}` : p?.credit != null ? `답까지 약 ${won(p.credit)}크레딧` : `답까지 입력 ${num(e.in)}토큰쯤`} (${own})${odd}`;
+}
+function sentBook(store = localStorage) {
+  const read = () => { try { const o = JSON.parse(store.getItem(SENT)); return Array.isArray(o) ? o : []; } catch { return []; } };
+  return { get: (id) => read().find((x) => x[0] === id)?.[1] || 0,   size: (id) => read().find((x) => x[0] === id)?.slice(2, 4) || [], add(id, pic, w = 0, hh = 0) { if (!pic) return; try { store.setItem(SENT, JSON.stringify([...read().filter((x) => x[0] !== id), [id, pic, w, hh]].slice(-200))); } catch {   } } };
+}
+function photoTalk({ room, to, send, win = () => null, said = () => false  , book = sentBook(), price = priceOf }) {
+  let aim = "";   const urls = new Map(), open = new Set(), box = () => { try { return win()?.IslandPhotoBox || null; } catch { return null; } };
+  const both = () => !!(room.st.photo?.can && room.st.photo.on);
+  const urlOf = (id) => { if (!urls.has(id)) urls.set(id, Promise.resolve().then(async () => { const n = book.get(id), p = n && (await box()?.get(n)); return p?.data ? URL.createObjectURL(new Blob([p.data], { type: "image/webp" })) : ""; }).catch(() => "")); return urls.get(id); };
+  return {
+    snap: {
+      ready() { if (!room.st.photo || !room.st.connectionId) return null; const [name, cid] = to(); aim = cid || ""; return { to: name || "상대", both: both(), said: !!said() }; },
+      async cost(q) { let est = null; try { await room.sets(); est = room.st.chorus?.est?.[0] || null; } catch {   } return costLine(q, est, price); },
+      async send({ id = 0, text = "", note = "", kind = "mid", w = 0, h: hh = 0, img = null }) {
+        if (!room.st.photo || !room.st.connectionId) return false; let data = null; if (img && both()) { let s = ""; for (let i = 0; i < img.length; i += 8192) s += String.fromCharCode(...img.subarray(i, i + 8192)); data = `data:image/webp;base64,${btoa(s)}`; }
+        const l = send({ text, note: String(note).slice(0, room.st.photo.note || 500), kind, img: data, to: aim }); if (!l) return false; book.add(l.id, id, w, hh); return true;
+      },
+    },
+    el(l, none = false) {
+      let e = null; const wide = open.has(l.id), [w, hh] = book.size(l.id), flip = (x) => { if (wide) open.delete(l.id); else open.add(l.id); const n = this.el(l, none); e.replaceWith(n); if (x?.key) n.focus?.({ preventScroll: true });   };
+      const at = { role: "button", tabindex: "0", "aria-expanded": String(wide), "aria-label": wide ? "보여 준 사진 작게" : "보여 준 사진 크게", onclick: flip, onkeydown: (x) => { if (x.key === "Enter" || x.key === " ") { x.preventDefault(); flip(x); } } }, note = wide ? h("span.isl-hint", l.ph?.note || "") : null;
+      if (none || !book.get(l.id) || !w || !hh) { delete at["aria-label"]; const e1 = h("p.isl-did.isl-pic-none", at, wide ? "보여 준 사진" : "사진을 보여 줬어요 · 누르면 글 보기", note); e = e1; return e1; }
+      const img = h("img", { alt: "", width: String(FIT), height: String(Math.round((FIT * hh) / w))  , decoding: "async", draggable: "false" }); e = h(`figure.isl-pic${wide ? ".wide" : ""}`, at, img, note);
+      void urlOf(l.id).then((u) => { if (u) img.src = u; else e.replaceWith(this.el(l, true)); }); return e;
+    },
+    setting() {
+      if (!room.st.photo) return null; const e = h("div.isl-first.isl-photo"), say = h("p.isl-hint", { role: "status" });
+      const draw = () => { const on = both(), can = !!room.st.photo?.can, one = (v, t) => h("button", { type: "button", role: "radio", "aria-checked": String(on === v), disabled: v && !can, onclick: async () => { if (both() === v) return; say.textContent = ""; try { await room.photo(v); } catch (x) { say.textContent = x?.body?.error || "못 바꿨어요. 다시 눌러 주세요"; } draw(); } }, t); e.replaceChildren(...[h("h4.isl-mem-h", "섬 사진 보여 주기"), h("div.isl-seg.two", { role: "radiogroup", "aria-label": "섬 사진 보여 주기" }, one(false, "글로만"), one(true, "사진도 같이")), h("p.isl-hint", !can ? LOCKED : on ? WARN : `지금은 사진에 찍힌 것을 글로 적어 보내요. ${WARN}`), say]); }; draw(); return e;
+    },
+    end() { for (const u of urls.values()) void u.then((x) => x && URL.revokeObjectURL(x)); urls.clear(); },
+  };
+}
+
+return { WARN, LOCKED, picTokens, costLine, sentBook, photoTalk };
 };
 $mods["modules/island/bridge/ouch.js"] = function () {
 const { h } = $use("screens/dom.js");
@@ -6966,12 +7492,13 @@ return { each, ouchSetting, ouchTalk };
 };
 $mods["modules/island/bridge/keys.js"] = function () {
 const { h } = $use("screens/dom.js");
-const { layout, hit, wordy } = $use("modules/island/bridge/bubble.js");
-const { talkRoom } = $use("modules/island/bridge/room.js");
+const { layout, hit, wordy, picOf } = $use("modules/island/bridge/bubble.js");
+const { talkRoom, BLIND } = $use("modules/island/bridge/room.js");
 const { talkLog } = $use("modules/island/bridge/log.js");
 const { islandChorus, chorusSetting, NOTE } = $use("modules/island/bridge/chorus.js");
 const { tagAt, measure, paintTone, toneBook, SLIM, WIDE } = $use("modules/island/bridge/look.js");
 const { firstTalk } = $use("modules/island/bridge/first.js");
+const { photoTalk } = $use("modules/island/bridge/photo.js");
 const { ouchTalk } = $use("modules/island/bridge/ouch.js");
 const KB_GAP = 120;
 const HUD = 48;
@@ -7000,14 +7527,14 @@ function islandKeys(el, { frame, onChange } = {}) {
   const bar = el.querySelector(".mod-top-bar"), vv = window.visualViewport, body = el.querySelector(".mod-full-body");
   if (!bar || !vv || !body) return { up: () => false, wait: () => false, join() {}, did() {}, traits: () => Promise.reject(new Error("이 화면에서는 못 해요")), traitsInfo: () => null, saying: () => false, open() {}, safe() {}, end() {} };
   let on = false, up = false, dead = false, writing = false, raf = 0, away = 0, top = HUD, room = null, log = null, wasWait = false, chosen = null, palNow = null;
-  let tookOn = null, conns = null, list = null, first = null, chorus = null, ouch = null;
+  let tookOn = null, conns = null, list = null, first = null, chorus = null, ouch = null, photo = null;
   let whoNow = null; const later = [], me = { t: "", until: 0, id: "" }, pal = { queue: [], lines: [], next: 0, wait: false, seen: 0, asked: false, name: ""   };
   try { chosen = localStorage.getItem(KEY); } catch {   }
   const auto = () => { on = !room?.st.off && (chosen === null ? !!room?.st.connectionId : chosen === "1"); if (!on) write(false); wake(); };
   const dot = h("button.isl-dot", { type: "button", "aria-label": "말하기", html: DOTS, hidden: true });
   const field = h("textarea.isl-say-in", { rows: 1, enterkeyhint: "send", autocomplete: "off", maxlength: 300, placeholder: "말하기", "aria-label": "섬에서 말하기" });
   const go = h("button.isl-say-go", { type: "submit", "aria-label": "보내기", html: '<i aria-hidden="true"></i>' });
-  const note = h("p.isl-say-note", { hidden: true }, NOTE), say = h("form.isl-say.isl-c-me", { hidden: true }, field, go, note), said = h("div.isl-said.me.isl-c-me", { hidden: true, role: "button", "aria-label": "이어서 말하기" }), heard = h("div.isl-said.pal", { hidden: true, role: "button", "aria-live": "polite" });
+  const note = h("p.isl-say-note", { hidden: true }, NOTE), say = h("form.isl-say.isl-c-me", { hidden: true }, field, go, note), toName = h("b.isl-nm.isl-to", { "aria-hidden": "true" }  ), said = h("div.isl-said.me.isl-c-me", { hidden: true, role: "button", "aria-label": "이어서 말하기" }), heard = h("div.isl-said.pal", { hidden: true, role: "button", "aria-live": "polite" });
   const shade = h("div.isl-shade", { hidden: true });
   const over = h("div.isl-over", shade, said, heard, dot, say);
   const open = h("button.isl-log-btn", { type: "button", "aria-expanded": "false", onclick: () => show(!log?.open) }, "대화");
@@ -7035,10 +7562,11 @@ function islandKeys(el, { frame, onChange } = {}) {
       wake();
     };
     chorus = islandChorus({ room, rp: api, lead: leadId, drafting: () => writing || !!field.value.trim() });
-    log = talkLog({ room, who, tone: (c) => tone(c), face, people, models, cost, carry, first: () => [chorusSetting({ room, many: () => { try { return Array.isArray(api()?.hear?.()); } catch { return false; } } }), first?.setting(), ouch?.setting()], isle: () => api()?.memo || null, bubble: { get: () => on, set(v) { chosen = v ? "1" : "0"; try { localStorage.setItem(KEY, chosen); } catch {   } auto(); }, auto }, onClose: () => show(false) });
+    log = talkLog({ room, who, tone: (c) => tone(c), face, people, models, cost, carry, first: () => [chorusSetting({ room, many: () => { try { return Array.isArray(api()?.hear?.()); } catch { return false; } } }), first?.setting(), ouch?.setting(), photo?.setting()], pic: (l) => photo?.el(l) ?? null, isle: () => api()?.memo || null, bubble: { get: () => on, set(v) { chosen = v ? "1" : "0"; try { localStorage.setItem(KEY, chosen); } catch {   } auto(); }, auto }, onClose: () => show(false) });
     el.append(log.el);
     const calm = () => on && !writing && !log.open && !chorus.pending && el.isConnected && !(document.documentElement.classList.contains("sh-top-fold") && el.classList.contains("mod-top-on"));
     first = firstTalk({ chatId, room, over, chorus, tone: (c) => tone(c), frame: () => frame?.()?.contentWindow, onTap: (c) => tap(c), show: () => on, drafting: () => writing || !!field.value.trim(), ok: calm });
+    photo = photoTalk({ room, to: () => { try { return [api()?.spots?.()?.talkTo || who?.pal?.name || "", aimed]; } catch { return []; } }, send: (p) => send(p), win: () => frame?.()?.contentWindow, said: () => on });
     ouch = ouchTalk({ room, first, palId, over, frame: () => frame?.()?.contentWindow, ok: calm });
     void room.load().then(() => { if (dead) return; auto(); if (room.st.memo) void room.sets().catch(() => {}); });
     tookOn = (e) => { if (e.detail?.chatId !== chatId) return; void room.load(); const ids = room.lines().filter((l) => l.who === "did" && l.n <= e.detail.upto).map((l) => l.id); if (ids.length) try { api()?.took?.(ids); } catch {   } };
@@ -7060,7 +7588,7 @@ function islandKeys(el, { frame, onChange } = {}) {
   function write(v) {
     if (v === writing || dead) return;
     if (!v && live()) leave = performance.now() + LEAVE_MS; else if (v) leave = 0;
-    writing = v; away = 0; first?.to();
+    writing = v; away = 0; chorus?.opened(v); first?.to();
     see(say, v); see(shade, v);
     if (v) { see(dot, false); if (log?.open) show(false); grow(); place(); field.focus({ preventScroll: true });   } else { if (given && field.value === given) field.value = ""; given = ""; if (mine()) field.blur(); }
     try { api()?.hold?.(v); } catch {   }
@@ -7068,12 +7596,12 @@ function islandKeys(el, { frame, onChange } = {}) {
   }
   const tap = (cid = ""  ) => { if (room && room.st.ready && !room.st.connectionId) { show(true); log.setting(true); } else { if (typeof cid === "string") first?.choose(cid); write(true); } };
   dot.addEventListener("click", tap);
-  const HOLD_MS = 350; let press = 0, held = null  ; dot.addEventListener("pointerdown", () => { press = Date.now(); }); const lift = () => { if (press) press = Date.now() - 5000 + 120;   };
+  const GHOST_MS = 400, ghosts = [0, 1].map(() => h("div.isl-dot-ghost", { hidden: true, "aria-hidden": "true", onclick: () => { hush1(); tap(); } }))  , hush1 = () => { for (const g of ghosts) g.hidden = true; }; let gone = [0, 0], next = 0, press = 0, held = null  ; dot.before(...ghosts); dot.addEventListener("pointerdown", () => { press = Date.now(); }); const lift = () => { if (press) press = Date.now() - 5000 + 120;   };
   window.addEventListener("pointerup", lift, true); window.addEventListener("pointercancel", lift, true);
   const steady = (b, s, L) => {
-    const now = performance.now(), n = [L.pal, L.me, ...(L.more || [])].filter(Boolean).length, h = held, was = h && !dot.hidden && s?.ok && s.me ? { ...h.b, x: s.me.x + h.dx, y: s.me.y + h.dy } : null; if (press && Date.now() - press > 5000) press = 0;
-    if (was && (!b || Math.abs(b.x - was.x) > 10 || Math.abs(b.y - was.y) > 10)) { h.since ||= now; const open1 = n < h.n && !s.mood && was.x >= 0 && was.y >= 0 && was.x + was.w <= s.w && was.y + was.h <= s.h && ![L.pal, L.me, L.say, ...(L.more || [])].some((r) => r && hit(was, r)); if (press || (open1 && now - h.since < HOLD_MS)) return was; }
-    held = b && s?.me ? { b, dx: b.x - s.me.x, dy: b.y - s.me.y, n, since: 0 } : null; return b;
+    const h0 = held, was = h0 && !dot.hidden && s?.ok && s.me ? { ...h0.b, x: s.me.x + h0.dx, y: s.me.y + h0.dy } : null; if (press && Date.now() - press > 5000) press = 0;
+    if (was && (!b || Math.abs(b.x - was.x) > 10 || Math.abs(b.y - was.y) > 10)) { if (press) return was; const g = ghosts[next]; g.style.transform = `translate(${Math.round(was.x)}px,${Math.round(was.y)}px)`; g.hidden = false; gone[next] = Date.now() + GHOST_MS; next = 1 - next; } ghosts.forEach((g, i) => { if (!g.hidden && Date.now() > gone[i]) g.hidden = true; });
+    held = b && s?.me ? { b, dx: b.x - s.me.x, dy: b.y - s.me.y } : null; return b;
   };
   const flush = () => { const more = chorus?.flush(); if (!pal.queue.length || heard.hidden) return !!more; pal.next = 0; pal.all = pal.full = true; if (on) place(); return true; };
   heard.addEventListener("click", (e) => { if (!e.target.closest("button") && !flush()) tap(palNow?.() || ""); });
@@ -7082,23 +7610,24 @@ function islandKeys(el, { frame, onChange } = {}) {
   heard.addEventListener("pointerdown", (e) => { if (writing) e.preventDefault(); });
   shade.addEventListener("pointerdown", (e) => { e.preventDefault(); const r = frame?.()?.getBoundingClientRect(); try { if (r) api()?.tapAt?.(e.clientX - r.left, e.clientY - r.top);   } catch {   } write(false); });
   go.addEventListener("pointerdown", (e) => e.preventDefault());
-  const send = () => {
-    const t = field.value.trim();
-    if (!t || !room) return;
-    field.value = ""; grow(); clearTimeout(pause);
-    chorus?.flush();   const one = aimed && first?.here(aimed) ? aimed : ""; if (!one) { first?.to(); whom(api()?.spots?.()?.talkTo); } const g = one ? null : chorus?.pick() || null, l = room.say(t, g, one), touch = live();   pal.asked = true; first?.sent(l.c); if (l.h) { chorus.told(); try { api()?.heed?.(l.h); } catch {   } }
-    Object.assign(me, { t, id: l.id, fail: "", shown: false, until: performance.now() + stay(t) });
-    try { api()?.say?.({ id: l.id, who: "me", text: t, act: null }); } catch {   }
-    if (touch) write(false);
-    wake();
+  const send = (pic = null  ) => {
+    const t = pic ? String(pic.text || "").trim() : field.value.trim();
+    if ((!t && !pic) || !room) return null;
+    if (!pic) { field.value = ""; grow(); } clearTimeout(pause);
+    chorus?.flush();   const want = pic ? pic.to   : aimed, one = want && first?.here(want) ? want : ""; if (!one) { first?.to(); whom(api()?.spots?.()?.talkTo); } const g = one ? null : chorus?.pick() || null, l = room.say(t, g, one, pic), touch = live();   pal.asked = true; first?.sent(l.c); if (l.h) { chorus.told(); try { api()?.heed?.(l.h); } catch {   } }
+    const over1 = t || "사진을 보여 줬어요"; Object.assign(me, { t: over1, id: l.id, fail: "", shown: false, until: performance.now() + stay(over1) });
+    try { api()?.say?.({ id: l.id, who: "me", text: over1, act: null }); } catch {   }
+    if (touch && !pic) write(false);
+    wake(); return l;
   };
   say.addEventListener("submit", (e) => { e.preventDefault(); send(); });
   field.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); send(); } else if (e.key === "Escape") { e.stopPropagation(); write(false); } });
   field.addEventListener("beforeinput", (e) => { if (e.inputType === "insertLineBreak" && !e.isComposing) { e.preventDefault(); send(); } });
   let pause = 0; field.addEventListener("input", () => { grow(); place(); clearTimeout(pause); if (room?.st.memoSet?.emb) pause = setTimeout(() => { if (writing && !dead) room.ahead(field.value); }, 600); });
   function tipBox() { try { const e = frame?.()?.contentDocument?.getElementById("toast"); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height, tip: true } : null; } catch { return null; } }
-  const whom = (n) => { const a = [...String(n || "").trim()], t = a.length ? `${a.length > 5 ? a.slice(0, 4).join("") + "…"  : a.join("")}에게 말하기` : "말하기"; if (field.placeholder !== t) field.placeholder = t; };
-  let lidAt = "", lidTo = null; const cover = (b) => { const a = api(), k = b ? [b.x, b.y, b.w, b.h].join() : ""; if (k === lidAt && (!k || a === lidTo)) return; lidAt = k; lidTo = a; a?.cover?.(b ? { x: b.x, y: b.y, w: b.w, h: b.h } : null); };
+  const whom = (n) => { const a = [...String(n || "").trim()], t = a.length ? `${a.length > 5 ? a.slice(0, 4).join("") + "…"  : a.join("")}에게 말하기` : "말하기"; if (field.placeholder !== t) field.placeholder = t;
+      const nm = t === "말하기" ? "" : t.slice(0, -"에게 말하기".length); if (toName.textContent !== nm) { toName.textContent = nm; toName.wide = 0; if (nm) { if (!toName.isConnected) say.prepend(toName); } else toName.remove(); say.classList.toggle("tag", !!nm); say.size = null; } };
+  let lidAt = "", lidTo = null; const cover = (b, L = []) => { const a = api(), k = [b, ...L].filter(Boolean).map((r) => [r.x, r.y, r.w, r.h, r.dot].join()).join("|"); if (k === lidAt && (!k || a === lidTo)) return; lidAt = k; lidTo = a; a?.cover?.(b ? { x: b.x, y: b.y, w: b.w, h: b.h } : null, L  ); };
   function place() {
     const now1 = first?.to(), s = api()?.spots?.(); dusk(s); const box = s?.avoid && ouch?.box; if (box) s.avoid.push(box);   const fold = document.documentElement.classList.contains("sh-top-fold") && el.classList.contains("mod-top-on");
     const okay = !!s?.ok && !fold && on, tip = okay && tipBox(); if (tip) s.avoid = [...(s.avoid || []), tip];
@@ -7121,9 +7650,9 @@ function islandKeys(el, { frame, onChange } = {}) {
     const more = okay ? first?.frame() || [] : (first?.hide(), []); for (const m of more) { if (!m.el.size) m.el.slim = null; m.size = m.el.classList.contains("dots") ? sizeOf(m.el) : wideOf(m.el); m.slim = m.el.slim || []; m.was = m.el.was; }
     const hers = his && (heard.matches(".many, .dots") || !s?.talkTo ? ((heard.slim = []), (heard.full = heard.worn = null), sizeOf(heard)) : wideOf(heard));
     const L = layout(okay ? s : null, { ...(more.length ? { more } : {}), ...(more.length || s?.talkTo   ? { lid: top - HUD + 4 } : {}), dot: !writing && !log?.open && !s?.still    , low: !!s?.mood, say: writing && sizeOf(say), me: mine && sizeOf(said), pal: hers, ...(his && heard.slim?.length ? { palSlim: heard.slim } : {}) }, writing ? top - HUD : top);
-    if (!writing && !log?.open && !s?.still) L.dot = steady(L.dot, s, L); else held = null;
+    if (!writing && !log?.open && !s?.still) L.dot = steady(L.dot, s, L); else { held = null; hush1(); }
     for (const [e, b] of [[dot, L.dot], [said, L.me], [heard, L.pal]]) { see(e, !!b); if (b && e === heard) slimTo(e, b.fold || 0); if (b) at(e, b); if (b && e !== dot) { const thru = (s.avoid || []).some((r) => !r.tip && hit(b, r)); if (e.classList.contains("thru") !== thru) e.classList.toggle("thru", thru); } }
-    if (writing && L.say) at(say, L.say); cover(writing && L.say);
+    if (writing && L.say) at(say, L.say); cover(writing && L.say, [L.me, L.pal, ...(L.more || [])].filter(Boolean).map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h })).concat(L.dot && s?.me ? { ...picOf(L.dot, s.me), dot: 1 } : []));
     more.forEach((m, i) => { const b = L.more[i]; see(m.el, !!b); if (!b) return; slimTo(m.el, b.fold || 0); at(m.el, b); m.el.was = [b.x - m.p.x, b.y - m.p.y, b.fold || 0]; m.el.classList.toggle("thru", (s.avoid || []).some((r) => !r.tip && !r.who && hit(b, r))); });
   }
   const palName = () => { try { return String(whoNow?.pal?.name || ""); } catch { return ""; } };
@@ -7149,7 +7678,7 @@ function islandKeys(el, { frame, onChange } = {}) {
   };
   const awake = (e, f) => { const was = e.hidden; e.hidden = false; const v = f(); e.hidden = was; return v; }, tagIn = (e) => e.querySelector(":scope > .isl-nm");
   const sizeOf = (e) => (e.size ||= awake(e, () => {
-    if (e === say) { e.style.height = ""; e.style.width = `${Math.min(280, Math.floor(((over.offsetWidth || 393) - 12) / 20) * 20)}px`; const H = Math.max(60, Math.ceil(e.offsetHeight / 20) * 20); e.style.height = `${H}px`; return [e.offsetWidth, H]; }
+    if (e === say) { e.style.height = ""; e.style.width = `${Math.min(280, Math.floor(((over.offsetWidth || 393) - 12) / 20) * 20)}px`; const T = e.classList.contains("tag") ? 12 : 0  , H = Math.max(60, Math.ceil((e.offsetHeight - T) / 20) * 20) + T; e.style.height = `${H}px`; return [e.offsetWidth, H]; }
     if (e.classList.contains("many")) { e.style.cssText = e.style.cssText.replace(/(^|;)\s*(width|height|max-width|padding[a-z-]*):[^;]*/g, ""); const L = [...e.children], A = measure(L.map((c) => ({ e: c, max: WIDE, tag: tagIn(c) }))), w = Math.max(...A.map((a) => a.w)); e.style.width = `${w}px`; return [w, A.reduce((n, a) => n + a.h, 4 * (A.length - 1))]; }
     const [a] = measure([{ e, max: WIDE, tag: tagIn(e) }]); return [a.w, a.h];
   }));
@@ -7165,9 +7694,9 @@ function islandKeys(el, { frame, onChange } = {}) {
     if (dots) { e.setAttribute("aria-label", name ? `${name}의 답을 기다리는 중` : "답을 기다리는 중"); e.replaceChildren(...(name ? [h("b.isl-nm", name)] : []), h("span.isl-act", ...(hmm ? [h("span", "음")] : []), WAIT(), ...(slow ? [stop("button")] : []))); return; }
     e.removeAttribute("aria-label"); e.textContent = t;
     if (hear) { const w = h("span.isl-wait.isl-hear", { role: "img", "aria-label": "답을 기다리는 중" }, h("i"), h("i"), h("i")); e.append(...(slow ? [h("span.isl-act", w, stop("button.isl-stop"))] : [" ", w])); }
-    if (fail) e.append(h("span.isl-act", h("span.isl-why", fail), h("button", { type: "button", onclick: () => { me.fail = ""; me.shown = false; me.until = performance.now() + stay(me.t); room.again(me.id); } }, "다시")));
+    if (fail) e.append(h(`span.isl-act${fail === BLIND ? ".isl-ask2" : ""}`, h("span.isl-why", fail), h("button", { type: "button", onclick: () => { me.fail = ""; me.shown = false; me.until = performance.now() + stay(me.t); room.again(me.id); } }, fail === BLIND ? "글로만 보내기" : "다시")));
   }
-  const tick = () => { raf = 0; if (dead || !on) { pal.hid = true; for (const e of [dot, said, heard]) see(e, false); first?.hide(); cover(null); return; } place(); raf = requestAnimationFrame(tick); };
+  const tick = () => { raf = 0; if (dead || !on) { pal.hid = true; for (const e of [dot, said, heard, ...ghosts]) see(e, false); first?.hide(); cover(null); return; } place(); raf = requestAnimationFrame(tick); };
   function wake() { if (!raf && !dead) raf = requestAnimationFrame(tick); }
   const resize = () => { for (const e of [say, said, heard]) { e.size = e.wide = null; } for (const n of over.querySelectorAll(".isl-nm")) n.wide = 0; first?.resize(); log?.resize?.(); };
   const inked = () => { if (dead) return; grow(); resize(); if (!heard.classList.contains("dots")) heard.said = undefined;   if (on) place(); wake(); };
@@ -7194,6 +7723,7 @@ function islandKeys(el, { frame, onChange } = {}) {
   return {
     up: live, join,
     wait: () => !!room?.waiting(),
+    snap: () => photo?.snap || null,
     did: (x) => room?.did(x),
     onceOk: () => !dead && on && !writing && !!room?.canOnce(),
     once(x) { if (!this.onceOk()) return Promise.resolve(false); chorus?.flush(); pal.asked = true; const p = room.once(x); first?.sent(x.c); wake(); return p; },
@@ -7218,7 +7748,7 @@ function islandKeys(el, { frame, onChange } = {}) {
       write(false);
       dead = true;
       if (tookOn) window.removeEventListener("shell:island-took", tookOn); window.removeEventListener("pointerup", lift, true); window.removeEventListener("pointercancel", lift, true); try { document.fonts.removeEventListener("loadingdone", inked); } catch {   } clearInterval(night); el.classList.remove("isl-night");
-      cancelAnimationFrame(raf); cancelAnimationFrame(sized); size.disconnect(); chorus?.drop(); first?.end(); ouch?.end(); room?.end();
+      cancelAnimationFrame(raf); cancelAnimationFrame(sized); size.disconnect(); chorus?.drop(); first?.end(); ouch?.end(); photo?.end(); room?.end();
       for (const t of later.splice(0)) clearTimeout(t);
       vv.removeEventListener("resize", fit);
       vv.removeEventListener("scroll", fit);
@@ -7620,6 +8150,7 @@ $mods["modules/island/game/rules.js"] = function () {
     const later = root.IslandGuide?.on(w); if (!later) { const a = root.IslandFeast?.action(w); if (a) return a; }
     { const a = root.IslandFarm?.action(w); if (a) return a; }
     { const a = root.IslandBelt?.use(w); if (a) return a; }
+    { const a = root.IslandGab?.action(w, true); if (a) return a; }
     let bi = -1, bd = TREE_NEAR; TREES.forEach((t, i) => { const d = Math.hypot(t.x - w.me.x, (t.y - 3 - w.me.y) * 1.2); if (d < bd) { bd = d; bi = i; } });
       const seat = freeSeat(w, w.me, 24), [fire, fd] = Object.keys(ITEMS).filter((k) => ITEMS[k].fire).map((k) => near(w, k, w.me, 26 + 8 * (ITEMS[k].w || 1) - 8)).filter(Boolean).map((i) => [i, Math.max(0, Math.hypot(i.x * T + 8 * (ITEMS[i.k].w || 1) - w.me.x, i.y * T + 12 - w.me.y) - 8 * ((ITEMS[i.k].w || 1) - 1))]).sort((a, b) => a[1] - b[1])[0] || [null, 99], sd = seat ? seat.d : 99, thing = sd <= fd ? (seat ? { k: "sit", s: seat, say: ITEMS[seat.it.k].soak ? "들어가기" : ITEMS[seat.it.k].lie?.only ? "눕기" : "앉기" } : null) : { k: "fire", it: fire, say: fire.on ? "불 끄기" : "불 켜기" };
     { const q = root.IslandGifts?.near(w); if (q && q.d <= Math.min(sd, fd, bd)) return root.IslandGifts.action(w, q); }
@@ -7632,6 +8163,7 @@ $mods["modules/island/game/rules.js"] = function () {
     if (mine("rod") && castSpot(w)) return { k: "cast", say: "낚시" };
     if (job) return job;
     if (bi >= 0) return { k: "shake", i: bi, say: "흔들기" };
+    { const a = root.IslandGab?.action(w); if (a) return a; }
     if (w.crew?.length) { const c = root.IslandCrew.near(w, 30); if (c) return c.first ? { k: "hi", say: "인사", to: c.p.name || "" } : { k: "hi", say: "인사", to: c.p.name || "", id: c.p.id }; }
     else if (w.pal?.on !== false && w.pal && Math.hypot(w.pal.x - w.me.x, w.pal.y - w.me.y) < 30 && !w.pal.rod) return { k: "hi", say: "인사" };
     if (w.bag["s_" + w.seed] > 0 && canPlant(w, cx, cy)) return { k: "plant", x: cx, y: cy, say: "심기" };
@@ -7639,7 +8171,7 @@ $mods["modules/island/game/rules.js"] = function () {
   }
   function act(w, rnd = Math.random) {
     const a = action(w); if (!a) return null;
-    if (a.k === "farm") root.IslandFarm.act(w, a); else if (a.k === "feast") root.IslandFeast.act(w, a); else if (a.k === "toy") root.IslandGifts.act(w, a); else if (a.k === "ok") w.show = null; else if (a.k === "drop") { const why = root.IslandMoves.drop(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "shake") shake(w, a.i, rnd); else if (a.k === "pick") pick(w, a.f, rnd); else if (a.k === "water") wet(w, a.f); else if (a.k === "cast") cast(w, rnd); else if (a.k === "chop" || a.k === "dig") root.IslandCraft.start(w, a); else if (a.k === "plant") plant(w, a.x, a.y); else if (a.k === "sit") sit(w, w.me, a.s); else if (a.k === "stand") w.me.sit = null; else if (a.k === "fire") { a.it.on = !a.it.on; w.ev.push({ k: "fire", on: a.it.on }); } else if (a.k === "hi") { if (a.id) root.IslandCrew.hi(w, a.id, rnd); else root.IslandPal?.hi(w, rnd); } else if (a.k === "meet") root.IslandTrip.meet(w); else if (a.k === "seek") root.IslandVisit.meet(w); else if (a.k === "enter") { const why = root.IslandHome.enter(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "visit") { const why = root.IslandHome.visit(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "inside") { const why = root.IslandHome.drop(w, a.at); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "lodge") { const why = root.IslandHome.call(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "nest") { const why = root.IslandNest.visit(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "greet") { const q = root.IslandLodge.talk(w); if (q) w.ev.push({ k: "greet", ...q }); } else if (a.k === "ware") w.ev.push({ k: "ware", id: a.id, c: a.c }); else if (a.k === "wear") w.ev.push({ k: "wear", do: a.do, slot: a.slot }); else if (a.k === "out") root.IslandHome.leave(w); else if (a.k === "pass") root.IslandHome.pass(w, a.d); else if (a.k === "leave" || a.k === "air" || a.k === "shop" || a.k === "box" || a.k === "stall" || a.k === "hall" || a.k === "onions") w.ev.push({ k: a.k }); else if (a.k === "bang") { const g = root.IslandRecipe.talk(w, rnd); if (g) w.ev.push({ k: "bang", ...g }); } else if (a.k === "skip") root.IslandCraft.skip(w); else if (a.k === "eat") root.IslandCook.eat(w, a.it); else if (a.k === "cook") { w.me.moving = false; w.ev.push({ k: "cook", it: a.it }); } else if (a.k === "prank") root.IslandBelt.start(w, a); else if (a.k === "shoot") root.IslandCraft.shoot(w); else if (a.k === "catch") root.IslandBugs.swing(w); else if (a.k === "craft") { w.me.moving = false; w.ev.push({ k: "craft", it: a.it }); }
+    if (a.k === "farm") root.IslandFarm.act(w, a); else if (a.k === "feast") root.IslandFeast.act(w, a); else if (a.k === "toy") root.IslandGifts.act(w, a); else if (a.k === "ok") w.show = null; else if (a.k === "drop") { const why = root.IslandMoves.drop(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "shake") shake(w, a.i, rnd); else if (a.k === "pick") pick(w, a.f, rnd); else if (a.k === "water") wet(w, a.f); else if (a.k === "cast") cast(w, rnd); else if (a.k === "chop" || a.k === "dig") root.IslandCraft.start(w, a); else if (a.k === "plant") plant(w, a.x, a.y); else if (a.k === "sit") sit(w, w.me, a.s); else if (a.k === "stand") w.me.sit = null; else if (a.k === "fire") { a.it.on = !a.it.on; w.ev.push({ k: "fire", on: a.it.on }); } else if (a.k === "hi") { if (a.id) root.IslandCrew.hi(w, a.id, rnd); else root.IslandPal?.hi(w, rnd); } else if (a.k === "meet") root.IslandTrip.meet(w); else if (a.k === "seek") root.IslandVisit.meet(w); else if (a.k === "enter") { const why = root.IslandHome.enter(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "visit") { const why = root.IslandHome.visit(w); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "inside") { const why = root.IslandHome.drop(w, a.at); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "lodge") { const why = root.IslandHome.call(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "nest") { const why = root.IslandNest.visit(w, a.id); if (why) w.ev.push({ k: "nodrop", why }); } else if (a.k === "greet") { const q = root.IslandLodge.talk(w); if (q) w.ev.push({ k: "greet", ...q }); } else if (a.k === "ware") w.ev.push({ k: "ware", id: a.id, c: a.c }); else if (a.k === "gab") w.ev.push({ k: "gab", id: a.id }); else if (a.k === "wear") w.ev.push({ k: "wear", do: a.do, slot: a.slot }); else if (a.k === "out") root.IslandHome.leave(w); else if (a.k === "pass") root.IslandHome.pass(w, a.d); else if (a.k === "leave" || a.k === "air" || a.k === "shop" || a.k === "box" || a.k === "stall" || a.k === "hall" || a.k === "onions") w.ev.push({ k: a.k }); else if (a.k === "bang") { const g = root.IslandRecipe.talk(w, rnd); if (g) w.ev.push({ k: "bang", ...g }); } else if (a.k === "skip") root.IslandCraft.skip(w); else if (a.k === "eat") root.IslandCook.eat(w, a.it); else if (a.k === "cook") { w.me.moving = false; w.ev.push({ k: "cook", it: a.it }); } else if (a.k === "prank") root.IslandBelt.start(w, a); else if (a.k === "shoot") root.IslandCraft.shoot(w); else if (a.k === "catch") root.IslandBugs.swing(w); else if (a.k === "craft") { w.me.moving = false; w.ev.push({ k: "craft", it: a.it }); }
     return a.k;
   }
   const today = (w) => w.day - (w.rest?.past?.n || 0);
@@ -7697,7 +8229,7 @@ $mods["modules/island/game/rules.js"] = function () {
     rest.clock = { v: 1, on: false, fresh: "yes" };
     return { v: VER, ...(rest.crew ? { min: 3 } : {}), game: "island", name: "", named: false, theme: themeOf(null, "aqua"), ground: lay.ground, items: lay.items, ...(obj(s.pal) ? { pal: who(s.pal) } : {}), day: 1, t: 71, bag: { s_yellow: 3, s_pink: 3, s_white: 3 }, dex: {}, flowers: [], trees: {}, drops: [], since: [], rest };
   }
-  const toSave = (w) => { if (w.in) root.IslandHome.keep(w); root.IslandCrew?.keep(w); const s = pack(w), H = (w.trip || w.in)?.home; if (w.in?.late > 0 && s.pal && !w.lead) s.pal = { ...s.pal, on: true };   return H ? { ...s, ground: H.ground, items: H.items, flowers: H.flowers, trees: H.trees, drops: H.drops, me: H.me, pal: s.pal && H.pal && !w.lead   ? { ...s.pal, x: H.pal.x, y: H.pal.y, dir: H.pal.dir } : s.pal } : s; };
+  const toSave = (w) => { if (w.in) root.IslandHome.keep(w); root.IslandCrew?.keep(w); const s = pack(w), H = (w.trip || w.in)?.home; if ((w.in?.late > 0 || w.in?.apart) && s.pal && !w.lead) s.pal = { ...s.pal, on: true };   return H ? { ...s, ground: H.ground, items: H.items, flowers: H.flowers, trees: H.trees, drops: H.drops, me: H.me, pal: s.pal && H.pal && !w.lead   ? { ...s.pal, x: H.pal.x, y: H.pal.y, dir: H.pal.dir } : s.pal } : s; };
   const minOf = (w) => Math.max(real(w) ? 6 : 0, root.IslandGlass?.need(w) || 0, root.IslandWear?.need(w) || 0  , root.IslandDraw?.need(w) || 0  , root.IslandGifts?.need(w) || 0, w.rest.wide ? 4 : 0, root.IslandCrew?.need(w) || 0, Object.keys(w.rest.moved || {}).length ? 2 : 0), pack = (w) => (root.IslandSeason?.keep(w), { v: VER, ...(minOf(w) ? { min: minOf(w) } : {})  , game: "island", name: w.name, named: w.named, look: w.look, theme: w.theme, ...(w.season === "winter" ? { season: "winter" } : {}), ...(w.snow === false ? { snow: false } : {}), pace: w.pace, ground: [...w.ground].map(([k, v]) => [k % COLS, Math.floor(k / COLS), v]), items: w.items.map(({ k, x, y, by, on, c }) => ({ k, x, y, by, ...(on ? { on: true } : {}), ...(c ? { c } : {}) })), pal: w.pal && root.IslandPal ? root.IslandPal.toSave(w.lead || w.pal)   : w.palSaved, day: w.day, t: real(w) ? root.IslandClock.saveT(w) : w.rest.past ? (w.rest.past.t = Math.round(w.t * 10) / 10, (w.rest.past.far = Math.round(w.rest.past.far * 1000) / 1000)) : Math.round(w.t * 10) / 10, me: { x: Math.round(w.me.x), y: Math.round(w.me.y), dir: w.me.dir }, bag: w.bag, dex: w.dex, seed: w.seed, flowers: w.flowers, trees: Object.fromEntries(w.trees.map((t, i) => [TREES[i].id, { n: t.n, day: t.day }])), since: (w.since || []).slice(-40), turn: w.turn || null, drops: w.drops.map((d) => ({ it: d.it, x: Math.round(d.x), y: Math.round(d.y) })), rest: short(w.rest) }), short = (rest) => {   const o = { ...rest }; for (const k of ["farm", "glass"]) if (typeof o[k]?.toJSON === "function") o[k] = o[k].toJSON(); return o; };
   const R = { CAN, real, much, widen, wideOf, WIDE, STRIDE, INDOOR, FITS, OUTSIDE, away, GEAR, homeTree, setTrees, caught, SETS, DYES, WARES, HAND, THINGS, more, colorsOf, owns, lie, lieAt, alone, use, shape, CHART, LATER, benchAt, seatAt, posOf, taken, sitters, seatsOf, freeSeat, sit, together, near, ISLE, edge, pondQ, water, turf, HOUSES, doorOf, PATHS, ITEMS, cantPut, put, recolor, wipe, firstLook, rebuild, key, cellsOf, THEMES, SEASONS, shown, PARTS, themeOf, cleanName, cleanLook, BODY, DV, T, COLS, ROWS, W, H, SEA, SAND, GRASS, MAP, cell, PIER, POND, onPier, TREES, ROCKS, SOLID, START, FRUITS, FLOWERS, FISH, DAY, LIGHT, BITE, REGROW, PACE, paceOf, blocked, move, step, newDay, today, shownOf, hourOf, isNight, plant, canPlant, wet, pick, flowerAt, shake, give, take, cast, castSpot, press, rollFish, action, act, ahead, create, toSave, keep, KEY, keyOf, readLinks, islandOf, linkRoom, roomKey, openRoom, copyIsland, VER, look };
   if (typeof module === "object" && module.exports) module.exports = R; else root.IslandRules = R;
@@ -7787,8 +8319,8 @@ async function open({ chatId } = {}) {
       const k = window.IslandRules.keyOf(got.id);
       body.append(restartPanel({ where: { room: got.chat?.id || room, group: got.chat?.groupId || null }, pal: palNow().name, keep: () => window.IslandRules.keep(localStorage.getItem(k)),
         lost: (what) => { if (shut || !own.mine() || sync.gone()) return; late = what; if (frame) sayLate(); }  ,
-        ready: async (what) => { touched = Date.now(); if (told?.id === got.id && told.what === what && Date.now() - told.at < TOLD) { await sync.idle(); return true; } await sync.check();   for (let i = 0; i < 3; i++) { await sync.push(); if (sync.saved()) return true; } return false; }  , done: (t, forever) => void again(t).then(() => forever && window.__islandHost?.id !== got.id && forget(k))   }));
-    } : undefined; }, id: got.id, get cast() { return got.cast; }  ,   unsure: () => unsure, cards: got.cards, me: { name: String(me) }, photo: (who, cid) => photo(who, cid), did: (x) => keys?.did(x), traits: (cid) => keys.traits(cid), traitsInfo: () => keys?.traitsInfo() ?? null, openTalk: (draft, cid) => keys?.open(draft, cid) ?? false, hush: () => keys?.hush(),   onceOk: () => !!keys?.onceOk?.(), once: (x) => keys?.once?.(x) ?? Promise.resolve(false), saying: (who) => !!keys?.saying(who),   spare: () => sync?.spare() ?? null, takeSpare: () => change?.(), mine: () => own?.mine() ?? true   };
+        ready: async (what) => { touched = Date.now(); if (told?.id === got.id && told.what === what && Date.now() - told.at < TOLD) { await sync.idle(); return true; } await sync.check(true);   for (let i = 0; i < 3; i++) { await sync.push(true); if (sync.saved()) return true; } return false; }  , done: (t, forever) => void again(t).then(() => forever && window.__islandHost?.id !== got.id && forget(k))   }));
+    } : undefined; }, id: got.id, get cast() { return got.cast; }  ,   unsure: () => unsure, cards: got.cards, me: { name: String(me) }, photo: (who, cid) => photo(who, cid),   snap: { ready: () => keys?.snap?.()?.ready() ?? null, cost: (q) => keys?.snap?.()?.cost(q), send: (q) => keys?.snap?.()?.send(q) ?? false }, did: (x) => keys?.did(x), traits: (cid) => keys.traits(cid), traitsInfo: () => keys?.traitsInfo() ?? null, openTalk: (draft, cid) => keys?.open(draft, cid) ?? false, hush: () => keys?.hush(),   onceOk: () => !!keys?.onceOk?.(), once: (x) => keys?.once?.(x) ?? Promise.resolve(false), saying: (who) => !!keys?.saying(who),   spare: () => sync?.spare() ?? null, takeSpare: () => change?.(), mine: () => own?.mine() ?? true   };
   let firstId = ""; try { const l = got.chat?.characterIds; firstId = String((typeof l === "string" ? JSON.parse(l) : l)?.[0] || ""); } catch {   }
   const palNow = () => { let P = null; try { P = frame?.contentWindow?.__island?.w?.pal; } catch {   } return got.cast.find((c) => c.id === P?.cid) || got.cast[0] || { id: firstId, name: P?.name || "상대" }; };
   let mine = { id: got.chat?.personaId || null, name: String(me), avatar: null };
@@ -7859,6 +8391,43 @@ function pageMain(marinara) {
 #jogabi-btn img{display:block;pointer-events:none}#jogabi-btn[hidden]{display:none}#jogabi-frame{position:fixed;inset:0;width:100%;height:100%;border:0;margin:0;padding:0;z-index:2147483600;background:#9bd4c3;color-scheme:normal}
 #jogabi-say{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483610;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:18px;background:#2b3140;color:#fff;font:14px/1.5 system-ui,sans-serif;box-sizing:border-box}`;
   document.head.append(css);
+  const HALF = "jogabi-half", VIEW = "jogabi-island.view", T = "--mari-visual-viewport-offset-top", Y = "--mari-visual-viewport-height", doc = document.documentElement;
+  doc.classList.remove(HALF);
+  css.textContent += `html.${HALF} .mari-app{top:var(${T})!important;height:var(${Y})!important;bottom:auto!important}html.${HALF} .mari-app [class*="pt-[env(safe-area-inset-top)]"]{padding-top:0!important}`;
+  const rule = css.sheet.cssRules[css.sheet.insertRule(`html.${HALF}{}`, 0)].style;
+  let view = null, cover = false, base = [0, innerHeight], heard = null, rest = [0, 0], hider = null, skip = null, was = "", beat = 0, list = null;
+  const num = (k, d) => { const v = parseFloat(doc.style.getPropertyValue(k)); return Number.isFinite(v) ? v : d; };
+  const writes = (a) => { try { return !!a?.matches?.("textarea,[contenteditable=''],[contenteditable=true],input:not([type=button]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=submit])"); } catch { return false; } };
+  const deep = () => { let a = document.activeElement; try { while (a?.contentDocument?.activeElement) a = a.contentDocument.activeElement; } catch {   } return a; };
+  const kb = () => { const w = writes(deep()), v = window.visualViewport; if (!w || rest[0] !== innerWidth) rest = [innerWidth, innerHeight]; return w && Math.max(rest[1], innerHeight) - (v ? v.height * v.scale : innerHeight) > 120 ? (document.activeElement === frame ? "isle" : "chat") : ""; };
+  const room = () => document.querySelector("textarea[data-chat-composer][data-chat-id]")?.dataset.chatId || ls.get("marinara-active-chat-id") || "";
+  const lay = () => {
+    if (kb() !== "isle") base = [num(T, 0), num(Y, innerHeight)];
+    doc.classList.toggle(HALF, !!view && !!frame); if (!frame) return;
+    const s = frame.style, on = view && !cover; s.top = on && base[0] ? `${base[0]}px` : ""; s.height = on ? `${view.h}px` : "";
+    if (view) { rule.setProperty(T, `${base[0] + view.chat}px`, "important"); rule.setProperty(Y, `${Math.max(0, base[1] - view.chat)}px`, "important"); }
+  };
+  const lines = () => { if (!list?.length || !list.every((e) => e.isConnected)) list = [...document.querySelectorAll('.mari-app [data-chat-mode] [class*="overflow-y-auto"]')].filter((e) => e.clientHeight > 100 && !/reverse/.test(getComputedStyle(e).flexDirection)); return list.map((e) => [e, e.scrollHeight - e.clientHeight - e.scrollTop]); };
+  const put = (v) => { if (JSON.stringify(v) === JSON.stringify(view)) return; if (!view) list = null; const L = lines(); view = v; lay(); for (const [e, d] of L) e.scrollTop = e.scrollHeight - e.clientHeight - d; if (v) beat ||= setInterval(tick, 300); else { clearInterval(beat); beat = 0; hider = skip = null; } };
+  const seen = (e) => { const r = e.getBoundingClientRect(), x0 = Math.max(0, r.left), x1 = Math.min(innerWidth, r.right), y0 = Math.max(0, r.top), y1 = Math.min(innerHeight, r.bottom); return e.isConnected && x1 > x0 && y1 > y0 && document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2).some((q) => e.contains(q)); };
+  const look = () => {
+    if (hider && !seen(hider)) hider = skip = null; if (hider || !view || view.fold || view.drag || cover) return;
+    const app = document.querySelector(".mari-app"), at = view.h - 12;
+    for (const k of [0.15, 0.5, 0.85]) for (const e of document.elementsFromPoint(innerWidth * k, at)) {
+      if (e === frame || e === doc || e === document.body || e.closest('[role="status"],[role="alert"],[data-sonner-toaster],#jogabi-say')) continue;
+      const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.97 && r.height > innerHeight * 0.97 && /^rgba|\/|transparent/.test(getComputedStyle(e).backgroundColor)) continue;
+      let top = null; for (let q = e; q && q !== document.body && q !== app; q = q.parentElement) if (/fixed|absolute/.test(getComputedStyle(q).position)) top = q; if (!top) continue;
+      if (app) { const a = app.getBoundingClientRect(), S = document.elementsFromPoint(innerWidth * k, a.top + a.height / 2), i = S.findIndex((q) => app.contains(q)), j = S.findIndex((q) => top.contains(q)); if (i >= 0 && j > i) continue; }
+      hider = top; return;
+    }
+  };
+  const over = () => !!hider && hider !== skip;
+  function tick() { if (!frame) return; look(); const s = [kb(), over(), room(), innerWidth, innerHeight].join("|"); if (s === was) return; was = s; lay(); heard?.(); }
+  const soon = () => { if (view) setTimeout(tick, 60); }, spy = new MutationObserver(() => { if (view) { lay(); tick(); } });
+  spy.observe(doc, { attributes: true, attributeFilter: ["style", "data-mari-software-keyboard-open"] });
+  window.visualViewport?.addEventListener("resize", tick); window.addEventListener("resize", tick); for (const k of ["focusin", "focusout", "click"]) document.addEventListener(k, soon, true);
+  const unhalf = () => { spy.disconnect(); clearInterval(beat); window.visualViewport?.removeEventListener("resize", tick); window.removeEventListener("resize", tick); for (const k of ["focusin", "focusout", "click"]) document.removeEventListener(k, soon, true); doc.classList.remove(HALF); };
+  const half = { fits: (q) => matchMedia(q).matches, tall: () => innerHeight, saved: () => ls.get(VIEW), save: (v) => void ls.set(VIEW, v), put, kb, over, room, cover(v) { if (cover !== v) { cover = v; lay(); } }, skip() { skip = hider; }, unfocus() { const a = document.activeElement; if (a && a !== frame && a !== document.body) a.blur?.(); }, listen(f) { heard = f; return () => { if (heard === f) heard = null; }; } };
   let sayEl = null, sayT = 0;
   const say = (t) => { sayEl?.remove(); clearTimeout(sayT); sayEl = Object.assign(document.createElement("div"), { id: "jogabi-say", textContent: t }); sayEl.setAttribute("role", "status"); document.body.append(sayEl); sayT = setTimeout(() => sayEl?.remove(), 5000); };
   const btn = Object.assign(document.createElement("button"), { id: "jogabi-btn", type: "button", title: `${NAME} 열기 · 끌어서 옮겨요`, innerHTML: `<img alt="" width="48" height="48" draggable="false" src="${ICON}">` });
@@ -7904,8 +8473,8 @@ function pageMain(marinara) {
       const f = document.createElement("iframe"); f.id = "jogabi-frame"; f.title = NAME; f.setAttribute("allow", "autoplay; clipboard-write; web-share");
       back = document.activeElement; try { back?.blur?.(); } catch {   }
       document.body.append(f); frame = f;
-      const room = ls.get("marinara-active-chat-id") || "";
-      fill(f, "host", { url: url(), room, mine, me, lost: () => { if (frame === f) { lost = true; void close().then(() => say(`다른 창에서 ${NAME}을 열었어요. 섬은 저장되어 있어요`)); } }, close: () => void close(), say, top: inset("top"), bottom: inset("bottom"), dark: dark(), view: window.visualViewport || null, insets: () => [inset("top"), inset("bottom")] }, () => { if (frame === f) void close().then(() => say(`${NAME}을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 열어 주세요`)); });
+      was = ""; cover = false;
+      fill(f, "host", { url: url(), room: room(), half, mine, me, lost: () => { if (frame === f) { lost = true; void close().then(() => say(`다른 창에서 ${NAME}을 열었어요. 섬은 저장되어 있어요`)); } }, close: () => void close(), say, top: inset("top"), bottom: inset("bottom"), dark: dark(), view: window.visualViewport || null, insets: () => [inset("top"), inset("bottom")] }, () => { if (frame === f) void close().then(() => say(`${NAME}을 불러오지 못했어요. 화면을 새로 고친 뒤 다시 열어 주세요`)); });
     })().catch((e) => { marinara.log.error("열기", String(e?.message || e)); btn.hidden = false; }).finally(() => { busy = null; });
     return busy;
   }
@@ -7915,7 +8484,7 @@ function pageMain(marinara) {
     return (shutting ||= (async () => {
       const f = frame;
       try { await Promise.race([f.contentWindow.__jogabiEnd?.(), new Promise((ok) => setTimeout(ok, 2500))]); } catch {   }
-      f.remove(); frame = null; btn.hidden = false; seat();
+      put(null); heard = null; f.remove(); frame = null; btn.hidden = false; seat();
       if (mine()) ls.set(LEASE, `${me}|free`);
       return true;
     })().finally(() => { shutting = null; }));
@@ -7928,7 +8497,7 @@ function pageMain(marinara) {
   window.addEventListener("pageshow", onBack);
   document.body.append(btn);
   window.__jogabiIsland = { version: VERSION, open, close };
-  marinara.onCleanup(() => { void close(); window.removeEventListener("storage", onStore); window.removeEventListener("resize", onResize); window.removeEventListener("pagehide", onHide); window.removeEventListener("pageshow", onBack); document.removeEventListener("visibilitychange", onSee); try { line?.close(); } catch {   } btn.remove(); css.remove(); sayEl?.remove(); delete window.__jogabiIsland; });
+  marinara.onCleanup(() => { void close(); unhalf(); window.removeEventListener("storage", onStore); window.removeEventListener("resize", onResize); window.removeEventListener("pagehide", onHide); window.removeEventListener("pageshow", onBack); document.removeEventListener("visibilitychange", onSee); try { line?.close(); } catch {   } btn.remove(); css.remove(); sayEl?.remove(); delete window.__jogabiIsland; });
 }
 
 const PRE = "jogabi-island:";
@@ -7959,7 +8528,7 @@ function gameMain(x) {
     if (m) return Promise.resolve(FX[m[1]] ? new Response(B64(FX[m[1]]), { headers: { "content-type": "audio/mpeg" } }) : new Response("", { status: 404 }));
     return MUSIC && s.startsWith(MUSIC) ? real(s, { ...o, credentials: "omit", referrerPolicy: "no-referrer" }) : Promise.reject(new TypeError("막은 주소"));
   };
-  window.__isQ = "";
+  window.__isQ = ""; window.IslandLines = { ...LINES };
   const root = d.documentElement; root.style.setProperty("--sat", `${x.top || 0}px`); root.style.setProperty("--sab", `${x.bottom || 0}px`);
   const st = d.createElement("style"); st.textContent = GAME_CSS; d.head.append(st);
   d.title = NAME; d.body.innerHTML = GAME_HTML;
@@ -8038,14 +8607,16 @@ function makeBack({ fs, ask, mine }) {
   const mix = (s, seed) => { let a = 0xdeadbeef ^ seed, b = 0x41c6ce57 ^ seed; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, "0"); };
   const crypto = { randomBytes: (n) => ({ toString: () => [...globalThis.crypto.getRandomValues(new Uint8Array(n))].map((x) => x.toString(16).padStart(2, "0")).join("") }), createHash: () => { let t = ""; return { update(s) { t += s; return this; }, digest: () => mix(t, 0) + mix(t, 77) }; } };
   const Buffer = { byteLength: (s) => new TextEncoder().encode(s).length, from(v, enc) { if (enc === "base64") return Uint8Array.from(atob(v), (c) => c.charCodeAt(0)); const u = new Uint8Array(v); return { toString: () => btoa(String.fromCharCode(...u)) }; } };
-  const process = { env: {} }, dataDir = () => "", imageHooks = { rawAlone: false };
+  const process = { env: {} }, dataDir = () => "", imageHooks = { rawAlone: false, rawSolo: false };
   const readJsonFile = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } }, writeJsonFile = (f, o) => fs.writeFileSync(f, JSON.stringify(o));
   const inner = async (_app, _request, { method = "GET", url, payload }) => { const r = await ask(method, url, payload); return { statusCode: r.status, payload: r.text }; };
   async function lone() { let ok = false; try { const r = await ask("GET", "/api/connections"), l = Array.isArray(r.body) ? r.body : r.body?.connections; ok = r.status === 200 && Array.isArray(l) && !l.some((c) => String(c?.fallbackForMain) === "true"); } catch { ok = false; } imageHooks.rawAlone = ok; return ok; }
+  async function solo() { let ok = false; try { const r = await ask("GET", "/api/app-settings/feature-model-connections"); ok = r.status === 404 || (r.status === 200 && !!r.body && !r.body.visionConnectionId); } catch { ok = false; } imageHooks.rawSolo = ok; return ok; }
   const warmInject = async (method, url, payload, headers = {}) => {
     if (/\/messages\/copy-/.test(url)) return { status: 200, body: {}, headers: {} };
     if (method !== "GET" && !mine()) return { status: 409, body: null, headers: {} };
     if (headers["x-shell-alone"] && !(await lone())) return { status: 409, body: null, headers: {} };
+    if (payload?.messages?.some?.((m) => m.images?.length) && !(await solo())) return { status: 409, body: null, headers: {} };
     return ask(method, url, payload);
   };
   const petTail = () => {}, petActsTake = (t) => t, petActsPut = () => {}, tailPut = () => -1, tailText = () => "", rpActs = () => ({ cut: null, take: null, put: null });
@@ -8429,7 +9000,7 @@ function talkRun(room) {
       let got = null, why = '', code = '', seat = null, mark = null, job = null, next = null; const halt = talkHalt(); talkHalts.set(room, halt);
       try {
         const here = await chorusHere(room, wait[0].h), many = here.length > 1, h = many ? here.map(([c]) => c) : null, pal = here.length && !here.some(([c]) => c === now.pal) ? here[0][0] : now.pal;
-        const [one, two] = many ? chorusTurn(talkRead(room), here, { text: wait.map((l) => l.t).join(' '), first: now.first, left: TALK_DAY_MAX - talkDay() }) : [pal], others = (c) => here.filter(([x]) => many && x !== c).map(([, n]) => n), can = (c) => (c === now.pal ? now.can || [] : []);
+        const [one, two] = many ? chorusTurn(talkRead(room), here, { text: wait.map((l) => l.t).join(' '), first: now.first, left: TALK_DAY_MAX - talkDay(), both: chorusBoth() }) : [pal], others = (c) => here.filter(([x]) => many && x !== c).map(([, n]) => n), can = (c) => (c === now.pal ? now.can || [] : []);
         seat = await talkHead(room, one, others(one)); const s0 = talkRead(room), folk = talkFolk(room, seat.group), c0 = s0.c0 || folk[0] || seat.ids[0];
         mark = { c0, pal: many ? pal : seat.cid, h, who: many ? here : [[seat.cid, seat.char]] };
         if (many) { let hit = false; for (const l of s0.lines) if (nums.has(l.n) && (l.c !== pal || chorusKey(l.h) !== chorusKey(h))) { l.c = pal; l.h = h; hit = true; } if (hit) talkSave(room, s0); }
@@ -8541,18 +9112,18 @@ async function talkNature(room, pal) {
 }
 function talkView(room, before = Infinity) {
   const st = talkRead(room), next = chorusWait.get(room)?.c || null, run = talkRuns.has(room), busy = run || !!next, wait = new Set(run ? [] : talkWaiting(st).map((l) => l.n)), all = st.lines.filter((l) => l.n < before);
-  return { rev: st.rev, busy, more: all.length > TALK_PAGE, lines: all.slice(-TALK_PAGE).map((l) => (wait.has(l.n) ? { ...l, fail: '답을 받다가 끊겼어요' } : l)), c0: st.c0 || null, who: talkObj(st.who), taken: (st.taken || []).map(({ upto, messageId, at }) => ({ upto, messageId, at })), last: st.lines.at(-1)?.n || 0, connectionId: talkSet(), effort: talkEffort(), day: { n: talkDay(), max: TALK_DAY_MAX }, memo: true, use: talkDayUse(), chorus: { on: chorusOn() }, next  , photo: { can: photoCan(), on: photoOn(), note: PHOTO_NOTE }, sceneMax: TALK_SCENE, rpMax: ISLAND_TAIL_MAX  , nature: true   };
+  return { rev: st.rev, busy, more: all.length > TALK_PAGE, lines: all.slice(-TALK_PAGE).map((l) => (wait.has(l.n) ? { ...l, fail: '답을 받다가 끊겼어요' } : l)), c0: st.c0 || null, who: talkObj(st.who), taken: (st.taken || []).map(({ upto, messageId, at }) => ({ upto, messageId, at })), last: st.lines.at(-1)?.n || 0, connectionId: talkSet(), effort: talkEffort(), day: { n: talkDay(), max: TALK_DAY_MAX }, memo: true, use: talkDayUse(), chorus: { on: chorusOn(), both: chorusBoth() }, next  , photo: { can: photoCan(), on: photoOn(), note: PHOTO_NOTE }, sceneMax: TALK_SCENE, rpMax: ISLAND_TAIL_MAX  , nature: true   };
 }
 function attachTalk(router) {
   const json = (reply, body, code = 200) => reply.code(code).type('application/json; charset=utf-8').send(JSON.stringify(body));
   const room = (request) => { const r = String(request.params.room || ''); return islandOkId(r) ? r : null; }, bad = (reply, error = 'Invalid id') => json(reply, { error }, 400);
   const fail = (reply, e) => { if (!e?.why) throw e; return json(reply, { error: e.why, code: e.code || 'fail' }, e.code === 'day' ? 429 : e.code ? 409 : 502); };
-  const setView = async () => ({ connectionId: talkSet(), effort: talkEffort(), memo: memoSet(), chorus: { on: chorusOn(), est: await chorusEst() }, photo: { can: photoCan(), on: photoOn() } });
+  const setView = async () => ({ connectionId: talkSet(), effort: talkEffort(), memo: memoSet(), chorus: { on: chorusOn(), both: chorusBoth(), often: CHORUS_TWO, est: await chorusEst() }, photo: { can: photoCan(), on: photoOn() } });
   router.get('/island-talk/set', async () => setView());
   router.put('/island-talk/set', async (request, reply) => {
     const b = request.body || {}, now = { ...talkObj(talkOpen(talkSetFile(), {})), connectionId: talkSet(), effort: talkEffort() }, m = b.memo, e = b.emb, ch = b.chorus, ph = b.photo;
     if (m !== undefined && (!m || typeof m !== 'object' || m.on !== undefined && typeof m.on !== 'boolean' || m.connectionId != null && !islandOkId(m.connectionId) || m.effort != null && !TALK_EFFORTS.includes(m.effort)) || e !== undefined && (!e || typeof e !== 'object' || e.connectionId != null && !islandOkId(e.connectionId))) return bad(reply, 'Invalid setting');
-    if (ch !== undefined) { if (!ch || typeof ch !== 'object' || typeof ch.on !== 'boolean') return bad(reply, 'Invalid setting'); now.chorus = ch.on; }
+    if (ch !== undefined) { if (!ch || typeof ch !== 'object' || typeof ch.on !== 'boolean' || ch.both !== undefined && typeof ch.both !== 'boolean') return bad(reply, 'Invalid setting'); now.chorus = ch.on; if (ch.both !== undefined) now.chorusBoth = ch.both; }
     if (ph !== undefined) { if (!ph || typeof ph !== 'object' || typeof ph.on !== 'boolean') return bad(reply, 'Invalid setting'); if (ph.on && !photoCan()) return json(reply, { error: '여기서는 사진을 글로만 보여 줄 수 있어요', code: 'photo' }, 409); now.photo = ph.on; }
     if (m) now.memo = { ...talkObj(now.memo), ...Object.fromEntries(['on', 'connectionId', 'effort'].filter((k) => m[k] !== undefined).map((k) => [k, m[k]])) };
     if (e) now.emb = { connectionId: e.connectionId ?? null };
@@ -8885,10 +9456,11 @@ function attachFirst(router) {
   });
 }
 
-const CHORUS_MAX = 3, CHORUS_EST = { in: 5500, out: 40 }  , CHORUS_NOW = 5 * 60e3  , CHORUS_ROW = 3  , CHORUS_TWO = 0.25;
+const CHORUS_MAX = 3, CHORUS_EST = { in: 5500, out: 40 }  , CHORUS_NOW = 5 * 60e3  , CHORUS_ROW = 2  , CHORUS_TWO = 0.5  ;
 const CHORUS_ALL = /다들|모두|둘\s?다|셋\s?다|다\s?같이|너희|얘들|여러분|각자/;
 let chorusRand = () => Math.random(), CHORUS_WAIT = 60e3;
 const chorusOn = () => talkObj(talkOpen(talkSetFile(), {})).chorus !== false;
+const chorusBoth = () => talkObj(talkOpen(talkSetFile(), {})).chorusBoth === true;
 const chorusIds = (v) => { const l = [...new Set((Array.isArray(v) ? v : []).map((x) => talkOne(x, 128)).filter((x) => x && islandOkId(x)))].slice(0, CHORUS_MAX); return l.length > 1 ? l : null; };
 const chorusKey = (h) => (Array.isArray(h) && h.length > 1 ? h.join('\n') : '');
 async function chorusHere(room, h) {
@@ -8902,13 +9474,13 @@ function chorusCalled(text, here) {
   const t = String(text || '').toLowerCase(), bits = here.map(([, n]) => { const w = n.toLowerCase().split(/[\s()·|/,]+/).filter((x) => x.length > 1); return new Set([n.toLowerCase(), ...w, ...w.filter((x) => /^[가-힣]{3}$/.test(x)).map((x) => x.slice(1))]); });
   return here.map(([c], i) => [c, Math.min(...[...bits[i]].filter((x) => !bits.some((b, j) => j !== i && b.has(x))).map((x) => t.indexOf(x)).filter((k) => k >= 0))]).filter(([, k]) => Number.isFinite(k)).sort((a, b) => a[1] - b[1]).map(([c]) => c);
 }
-function chorusTurn(st, here, { text = '', first = '', left = 2 } = {}) {
+function chorusTurn(st, here, { text = '', first = '', left = 2, both = false } = {}) {
   const ids = here.map(([c]) => c), called = chorusCalled(text, here), pals = st.lines.filter((l) => l.who === 'pal'), mains = pals.filter((l) => !/-b$/.test(l.id || '')), last = pals.at(-1);
   const spoke = (c) => pals.findLast((l) => talkOf(st, l) === c)?.n || 0, rest = (skip) => ids.filter((c) => !skip.includes(c)).sort((a, b) => spoke(a) - spoke(b));
   let run = 0; const lc = last && talkOf(st, last); for (let i = mains.length - 1; i >= 0 && talkOf(st, mains[i]) === lc; i--) run++;
   const now = lc && ids.includes(lc) && Date.now() - last.at < CHORUS_NOW && run < CHORUS_ROW ? lc : null;
   const a = called[0] || (ids.includes(first) ? first : null) || now || rest(lc && ids.length > 1 ? [lc] : [])[0];
-  if (left < 2 || !(called.length > 1 || CHORUS_ALL.test(text) || chorusRand() < CHORUS_TWO)) return [a];
+  if (left < 2 || !(both || called.length > 1 || CHORUS_ALL.test(text) || chorusRand() < CHORUS_TWO)) return [a];
   return [a, called.find((c) => c !== a) || rest([a])[0]];
 }
 const chorusRule = (char, user, others) => `- ${others.join(' and ')} ${others.length > 1 ? 'are' : 'is'} right there too, playing on the same island, and ${user} is talking to all of you. A line like (섬) 곁에 있던 ${others[0]}의 말: 「…」 is what ${others[0]} said aloud. Speak only for ${char}: never write anyone else's words or answer in their place. What ${char} knows of them is only what they said aloud, the memories and the recent scene. Asked about their secrets or what they did, ${char} honestly has no idea and does not guess.\n`;
@@ -9037,7 +9609,7 @@ const photoFault = (r) => r.status >= 400 && ![404, 429].includes(r.status) && !
       const hits = routes.filter((r) => r.m === method).map((r) => ({ r, x: r.re.exec(p) })).filter((h) => h.x).sort((a, b) => a.r.names.length - b.r.names.length), hit = hits[0];
       if (!hit) return { status: 404, body: null };
       if (method !== "GET" && !mine()) return { status: 409, body: { error: "다른 창에서 섬을 열었어요" } };
-      if (/\/first$/.test(p) || /\/island-talk\/set$/.test(p)) await lone();
+      if (/\/first$/.test(p) || /\/island-talk\/set$/.test(p)) await lone(); if (/\/island-talk\/set$/.test(p)) await solo();
       let status = 200, sent; const reply = { code(c) { status = c; return reply; }, type: () => reply, send(b) { sent = typeof b === "string" ? JSON.parse(b) : b; return reply; } };
       const params = Object.fromEntries(hit.r.names.map((n, i) => [n, decodeURIComponent(hit.x[i + 1])]));
       try { const out = await hit.r.f({ params, query: Object.fromEntries(new URLSearchParams(q || "")), body: body === undefined ? undefined : JSON.parse(JSON.stringify(body)), headers: {} }, reply), v = out === reply || out === undefined ? sent : out; const copy = v === undefined ? null : JSON.parse(JSON.stringify(v)); if (copy && /\/island-talk\/first$/.test(p)) copy.fallback = !imageHooks.rawAlone; return { status, body: copy }; }
@@ -9053,6 +9625,7 @@ async function hostMain(x) {
   const st = d.createElement("style"); st.textContent = HOST_CSS; d.head.append(st); d.title = NAME;
   const off = [];
   if (x.view) { const v = x.view; Object.defineProperty(window, "visualViewport", { configurable: true, value: { get height() { return v.height; }, get width() { return v.width; }, get offsetTop() { return v.offsetTop; }, get scale() { return v.scale; }, addEventListener(t, f) { v.addEventListener(t, f); off.push(() => v.removeEventListener(t, f)); }, removeEventListener: (t, f) => v.removeEventListener(t, f) } }); }
+  Object.defineProperty(window, "innerHeight", { configurable: true, get: () => x.half.tall() });
   let bridge = null; const say = (t, ms = 5000) => (bridge ? bridge.toast(t, { ms }) : x.say(t));
   const wait = Object.assign(d.createElement("p"), { className: "jg-wait", textContent: "섬을 여는 중…" }); d.body.append(wait);
   const disk = await makeDisk({ me: x.me, mine: x.mine, lost: x.lost, trouble: (why) => (why === "none" ? say("섬 기록을 담는 칸을 열지 못했어요. 놀던 섬이 안 보이면 화면을 새로 고친 뒤 다시 열어 주세요. 지금 노는 것은 안 남을 수 있어요", 9000) : full()) });
@@ -9063,32 +9636,35 @@ async function hostMain(x) {
     return { status: r.status, body: j, text, headers: Object.fromEntries(r.headers) };
   };
   const back = makeBack({ fs: disk.fs, ask, mine: x.mine });
-  const PAID = "jogabi.paid", NAG = "jogabi.nag", WEEK = 7 * 864e5, KIND = "jogabi-island.backup";
+  const PAID = "jogabi.paid", NAG = "jogabi.nag", MORE = "jogabi.more15", WEEK = 7 * 864e5, KIND = "jogabi-island.backup";
   const files = (o) => o && typeof o === "object" && !Array.isArray(o) && Object.entries(o).every(([k, v]) => typeof v === "string" && k.length < 400) ? o : null;
   let ended = null;
   const end = () => (ended ||= (async () => { try { bridge?.shut(); await window.__islandSave?.(); } catch {   } await disk.flush(); for (const f of off) f(); disk.end(); })());
     const hush = () => disk.hurry(d.visibilityState === "hidden"); d.addEventListener("visibilitychange", hush, true); window.addEventListener("pagehide", () => disk.hurry(true), true);
   const J = (window.__jogabi = {
-    back, ask, room: x.room, top: x.top, close: x.close, kept: () => disk.kept(),
+    back, ask, half: x.half, room: x.room, top: x.top, bottom: x.bottom, close: x.close, save: () => window.__jogabiSave(),
+      async move(room) { x.room = J.room = room; await start(); },
+      sab: x.bottom, low(full) { J.sab = full ? x.bottom : 0; for (const r of [root, d.querySelector(".isl-frame")?.contentDocument?.documentElement]) r?.style.setProperty("--sab", `${J.sab}px`); }, kept: () => disk.kept(),
     async agree(p, b) {
       const spends = (p === "/island-talk/set" && (b?.connectionId || b?.emb?.connectionId || b?.memo?.on === true || b?.chorus?.on === true)) || (p === "/island-talk/first" && ((b?.level && b.level !== "off") || b?.ouch?.on === true));
       if (!spends || box.getItem(PAID)) return true;
-      if (!(await bridge.ask("내 연결의 돈이 나가요", ["여기서 고른 연결로 모델을 불러요. 부를 때마다 그 연결의 요금이 나가요.", "말을 보낼 때 한 번씩 불러요. 여럿이 같이 듣는 자리에서 둘이 답하면 두 번이에요. 저절로 부르는 것은 직접 켰을 때만 불러요. 하루에 300번까지예요."], "알겠어요"))) return false;
-      try { box.setItem(PAID, "1"); } catch {   } return true;
+      if (!(await bridge.ask("내 연결의 돈이 나가요", ["여기서 고른 연결로 모델을 불러요. 부를 때마다 그 연결의 요금이 나가요.", "말을 보낼 때 한 번씩 불러요. 여럿이 같이 듣는 자리에서 둘이 답하면 두 번이에요(평균 1.5번). 저절로 부르는 것은 직접 켰을 때만 불러요. 하루에 300번까지예요."], "알겠어요"))) return false;
+      try { box.setItem(PAID, "1"); box.setItem(MORE, "1"); } catch {   } return true;
     },
     nagWait: 20000,
     nag: { isOff: () => box.getItem(NAG) === "off", off(v) { try { box.setItem(NAG, v ? "off" : String(Date.now() + WEEK)); } catch {   } }, done() { if (!J.nag.isOff()) J.nag.off(false); }, due() { const v = box.getItem(NAG); if (v === null || (v !== "off" && !(Number(v) > 0))) { J.nag.off(false); return false; } return v !== "off" && Date.now() >= Number(v); } },
+    more: { async due() { if (!box.getItem(PAID) || box.getItem(MORE)) return false; const b = (await back.call("GET", "/island-talk/set").catch(() => null))?.body; return !!b?.connectionId && b.chorus?.on === true; }, done() { try { box.setItem(MORE, "1"); } catch {   } }, one: () => back.call("PUT", "/island-talk/set", { chorus: { on: false } }) },
     async pack() { const g = d.querySelector(".isl-frame")?.contentWindow; if (g?.__islandPause) g.dispatchEvent(new g.Event("pagehide"));   await disk.flush(); return JSON.stringify({ kind: KIND, v: 1, app: VERSION, at: new Date().toISOString(), files: disk.all(), store: disk.store() }); },
     unpack(text) { const j = JSON.parse(text); if (j?.kind !== KIND || j.v !== 1 || !files(j.files) || !files(j.store)) return null; const n = Object.keys(j.files); return { ...j, isles: n.filter((k) => /^\/shell-island\/(?!rooms|kept)[\w-]+\.json$/.test(k)).length, talks: n.filter((k) => /^\/shell-island\/talk\/[\w-]+\.json$/.test(k)).length }; },
     async load(v) {
       const now = J.unpack(await J.pack()); await disk.keep(now);
       bridge.shut(); await window.__islandSave?.(); await disk.flush();
-      const mark = Object.fromEntries([PAID, NAG].map((k) => [k, box.getItem(k)]).filter(([, t]) => t)); try { await disk.swap(v.files, { ...v.store, ...mark }); } catch (e) { await start(); throw e; }
+      const mark = Object.fromEntries([PAID, NAG, MORE].map((k) => [k, box.getItem(k)]).filter(([, t]) => t)); try { await disk.swap(v.files, { ...v.store, ...mark }); } catch (e) { await start(); throw e; }
       await start(); say("기록을 바꿨어요");
     },
     frame(f) {
       let on = false; f.addEventListener("load", (e) => { if (e.isTrusted || !on) e.stopImmediatePropagation(); });
-      queueMicrotask(() => { if (!f.isConnected) return; fill(f, "game", { url: x.url, id: window.__islandHost?.id || "", top: x.top, bottom: x.bottom, disk, again: () => void start(), ready: () => { on = true; f.dispatchEvent(new Event("load")); } }, () => say("섬을 불러오지 못했어요. 닫았다 다시 열어 주세요")); });
+      queueMicrotask(() => { if (!f.isConnected) return; fill(f, "game", { url: x.url, id: window.__islandHost?.id || "", top: x.top, bottom: J.sab, disk, again: () => void start(), ready: () => { on = true; f.dispatchEvent(new Event("load")); } }, () => say("섬을 불러오지 못했어요. 닫았다 다시 열어 주세요")); });
     },
   });
   window.__jogabiEnd = end; window.__jogabiSave = () => { disk.hurry(true); void window.__islandSave?.(); };

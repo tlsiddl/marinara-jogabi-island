@@ -87,3 +87,12 @@ jingle은 VCSL Finger Cymbals (CC0 · https://github.com/sgossner/VCSL)
 around/rain.mp3     https://opengameart.org/content/amb-rain-loop-1 (Kresiek The Furry · CC0) · 물방울은 https://opengameart.org/content/100-cc0-sfx (rubberduck · CC0)의 plop과 직접 만든 소리
 around/rain-in.mp3  https://opengameart.org/content/rain-on-window-loop (alxl · CC0 포함 여러 라이선스 가운데 CC0으로 씀)
 fx/step-puddle      https://opengameart.org/content/40-cc0-water-splash-slime-sfx (rubberduck · CC0)의 splash 14 · 03 · 12
+
+■ 새 가구 · 물고기
+piano-1 · piano-2: VCSL Grand Piano, Steinway B (CC0) · 하프와 마림바도 VCSL
+가락: 사티 짐노페디 1번(1888) · 쇼팽 녹턴 9-2(1832)는 저작권이 끝난 곡을 새로 편곡
+fountain: https://opengameart.org/content/40-cc0-water-splash-slime-sfx (rubberduck · CC0)와 직접 만든 물방울
+oven: 위의 fireplace-sound-loop와 fire-crackling
+swing: https://opengameart.org/content/100-cc0-metal-and-wood-sfx (rubberduck · CC0)의 wood_squeak
+fish-octopus: 위의 40-cc0-water-splash-slime-sfx와 직접 만든 소리
+fish-big: https://opengameart.org/content/fisheefects (여러 라이선스 가운데 CC0으로 씀)의 splash와 VCSL 하프 · 마림바 · 봉고

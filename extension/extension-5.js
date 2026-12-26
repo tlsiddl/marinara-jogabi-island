@@ -550,7 +550,7 @@ function gameCode1(location) {
   function tick(w, dt = 0) {
     const c = rec(w), L = live(w); let now = X.now(); if (now < L.seen) { if (L.seen - now > N.skew) { const back = L.seen - now; c.off += back; for (const k in c.h || {}) if (c.h[k] > 1) c.h[k] -= back; L.seen = now; note(w); } else now = L.seen; } else L.seen = now;
     const ms = now + c.off, day = dayNo(ms), n = day - c.day;
-    if (n > 0) { const old = c.day; c.day = day; c.far = Math.max(c.far, day); pass(w, n, false); if (n > 1) w.ev.push({ k: "away", n, from: old, to: day }); }
+    if (n > 0) { const old = c.day; c.day = day; c.far = Math.max(c.far, day); pass(w, n, false); if (n > 1) w.ev.push({ k: "returned", n, from: old, to: day }); }
     L.s = Math.min(R.DAY - 0.01, L.s + dt / 1000);
     settle(w, ms); if (L.seen - c.seen >= MIN) note(w); if (w.day === 1 && c.fresh) first(w, dt);
   }
@@ -5267,7 +5267,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
       const paid = L.filter((x) => x.k === "paid").reduce((a, x) => a + x.sum, 0), rot = L.filter((x) => x.k === "onionrot" && x.who === "me").reduce((a, x) => a + x.n, 0), s = w.rest.stock, t = C.many(e.n);
       sheet(`${t} 만이에요`, H("p", { textContent: `오늘은 ${C.dateSay(C.cal(w))}요일이에요. 섬도 그만큼 지났어요.` }), rows([["과일 · 재료", "다시 생겼어요. 하루 치만 있어요."], paid ? ["바구니", `${paid.toLocaleString("ko-KR")} 조가비를 받았어요.`] : null, rot ? ["양파", `일요일이 지나서 내 양파 ${rot}개가 상했어요.`] : s?.me.n ? ["양파", `${s.me.n}개 그대로예요. 상하기까지 ${O.days(w)}일 남았어요.`] : null]), H("div", { className: "row two ask" }, B("좋아요", shut, true))); A.hush();
     }
-    const event = (e, L) => { if (e.k === "away") { back(e, L); return true; } if (e.k === "again") { toast(e.what === "fruit" ? "첫날이라 과일이 벌써 다시 열렸어요" : "첫날이라 나무와 바위에 재료가 다시 생겼어요", 3); return true; } return false; };
+    const event = (e, L) => { if (e.k === "returned") { back(e, L); return true; }   if (e.k === "again") { toast(e.what === "fruit" ? "첫날이라 과일이 벌써 다시 열렸어요" : "첫날이라 나무와 바위에 재료가 다시 생겼어요", 3); return true; } return false; };
     let calm = 0; function hello(free, dt) { const c = w.rest.clock; if (free) calm += dt; if (!c?.hi || !free || calm < 10  ) return; delete c.hi; toast("유자 · 「섬의 하루는 진짜 하루만큼 길어요. 시계와 계절은 동사무소에서 언제든 바꿀 수 있어요.」", 7); }
     const auto = (again) => { if (!R.real(w)) return null; const c = w.rest.clock, on = c.sea === "auto"; return H("div", {}, H("div", { className: "row two" }, ...[["달에 맞추기", true], ["내가 고르기", false]].map(([t, v]) => { const b = B(t, () => { if (on === v) return; c.sea = v ? "auto" : w.season; C.tick(w, 0); again(); }); b.setAttribute("aria-pressed", String(on === v)); return b; })), on ? small(`지금은 ${C.parts(C.cal(w)).mo}월이라 ${S.NAME[w.season]}이에요. 봄 3~5월 · 여름 6~8월 · 가을 9~11월 · 겨울 12~2월`) : null); };
       const chose = (k) => { if (R.real(w)) w.rest.clock.sea = k; };

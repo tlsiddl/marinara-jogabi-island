@@ -392,12 +392,13 @@ function gameCode1(location) {
     "lucky-pouch": { name: "복주머니", foot: [8, 14], box: [-5, 9, 10, 4], min: 12, from: "설날" }  ,
     "moon-lamp": { name: "보름달 등", foot: [22, 42], box: [-6, 8, 12, 5], lamp: [[-14, -22, 36]], min: 13, from: "추석", dye: "대추색", tones: [["크림색", "#e5d1bc"], ["살구색", "#f1c4af"], ["벚꽃색", "#ffd0ce"], ["하늘색", "#acd2f4"], ["밤하늘색", "#8f9dd5"], ["민트색", "#b1e8c8"], ["금색", "#f8d188"]], lit: ["#dca35c", "#f8cf76", "#fbdb8b", "#ffeaa4", "#fff7dc"] }  ,
     "pumpkin-lamp": { name: "호박 등", foot: [12, 22], box: [-8, 8, 16, 5], lamp: [[0, -9, 34]], min: 15, from: "할로윈" }  ,
+    "candy-basket": { name: "사탕 바구니", foot: [12, 22], box: [-8, 8, 16, 5], min: 15, from: "할로윈" }  ,
   };
   const FITS = { "stocking-rail": { name: "양말 걸이", hang: true, w: 3, y: 9 } };
   const WEAR = { "top-90": { name: "겨울 스웨터", file: "top-knit" }, "acc-90": { name: "루돌프 머리띠", file: "acc-rudolph" }, "acc-91": { name: "산타 모자", file: "acc-santa" },   "acc-92": { name: "마녀 모자", file: "acc-witch", min: 15 }, "acc-93": { name: "호박 머리", file: "acc-pumpkin", min: 15 }, "acc-94": { name: "유령 보자기", file: "acc-ghost", min: 15 }, "acc-95": { name: "까만 고양이 귀", file: "acc-cat", min: 15 }, "acc-96": { name: "박쥐 날개 머리띠", file: "acc-bat", min: 15 }, "top-91": { name: "흡혈귀 망토", file: "top-cape", min: 15 } };
   const KNIT = { me: "#d96f78", pal: "#8ab98a", more: ["#8fb6dc", "#efd7a0", "#c3b3e0", "#f3b3b0", "#7f8fbd", "#e8a878"], bottom: "#8a93b8" };
   const FIRST = { "music-box": "#d96f78", "gift-bear": "#d96f78", "gift-bear-2": "#8fb6dc", "moon-lamp": "#d27c78" }, RIBBON = { "gift-bear": "#fbe394", "gift-bear-2": "#fffaf0" };
-  const EN = { "snow-globe": "snow globe", "music-box": "music box", "toy-train": "toy train", "candy-house": "gingerbread house", "wish-lamp": "wish lantern", "heart-balloon": "bunch of heart balloons", "lucky-pouch": "lucky pouch", "moon-lamp": "full moon lantern", "pumpkin-lamp": "jack-o'-lantern", "gift-bear": "teddy bear holding a present", "gift-bear-2": "cream teddy bear holding a present", "stocking-rail": "row of Christmas stockings" };
+  const EN = { "snow-globe": "snow globe", "music-box": "music box", "toy-train": "toy train", "candy-house": "gingerbread house", "wish-lamp": "wish lantern", "heart-balloon": "bunch of heart balloons", "lucky-pouch": "lucky pouch", "moon-lamp": "full moon lantern", "pumpkin-lamp": "jack-o'-lantern", "candy-basket": "basket of Halloween candy", "gift-bear": "teddy bear holding a present", "gift-bear-2": "cream teddy bear holding a present", "stocking-rail": "row of Christmas stockings" };
   for (const k in THINGS) { const d = (THINGS[k].gift = true) && THINGS[k]; R.THINGS[k] = R.ITEMS[k] = d; if (d.dye) d.vars = R.colorsOf(k).length; } for (const k in FITS) { FITS[k].gift = true; R.FITS[k] = FITS[k]; }
   const is = (k) => has(THINGS, k) || has(FITS, k) || has(WEAR, k), nameOf = (k) => (THINGS[k] || FITS[k] || WEAR[k])?.name || "", owns = (w, k) => !!w.rest?.own?.[k];
   const any = (w) => Object.keys(w.rest?.own || {}).some((k) => is(k) && w.rest.own[k]), need = (w) => Object.keys(w.rest?.own || {}).reduce((n, k) => (is(k) && w.rest.own[k] ? Math.max(n, (THINGS[k] || WEAR[k])?.min || MIN) : n), 0)  , LIT = ["candy-house-on", "wish-lamp-on", "moon-lamp-on", "pumpkin-lamp-on"];
@@ -877,7 +878,7 @@ function gameCode1(location) {
     if (w.me.sit && !w.crew?.length   && !p.sit && p.task?.k !== "sit" && !p.queue?.length && p.rod?.st !== "fight") { p.join = (p.join || 0) + dt; if (p.join > 7 - p.tr.kind * 0.06 + Math.max(0, -lean(w)) * 14) { p.join = -20; if (begin(w, "sit", rnd)) return; } } else if (!w.me.sit) p.join = 0;
     if (p.idle > 0) { p.idle -= dt; return; } if (p.task) return work(w, dt, rnd); while (p.queue?.length) if (begin(w, p.queue.shift(), rnd, true)) { p.task.told = true; return; }   const k = choose(w, rnd); if (!begin(w, k, rnd)) p.idle = 0.6;
   }
-  const P = { crowd, STEP, NEAR, mate, lean, INSIDE, fits, swap, GAP, TRAITS, TYPES, ACTS, SPOTS, traitsOf, create, toSave, step, order, hi, wait, weights, route, begin, sitAt };
+  const P = { crowd, STEP, NEAR, mate, lean, INSIDE, fits, swap, GAP, TRAITS, TYPES, ACTS, SPOTS, traitsOf, create, toSave, step, order, hi, wait, weights, route, begin, sitAt, stride: walk   };
   if (typeof module === "object" && module.exports) { module.exports = P; globalThis.IslandPal = P; } else root.IslandPal = P;
 })(typeof window === "object" ? window : globalThis);
 
@@ -2240,7 +2241,7 @@ function gameCode1(location) {
   function plan(w) { const h = w.rest.home?.rooms ? w.rest.home : open(w); return { size: N.size[h.n], sides: h.sides, main: h.n < N.size.length - 1 ? { cost: N.cost[h.n + 1], to: N.size[h.n + 1] } : null, side: h.sides < 2 ? { cost: N.side, name: NAME[SIDES[h.sides]] } : null, wait: h.grew === w.day && !root.IslandClock?.isFirst(w)   }; }
   const cantGrow = (w, what) => { if (what !== "main" && what !== "side") return "그런 것은 없어요"; if (guest(w)) return "내 집에 돌아가서 넓혀요"; const p = plan(w), q = p[what]; return !q ? "다 넓혔어요" : p.wait ? "내일 아침부터 더 넓힐 수 있어요" : w.lift ? "들고 있는 거 내려놓고 넓혀요" : (w.rest.purse?.c || 0) < q.cost ? "조가비가 모자라요" : ""; };
   function grow(w, what) { const no = cantGrow(w, what); if (no) return no; const h = w.rest.home, cost = plan(w)[what].cost; if (w.in) keep(w); w.rest.purse.c -= cost; h.grew = w.day; if (what === "main") h.n++; else { h.sides++; h.rooms[SIDES[h.sides - 1]] = blank(SIDES[h.sides - 1]); } if (w.in) { const who = [w.me, w.pal, ...(w.in.mates || [])], sat = who.map((p) => p?.sit && [w.items.indexOf(p.sit.it), p.sit]); load(w, w.in.at); who.forEach((p, i) => { if (sat[i] && w.items[sat[i][0]]) p.sit = { ...sat[i][1], it: w.items[sat[i][0]] }; }); w.in.rev = (w.in.rev || 0) + 1; } w.ev.push({ k: "grown", what, n: h.n, cost }); return ""; }
-  const X = { coming, outside, N, AT, DOOR, SIDES, NAME, sizeOf, doors, keepClear, open, clean: cleanRoom, doorX, guest, keep, count, room, spot, cant, enter, drop, refit, call, visit, arrive, step, pass, leave, action, atDoor, hangAt, cantHang, hang, unhang, dyeHang, paint, plan, cantGrow, grow }; root.IslandHome = X; if (node) module.exports = X;
+  const X = { coming, outside, N, AT, DOOR, SIDES, NAME, sizeOf, doors, keepClear, open, clean: cleanRoom, doorX, guest, keep, count, room, spot, cant, enter, drop, refit, call, visit, arrive, follow, step, pass, leave, action, atDoor, hangAt, cantHang, hang, unhang, dyeHang, paint, plan, cantGrow, grow }; root.IslandHome = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -2737,7 +2738,7 @@ function gameCode1(location) {
   const COST = { witch: 900, pumpkin: 900, bat: 600, cape: 2400 }, FREE = ["ghost", "cat"];
   const UMB = { cost: 1500, L: ["umbrella-web", "umbrella-bat", "umbrella-pumpkin", "umbrella-ghost"] };
   const TRICK = "pumpkin", PRIZE = "pumpkin-lamp";
-  const BASKET = "", CHEST = "present-small"  ;
+  const BASKET = "candy-basket", CHEST = "candy-chest";
   const LINES = {
     sleepy: {
       ghost: "하암… 이불 뒤집어쓰고 온 줄 알았네… 유령이었구나. 사탕 가져가, 난 조금만 더 잘게."  ,
@@ -3012,6 +3013,7 @@ function gameCode1(location) {
 (function (root) {
   "use strict";
   const node = typeof module === "object" && module.exports, get = (f, k) => root[k] || (node ? require(f) : null), R = node ? require("./rules.js") : root.IslandRules, F = () => get("./feast.js", "IslandFeast"), X = () => F().DEF.get("halloween"), SET = () => get("./halloween-set.js", "IslandHalloweenSet"), LINES = () => get("./halloween-prank-lines.js", "IslandHalloweenPrankLines"), FK = () => get("./folk.js", "IslandFolk"), PAL = () => get("./pal.js", "IslandPal"), CALL = () => get("./caller.js", "IslandCaller");
+  const POP = 0.9  , RIM = 10  ;
   const N = { last: 180  , hot: 7, one: 3  , tickle: 2.6, read: 3.6  , shake: 1.1, back: 3.2, crowd: 3, home: 105  , calm: 10, late: 23.5, visits: 4  , gap: 90  , ring: 18, raps: 3, wait: [14, 28], rest: [50, 90], run: 46 };
   const KINDS = ["pumpkin", "sheet", "back", "box", "draw", "hot"], WEARS = { pumpkin: "pumpkin", sheet: "ghost" }  , TEASE = ["tickle", "ghosts", "run"];
   const FAV = { sleepy: ["sheet"], dreamy: ["sheet", "box"], mellow: ["hot", "box"], picky: ["draw"], caring: ["sheet"], worry: ["sheet", "pumpkin"], gruff: ["pumpkin", "sheet"], sunny: ["back", "box"], spook: ["back", "box"], romp: ["back", "hot"], sly: ["box", "hot"], proud: ["draw", "pumpkin"], tidy: ["draw"], nag: ["pumpkin", "sheet"], steady: ["sheet", "pumpkin"], fiery: ["back", "hot"] };
@@ -3032,12 +3034,17 @@ function gameCode1(location) {
     const m = w.me, to = { x: m.x - 3, y: m.y + 24 }, side = [-1, 1].find((s) => open(to.x + s * 58, to.y + 8, w) && open(to.x + s * 30, to.y + 4, w)); if (!side || !open(to.x, to.y, w) || !k.p) return false; const p = k.p; if (p.home || dist(p, m) > 170) Object.assign(p, { x: to.x + side * 58, y: to.y + 8 }); Object.assign(p, { home: false, path: [], moving: false }); k.ph = "back"; k.t = 0; k.to = to; k.y0 = m.y; mood(m, "question"); return true;
   }
   function begin(w, h, k) { k.ph = k.tk === "box" || k.tk === "draw" || k.tk === "hot" ? k.tk : "now"; k.t = 0; k.y0 = w.me.y; if (k.tk === "box") w.hwb = { x: Math.round(k.x), y: k.y + 19, s: 0 }; if (k.tk === "draw") k.to = [-1, 1].map((s) => ({ x: w.me.x + s * 19, y: w.me.y - 1 })).find((q) => open(q.x, q.y, w)) || { x: k.p.x, y: k.p.y }; if (k.tk === "hot") w.hwc = [{ x: k.x, y: k.y, c: "candy-1" }]; }
-  function reveal(w, h, k) { w.hwlast = k.tk; F().once(w, h, "t:" + k.id); k.shown = true; k.t2 = 0; mark(w, h, k.tk); mood(w.me, k.tk === "hot" ? "sweat" : "surprise"); mood(k.p, "laugh"); join(w); const got = !WEARS[k.tk]; if (got) F().once(w, h, "d:" + k.id); say(w, { do: "trick", tk: k.tk, door: k.id, who: k.id, folk: true, text: k.tk === "pumpkin" ? SET().LINES[group(k.id)]?.no || "" : line(k.id, k.tk), candy: got, n: X().candies(w, h), ...X().tally(w, h) }); if (got) X().finish(w, h); }
+  function reveal(w, h, k) { w.hwlast = k.tk; F().once(w, h, "t:" + k.id); k.shown = true; k.t2 = 0; mark(w, h, k.tk); if (k.tk === "box") (w.hwm ||= []).push({ p: w.me, k: "surprise", t: POP * 0.85 });   else mood(w.me, k.tk === "hot" ? "sweat" : "surprise"); mood(k.p, "laugh"); join(w); const got = !WEARS[k.tk]; if (got) F().once(w, h, "d:" + k.id); say(w, { do: "trick", tk: k.tk, door: k.id, who: k.id, folk: true, text: k.tk === "pumpkin" ? SET().LINES[group(k.id)]?.no || "" : line(k.id, k.tk), candy: got, n: X().candies(w, h), ...X().tally(w, h) }); if (got) X().finish(w, h); }
+  const SOFT = new Set(["follow", "come", "play", "rest"]);
+  function aside(w, dt) {
+    const b = w.hwb; for (const p of mates(w)) { if (p.sit || (p.task && !SOFT.has(p.task.k)) || p.rod || p.eat || p.ride || p.land || p.y < b.y - 6 || p.y > b.y + 46) continue; const bag = p.crew && get("./crew.js", "IslandCrew")?.bagged(w, p) ? 1 : 0, L = b.x - 20 - bag * 17, r = b.x + 20; if (p.x <= L || p.x >= r) continue;
+      const to = (p.x - L <= r - p.x ? [L, r] : [r, L]).map((x) => ({ x, y: p.y })).find((q) => open(q.x, q.y, w)); if (!to) continue; p.path = []; if (!p.task?.told) p.task = null; p.idle = Math.max(p.idle || 0, 2.5); if (walk(p, to, 90, dt)) still(p, to.x < b.x ? "r" : "l"); }
+  }
   function trick(w, h, k, dt) {
-    const p = k.p, m = w.me; m.moving = false; if (k.shown) { k.t2 += dt; m.y = k.y0 - (k.tk === "back" ? hop(k.t2, 2, 12) : k.tk === "hot" ? hop(k.t2 - 0.2, 4, 7, 0.34) : k.tk === "box" ? hop(k.t2, 1, 9) : 0); if (k.t2 > 0.9 && k.tk !== "box") m.dir = "f";   if (k.tk === "back" && k.t2 > 0.9) still(p, "b"); if (k.t2 > 1.6 && !k.fun) { k.fun = true; mood(m, "laugh"); } if (k.t2 < 2.6) return false; m.y = k.y0; w.hwb = null; w.hwx = null; return true; }
+    const p = k.p, m = w.me; m.moving = false; if (w.hwb) aside(w, dt); if (k.shown) { k.t2 += dt; m.y = k.y0 - (k.tk === "back" ? hop(k.t2, 2, 12) : k.tk === "hot" ? hop(k.t2 - 0.2, 4, 7, 0.34) : k.tk === "box" ? hop(k.t2, 1, 9) : 0); if (k.t2 > 0.9 && k.tk !== "box") m.dir = "f";   if (k.tk === "back" && k.t2 > 0.9) still(p, "b"); if (k.t2 > 1.6 && !k.fun) { k.fun = true; mood(m, "laugh"); } if (k.t2 < 2.6) return false; m.y = k.y0; w.hwb = null; w.hwx = null; return true; }
     if (k.ph === "now") { reveal(w, h, k); return false; }
     if (k.ph === "back") { m.dir = "b"; if (k.t < 0.9) return false; if (walk(p, k.to, 62, dt) || k.t > N.back) { Object.assign(p, k.to); still(p, "b"); reveal(w, h, k); } return false; }
-    if (k.ph === "box") { if (m.y < k.y + 42 && open(m.x, m.y + 60 * dt, w)) { m.y += 60 * dt; k.y0 = m.y; }   m.dir = "b"; w.hwb.s = Math.round(Math.sin(k.t * 40)) * (k.t > 0.35 ? 1 : 0); if (k.t > N.shake) { w.hwb.s = 0; w.hwp = [{ x: w.hwb.x, y: w.hwb.y + 14, t: 0 }]; w.hwx = [{ cx: w.hwb.x, cy: w.hwb.y + 12, r: 34, a: 0.6, t: 0, grow: 0 }]; w.hwc2 = { x: w.hwb.x, y: w.hwb.y, c: "candy-2", t: -0.5 }; reveal(w, h, k); } return false; }
+    if (k.ph === "box") { if (m.y < k.y + 50 && open(m.x, m.y + 60 * dt, w)) { m.y += 60 * dt; k.y0 = m.y; }   m.dir = "b"; w.hwb.s = Math.round(Math.sin(k.t * 40)) * (k.t > 0.35 ? 1 : 0); if (k.t > N.shake) { w.hwb.s = 0; w.hwp = [{ x: w.hwb.x, y: w.hwb.y + 4, t: 0 }]; w.hwx = [{ cx: w.hwb.x, cy: w.hwb.y + 12, r: 34, a: 0.6, t: 0, grow: 0, pop: POP }]; w.hwb.o = 1; w.hwc2 = { x: w.hwb.x, y: w.hwb.y, c: "candy-2", t: -0.5 }; reveal(w, h, k); } return false; }
     if (k.ph === "draw") { m.dir = "f"; if (!k.at) { if (walk(p, k.to, 60, dt) || k.t > 2.5) { k.at = true; k.t = 0; Object.assign(p, k.to); still(p, k.to.x < m.x ? "r" : "l"); mood(m, "dots"); } return false; } p.x = k.to.x + Math.round(Math.sin(k.t * 20)); if (k.t > 1.5) { p.x = k.to.x; reveal(w, h, k); } return false; }
     if (k.ph === "hot") { const u = Math.min(1, k.t / 0.7), c = w.hwc?.[0]; if (c) { c.x = k.x + (m.x - k.x) * u; c.y = k.y + 2 + (m.y - 6 - k.y) * u - Math.sin(u * Math.PI) * 12; if (u >= 1) { w.hwc = null; mood(m, "sparkle"); } } if (k.t > 1.6) reveal(w, h, k); return false; }
     return true;
@@ -3072,16 +3079,18 @@ function gameCode1(location) {
   function step(w, h, dt, rnd = Math.random) {
     const into = !!w.in; if (into && !w.hwin) wash(w, h); w.hwin = into; const s = F().peek(w, h); if (s?.trick && !w.hwt) w.hwt = { k: s.trick, t: N.last };   if (w.hwt && s?.wear?.me !== w.hwt.k) { w.hwt = null; if (s) delete s.trick; }
     if (w.hwt && (w.hwt.t -= dt) <= 0) { const f = w.hwf; wash(w, h); w.hwf = f; } if (w.hwf && (w.hwf.t -= dt) <= 0) w.hwf = null;
-    for (const q of w.hwm || []) if ((q.t -= dt) <= 0) mood(q.p, q.k); if (w.hwm) w.hwm = w.hwm.filter((q) => q.t > 0); for (const g of w.hwx || []) { g.t += dt; g.a += dt * 2.6; g.grow = Math.min(1, g.grow + dt * 2.2); }
+    for (const q of w.hwm || []) if ((q.t -= dt) <= 0) mood(q.p, q.k); if (w.hwm) w.hwm = w.hwm.filter((q) => q.t > 0); for (const g of w.hwx || []) { g.t += dt; if (g.pop > 0) { g.pop -= dt; continue; } g.a += dt * 2.6; g.grow = Math.min(1, g.grow + dt * 2.2); }
     if (!w.hwk) visit(w, h, dt); door(w, h, dt, rnd); const B = SET().BASKET; if (B && !w.rest.own?.[B] && count(w, h, "y:")) F().prize(w, h, "basket", { [B]: 1 });
   }
   const need = (w) => (pet(w) ? 15 : 0);
   function draw(w, V, L, pic, ghost) {
-    const b = w.hwb, im = b && pic(SET().CHEST); if (im) L.push([b.y, () => { V.shade(b.x, b.y, 6, 0.12); V.pic(im, Math.round(b.x - im.width / 2) + (b.s || 0), Math.round(b.y - im.height)); }]);
-    for (const g of w.hwx || []) { const r = g.r * g.grow, x = g.cx + Math.cos(g.a) * r, y = g.cy + Math.sin(g.a) * r * 0.5; ghost(x, y, g.t, Math.sin(g.a) > 0, 0, null, "run"); } ink(w, V, L);
+    const C = SET().CHEST, shut = pic(C), wide = pic(C + "-open"), b = w.hwb, im = b && (b.o ? wide : shut)  ; if (im) L.push([b.y, () => { V.shade(b.x, b.y, 8, 0.12); V.pic(im, Math.round(b.x - 10) + (b.s || 0), Math.round(b.y - 18)); }]);
+    for (const g of w.hwx || []) { if (g.pop > 0 && b) { const u = 1 - (g.pop / POP) ** 2; ghost(b.x, b.y + 0.1, g.t, false, 26 * u - 20, null, "run", Math.round(b.y) - RIM); continue; } const r = g.r * g.grow, x = g.cx + Math.cos(g.a) * r, y = g.cy + Math.sin(g.a) * r * 0.5; ghost(x, y, g.t, Math.sin(g.a) > 0, g.pop !== undefined ? 18 * (1 - g.grow) : 0, null, "run"); }
   }
-  function ink(w, V, L) {
-    const f = w.hwf, m = w.me; if (!f || m.sit || m.dir === "b") return; L.push([m.y + 0.6, () => { const l = m.dir === "l", x = Math.round(m.x) - 12, y = Math.round(m.y) - 29, dot = (a, b, c, h, col) => { V.g.fillStyle = col; V.g.fillRect(V.X(x + (l ? 24 - a - c : a)), V.Y(y + b), c * V.D, h * V.D); }; if (f.k === "hot") { if (m.dir === "f") { dot(6, 18, 3, 2, "#e8746a"); dot(15, 18, 3, 2, "#e8746a"); } else dot(13, 18, 3, 2, "#e8746a"); return; } if (m.dir === "f") for (const [a, b, c] of [[4, 18, 4], [4, 20, 4], [16, 18, 4], [16, 20, 4]]) dot(a, b, c, 1, "#4a3336"); else for (const [a, b, c] of [[11, 18, 4], [11, 20, 4]]) dot(a, b, c, 1, "#4a3336"); }]);
+  function ink(w, V, dir, x, y, im) {
+    const f = w.hwf; if (!f || dir === "b") return; const l = dir === "l", X0 = V.X(x - 12), Y0 = V.Y(y - 29), D = V.D, g = V.g;
+    if (f.k === "hot") { const dot = (a, b, c, h) => { g.fillStyle = "#e8746a"; g.fillRect(X0 + (l ? 24 - a - c : a) * D, Y0 + b * D, c * D, h * D); }; if (dir === "f") { dot(6, 18, 3, 2); dot(15, 18, 3, 2); } else dot(13, 18, 3, 2); return; }
+    if (!im) return; if (l) { g.save(); g.translate(X0 * 2 + 24 * D, 0); g.scale(-1, 1); } g.drawImage(im, dir === "f" ? 0 : 24, 0, 24, 30, X0, Y0, 24 * D, 30 * D); if (l) g.restore();
   }
   const O = { N, KINDS, WEARS, TEASE, FAV, pick, holders, holds, line, group, mark, wash, sneak, begin, trick, resist, tease, bully, come, reply, visitors, porch, indoor, pet, setPet, adopt, follow, step, need, draw, ink }; root.IslandHalloweenPrank = O; if (node) module.exports = O;
 })(typeof window === "object" ? window : globalThis);
@@ -3580,14 +3589,15 @@ function gameCode1(location) {
   const HATS = KINDS.filter((k) => COST[k].file), CAT = [[["#f0c8ff", "#c050ff", "#7010b0"], "#6a6480"]]  ;
   const day = (w) => F.is(w, "halloween"), hourOf = (w) => { const h = R.hourOf(w.t); return h < 5 ? h + 24 : h; }, night = (w) => hourOf(w) >= N.eve, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), say = (w, o) => w.ev.push({ k: "feast", id: "halloween", ...o }), mood = (p, k) => { if (p) p.mood = { k, t: 0 }; };
   const hatOf = (h, id) => HATS[F.hash(`hw${h.y}${id}`) % HATS.length], people = (who) => who === "me" || who === "pal" || String(who).startsWith("m:");
-  function wear(w, h, who) { if (h.n < 0) return null; if (people(who)) return COST[F.peek(w, h)?.wear?.[who]]?.put || null; const k = (w.hwhat || {})[who] || hatOf(h, who); return { acc: COST[k].file, ...(k === "cat" ? { dyes: CAT } : {}) }; }
+  const seat = (w, who) => (who === "pal" && w.lead && w.pal?.cid && !w.pal.ghost ? "m:" + w.pal.cid : who), picked = (w, h, who) => F.peek(w, h)?.wear?.[seat(w, who)] || "";
+  function wear(w, h, who) { if (h.n < 0) return null; if (people(who)) return COST[picked(w, h, who)]?.put || null; const k = (w.hwhat || {})[who] || hatOf(h, who); return { acc: COST[k].file, ...(k === "cat" ? { dyes: CAT } : {}) }; }
   const owned = (w, k) => !!w.rest.own?.[idOf(k)], tricked = (w, h) => Object.keys(F.peek(w, h)?.got || {}).some((k) => k.startsWith("t:"));
   const choices = (w, h) => KINDS.filter((k) => owned(w, k) || SET().FREE.includes(k) || (k === SET().TRICK && tricked(w, h)));
   function dress(w, h, who, k) {
-    if (!h || h.n < 0 || !people(who) || (k && !choices(w, h).includes(k))) return false; const s = F.slot(w, h); if (who === "me") delete s.trick;   const W = (s.wear = s.wear && typeof s.wear === "object" ? s.wear : {}); if (!k) { delete W[who]; if (!Object.keys(W).length) delete s.wear; } else { W[who] = k; if (SET().FREE.includes(k) && !owned(w, k)) (w.rest.own ||= {})[idOf(k)] = 1; } say(w, { do: "dress", who, it: k }); return true;
+    if (!h || h.n < 0 || !people(who) || (k && !choices(w, h).includes(k))) return false; who = seat(w, who); const s = F.slot(w, h); if (who === "me") delete s.trick;   const W = (s.wear = s.wear && typeof s.wear === "object" ? s.wear : {}); if (!k) { delete W[who]; if (!Object.keys(W).length) delete s.wear; } else { W[who] = k; if (SET().FREE.includes(k) && !owned(w, k)) (w.rest.own ||= {})[idOf(k)] = 1; } say(w, { do: "dress", who, it: k }); return true;
   }
   const lookOf = (w, who) => (who === "me" ? w.look : who === "pal" ? w.pal?.look : (w.crew || []).find((p) => p.key === who || p.id === who)?.look) || {};
-  const costume = (w, h, who = "me") => F.peek(w, h)?.wear?.[who] || KINDS.find((k) => { const l = lookOf(w, who); return l.acc === idOf(k) || l.top === idOf(k); }) || "";
+  const costume = (w, h, who = "me") => picked(w, h, who) || KINDS.find((k) => { const l = lookOf(w, who); return l.acc === idOf(k) || l.top === idOf(k); }) || "";
   const inOct = (w) => F.on(w) && C().parts(w.rest.clock.day * 864e5).mo === 10, open = (w) => (w.lots || []).some((l) => l.k === "wear");
   const stall = (w) => (inOct(w) && open(w) ? Object.entries(SET().COST).map(([k, cost]) => ({ k, id: idOf(k), name: COST[k].name, cost, own: owned(w, k) })) : []);
   const cant = (w, k) => { const x = stall(w).find((q) => q.k === k); return !x ? "지금은 안 파는 분장이에요" : x.own ? "이미 가지고 있어요" : (w.rest.purse?.c || 0) < x.cost ? "조가비가 모자라요" : ""; };
@@ -3669,9 +3679,9 @@ function gameCode1(location) {
     for (const p of w.hwp || []) { const k = p.t / N.poof; if (k < 0 || k >= 1) continue; L.push([p.y + 30, () => { V.g.globalAlpha = 1 - k * k; for (let i = 0; i < 9; i++) { const a = i * 0.698, d = 7 + k * 13, r = Math.max(1, Math.round((i % 2 ? 5 : 4) * (1 - k * 0.6))), x = Math.round(p.x + Math.cos(a) * d), y = Math.round(p.y - 20 + Math.sin(a) * d * 0.8); for (let j = -r; j <= r; j++) { const q = Math.round(Math.sqrt(r * r - j * j)); V.g.fillStyle = j > r * 0.4 ? "#e3dcf0" : "#fffdf8"; V.g.fillRect(V.X(x - q), V.Y(y + j), (q * 2 + 1) * V.D, V.D); } } V.g.globalAlpha = 1; }]); }
   }
   const CUT = new WeakMap(); function cut(im, i, flip) { const m = CUT.get(im) || CUT.set(im, {}).get(im), k = i + (flip ? "f" : ""); if (!m[k]) { const [c, g] = root.IslandLand.box(24, 24); if (flip) { g.translate(24, 0); g.scale(-1, 1); } g.drawImage(im, i * 24, 0, 24, 24, 0, 0, 24, 24); m[k] = c; } return m[k]; }
-  const ghost = (V, L, pic, shine) => (x, y, t, flip, up = 0, c = null, st = "") => { const im = pic("ghost"); if (!im || !V.seen(x, y - 20, 40)) return; const k = cut(im, Math.floor(t / (st === "run" ? N.flap / 2 : N.flap)) % 2, flip), a = Math.round(x), b = Math.round(y - 30 - up + Math.sin(t * 3) * 2); L.push([y, () => { V.shade(a, Math.round(y), 6, 0.12); V.pic(k, a - 12, b); }]); if (V.night > 0.3) shine(k, a - 12, b, y, true); };
+  const ghost = (V, L, pic, shine) => (x, y, t, flip, up = 0, c = null, st = "", rim = null  ) => { const im = pic("ghost"); if (!im || !V.seen(x, y - 20, 40)) return; const k = cut(im, Math.floor(t / (st === "run" ? N.flap / 2 : N.flap)) % 2, flip), a = Math.round(x), b = Math.round(y - 30 - up + Math.sin(t * 3) * 2); L.push([y, () => { if (rim === null) { V.shade(a, Math.round(y), 6, 0.12); return V.pic(k, a - 12, b); } const n = Math.min(24, rim - b); if (n > 0) V.g.drawImage(k, 0, 0, 24, n, V.X(a - 12), V.Y(b), 24 * V.D, n * V.D); }]); if (V.night > 0.3 && rim === null) shine(k, a - 12, b, y, true); };
   const glow = (w, h) => (h.n < 0 ? [] : [...lamps(w).map((q) => [q.x, q.y - 9, 34]), ...(w.hwg || []).filter((g) => g.st !== "gone").map((g) => [g.x, g.y - 18, 20])]);
-  F.add({ id: "halloween", name: "할로윈", big: true, tune, at: { m: 10, d: 31 }, pre: 1, hi: "할로윈이에요! 으스스… 저 오늘은 무서워서 불 켜 놓고 잘 거예요.", card, trim: { k: "hall", pre: 1 }, wear, draw, glow, front, chase, act, step, place, need, N, COST, KINDS, HATS, idOf, hatOf, choices, dress, costume, stall, cant, buy, umbrellas, cantUmb, buyUmb, news, doors, wants, knock, stop, line, tally, candies, night, lamps, aim, cut, ghost, free, finish });
+  F.add({ id: "halloween", name: "할로윈", big: true, tune, at: { m: 10, d: 31 }, pre: 1, hi: "할로윈이에요! 으스스… 저 오늘은 무서워서 불 켜 놓고 잘 거예요.", card, trim: { k: "hall", pre: 1 }, wear, draw, glow, front, chase, act, step, place, need, N, COST, KINDS, HATS, idOf, hatOf, choices, dress, picked, costume, stall, cant, buy, umbrellas, cantUmb, buyUmb, news, doors, wants, knock, stop, line, tally, candies, night, lamps, aim, cut, ghost, free, finish });
 })(typeof module === "object" && module.exports ? require("../feast.js") : window.IslandFeast);
 
 }).call(window);
@@ -5245,14 +5255,14 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     const F = make(w, { away: last ? (Date.now() - last) / 36e5 : 0 });
     const spotOf = (p) => { const k = cv.getBoundingClientRect(), z = k.width / cv.width, v = view(), q = at(p), x = k.left + (q.x * v.D - v.ox) * z, y = k.top + ((q.y - 29) * v.D - v.oy) * z; return { x: Math.round(x), y: Math.round(y), on: x > 0 && x < k.right && y > 0 && y < k.bottom, w: Math.round(k.width), h: Math.round(k.height), tall: Math.round(30 * v.D * z), name: p.name || "" }; };
     const guiding = () => { const e = document.getElementById("guide"); return !!e && !e.hidden; };
-    const find = (cid) => folk(w).find((x) => x.cid === cid) || null; let aim = "";
+    const find = (cid) => folk(w).find((x) => x.cid === cid) || null, far = (cid) => root.__islandCall?.heeds(cid) || null; let aim = "";
     let then = performance.now(), n = 0;
     setInterval(() => {
       const now = performance.now(), dt = Math.min(2, (now - then) / 1000); then = now; if (document.hidden) return; if (++n % 60 === 0) mark();
       let e = null; try { e = F.step(dt, { busy: !!(shell.fold || shell.kb || shell.gen) || !ready() || !!host.saying?.("me") || guiding(), on: (p) => spotOf(p).on }); } catch {   }
       if (e) try { root.parent.dispatchEvent(new root.parent.CustomEvent("shell:island-first", { detail: { ...e, src: root } })); } catch {   }
     }, 1000);
-    return (root.__islandFirst = {   spot: (cid) => { const p = find(cid); return p && ready() ? spotOf(p) : null; }, lead: () => w.pal?.cid || "", here: (cid) => find(cid) !== null,   known: (cid) => [w.pal, w.lead, ...(w.crew || []), ...(w.rest.crew?.list || [])].some((p) => p?.cid === cid),   near: (cur) => root.IslandCrew?.whom(w, cur, (p) => spotOf(p).on) || "", talked: () => root.IslandCrew?.talked(w),   aim: (cid) => { aim = cid || ""; }, aimed: () => (aim && aim !== w.pal?.cid ? find(aim) : null), F });
+    return (root.__islandFirst = {   spot: (cid) => { const p = find(cid) || far(cid); return p && ready() ? (find(cid) || !w.in ? spotOf(p) : { ...spotOf(w.me), x: Math.round(cv.getBoundingClientRect().width / 2), y: Math.round(cv.getBoundingClientRect().height + 40), on: false, name: p.name || "" }  ) : null; }, lead: () => w.pal?.cid || "", here: (cid) => find(cid) !== null || !!far(cid)  ,   known: (cid) => [w.pal, w.lead, ...(w.crew || []), ...(w.rest.crew?.list || [])].some((p) => p?.cid === cid),   near: (cur) => root.IslandCrew?.whom(w, cur, (p) => spotOf(p).on) || "", talked: () => root.IslandCrew?.talked(w),   aim: (cid) => { aim = cid || ""; }, aimed: () => (aim && aim !== w.pal?.cid ? find(aim) || far(aim) : null), F });
   }
   const X = { N, KIND, make, boot, like, big, days };
   if (node) module.exports = X; else root.IslandFirst = X;
@@ -5295,6 +5305,60 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   }
   const X = { N, make, boot, whoOf }; if (typeof module === "object" && module.exports) module.exports = X; else root.IslandOuch = X;
 })(typeof window !== "undefined" ? window : globalThis);
+
+}).call(window);
+(function () {
+(function (root) {
+  "use strict";
+  const node = typeof module === "object" && module.exports, get = (f, k) => root[k] || (node ? require(f) : null), R = () => get("./rules.js", "IslandRules"), P = () => get("./pal.js", "IslandPal"), C = () => get("./crew.js", "IslandCrew"), NS = () => get("./nest.js", "IslandNest"), HM = () => get("./home.js", "IslandHome");
+  const N = { max: 3  , far: 150  , side: 12, head: 32  , in: 0.5  , keep: 3 * 60e3   };
+  const many = (w) => !!w?.crew?.length, works = (w, p) => !!root.IslandPromise?.works(w, p), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), as = (w, p, fn) => (p === w.pal ? fn() : C().as(w, p, fn));
+  function folk(w) {
+    const p0 = w.pal, L = [], put = (p) => { if (p?.cid && !p.ghost && !p.off && !p.tmp && p.st !== "leave" && !L.some((q) => q.cid === p.cid)) L.push(p); };
+    if (p0 && (p0.on !== false || (w.in && (w.in.late > 0 || w.in.apart)))) put(p0); for (const p of w.crew || []) if (!p.twin) put(p); if (w.hosted?.pal) put(C().find(w, w.hosted.pal.cid) || w.hosted.pal); return L;
+  }
+  const man = (w, cid) => folk(w).find((p) => p.cid === cid) || null;
+  const out = (w, p) => (p === w.pal ? p.on !== false : C().shown(w, p));
+  function why(w, p) {
+    if (!p) return "없어요"; if (p.ride || p.wait > 0 || p.land || p.st === "boat") return "배 타고 오는 중이에요"; if (p.sulk > 0 || p.task?.k === "sulk") return "삐져 있어요"; if (w.trip && p !== w.pal) return "우리 섬에 있어요"; return "";
+  }
+  const list = (w) => (many(w) ? folk(w).map((p) => { const no = why(w, p); return { cid: p.cid, name: p.name || "상대", no, note: no ? "" : works(w, p) ? "일하는 중 · 답만 해요" : p.inn > 0 ? "집 안에 있어요" : "" }; }) : []);
+  function all(w, must = "") {
+    if (!many(w)) return []; const me = R().posOf(w.me), was = w.callAll || [], L = folk(w).filter((p) => !why(w, p)), rank = (p) => (p.cid === must ? 0 : was.includes(p.cid) ? 1 : out(w, p) && !works(w, p) ? 2 : 3);
+    const got = L.map((p) => ({ p, d: dist(R().posOf(p), me) })).sort((a, b) => rank(a.p) - rank(b.p) || a.d - b.d).slice(0, N.max).map((o) => o.p); return (w.callAll = L.filter((p) => got.includes(p)).map((p) => p.cid));
+  }
+  const hid = (q, v) => q.x < v.x0 - N.side || q.x > v.x1 + N.side || q.y < v.y0 - 2 || q.y > v.y1 + N.head;
+  function gate(w, p, v) {
+    const L = [], me = w.me, x0 = v.x0 - N.side - 2, x1 = v.x1 + N.side + 2, y0 = v.y0 - 4, y1 = v.y1 + N.head + 2; for (let x = v.x0; x <= v.x1; x += 12) L.push({ x, y: y0 }, { x, y: y1 }); for (let y = v.y0; y <= v.y1; y += 12) L.push({ x: x0, y }, { x: x1, y });
+    const long = (a, W) => W.reduce((n, q, i) => n + dist(i ? W[i - 1] : a, q), 0), was = dist(p, me), other = folk(w), ok = L.filter((q) => dist(q, me) < was - 30 && !R().blocked(q.x, q.y, w) && !other.some((o) => o !== p && Math.abs(o.x - q.x) < 20 && Math.abs(o.y - q.y) < 10)).sort((a, b) => dist(a, p) + dist(a, me) * 0.5 - dist(b, p) - dist(b, me) * 0.5);
+    let n = 0; for (const q of ok) { if (n >= 6) break; if (n && ok.indexOf(q) % 5) continue;   n++; const way = P().route(w, q, { x: me.x, y: me.y }); if (way && long(q, way) < dist(q, me) * 1.8 + 40) return q; } return null;
+  }
+  function come(w, cid, { view = null, hold = false } = {}) {
+    const p = many(w) ? man(w, cid) : null; if (!p || why(w, p)) return "no"; (w.calls ||= new Map()).set(cid, Date.now()); if (works(w, p)) return "work"; if (root.IslandUmbrella?.led(w, p)) return "";
+    p.homing = false; p.meet = null; p.eat = null;
+    if (w.in && !out(w, p)) { p.inn = 0; if (p === w.pal) { w.in.apart = false; w.in.late = w.in.late > 0 ? Math.min(w.in.late, N.in) : N.in; } else { const L = (w.in.wait ||= []), o = L.find((q) => q.cid === cid); if (o) o.t = Math.min(o.t, N.in); else L.push({ cid, t: N.in }); } (w.callGo ||= new Map()).set(cid, { t: N.in + 0.1 }); return ""; }
+    if (p.inn > 0) { NS().wake(w, p); p.path = []; }
+    const go = (k) => as(w, p, () => P().order(w, k)); if (!w.in && view && hid(R().posOf(p), view) && dist(p, w.me) > N.far) { const q = gate(w, p, view); if (q) { C().stand1(p); Object.assign(p, { x: q.x, y: q.y, rod: null, show: null, task: null, path: [], moving: false }); } }
+    if (!go("come")) return "no"; if (hold) (w.callGo ||= new Map()).set(cid, {}); return "";
+  }
+  function step(w, dt, hold = false) {
+    const M = w.callGo; if (!M?.size) return; for (const [cid, o] of M) {
+      const p = man(w, cid); if (!p || why(w, p) || (o.t !== undefined && !w.in)) { M.delete(cid); continue; }
+      if (o.t !== undefined) { if ((o.t -= dt) > 0) continue; if (hold && !out(w, p)) { if (p === w.pal) HM().arrive(w); else { const q = w.in.wait?.find((x) => x.cid === cid); if (q) { q.t = 0; HM().follow(w, 0); } } } const q = man(w, cid);   if (!q || !out(w, q)) { if (o.t < -3) M.delete(cid); continue; } delete o.t; if (!as(w, q, () => P().order(w, "come"))) { M.delete(cid); continue; } }
+      if (!hold) { M.delete(cid); continue; }   const q = man(w, cid); if (q.path?.length && !(q === w.pal && q.come)) as(w, q, () => P().stride(w, dt)); if (q.path?.length) continue;
+      const m = R().posOf(w.me), x = m.x - q.x, y = m.y - q.y; q.moving = false; q.dir = Math.abs(x) >= Math.abs(y) ? (x < 0 ? "l" : "r") : y < 0 ? "b" : "f"; M.delete(cid);
+    }
+  }
+  const pick = (w, v) => { w.callPick = String(v || ""); };
+  const called = (w, cid, now = Date.now()) => now - (w.calls?.get(cid) ?? -1e15) < N.keep;
+  const heeds = (w, cid) => { if (!many(w) || !cid) return null; const p = man(w, cid); return p && !why(w, p) && (w.callPick === cid || (w.callPick === "*" && w.callAll?.includes(cid)) || called(w, cid)) ? p : null; };
+  const absent = (w, p, fn) => { if (!w.in || !p || out(w, p) || !many(w)) return fn(); const on = p.on; p.on = false; try { return fn(); } finally { p.on = on; } };
+  function boot({ w, cv, view, holding }) {
+    const box = () => { const v = view(); return { x0: v.ox / v.D, y0: v.oy / v.D, x1: (v.ox + cv.width) / v.D, y1: (v.oy + cv.height) / v.D }; };
+    return (root.__islandCall = { list: () => list(w), can: (cid) => many(w) && !!man(w, cid) && !why(w, man(w, cid)), all: (must) => all(w, must), come: (cid) => come(w, cid, { view: box(), hold: holding() }), pick: (v) => pick(w, v), heeds: (cid) => heeds(w, cid), called: (cid) => called(w, cid), out: (p) => out(w, p) });
+  }
+  const X = { N, folk, man, why, list, all, out, hid, gate, come, step, pick, called, heeds, absent, works, boot }; root.IslandCall = X; if (node) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
 
 }).call(window);
 (function () {
@@ -5438,7 +5502,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   "use strict";
   const node = typeof module === "object" && module.exports, get = (f, k) => root[k] || (node ? require(f) : null), R = get("./rules.js", "IslandRules"), D = root.IslandNoteData || (node ? (require("../assets/note/note.js"), globalThis.IslandNoteData) : null);
   const G = () => get("./guide.js", "IslandGuide"), BELT = () => get("./belt.js", "IslandBelt"), COOK = () => get("./cook.js", "IslandCook"), CRAFT = () => get("./craft.js", "IslandCraft"), SHOP = () => get("./shop.js", "IslandShop"), BUGS = () => get("./bugs.js", "IslandBugs"), TASTE = () => get("./taste.js", "IslandTaste")  ;
-  const N = { wait: 0.8  , ask: 14  , bye: 4.5, next: 3  , rest: 60  , shells: 300 }, POT = "yuja-pot", TOP = 99999;
+  const N = { wait: 0.8  , ask: 14  , bye: 4.5, next: 3  , rest: 60  , shells: 300 }, POT = "yuja-pot", TOP = 9999999  ;
   const LIST = [
     { k: "fish", tell: "물가에서 물고기를 한 마리 낚아 봐요.", ask: "물가네요! 낚시 한번 해 볼래요?" },
     { k: "gather", tell: "벌레 한 마리를 잡고, 모래밭에서 조개를 주워 봐요.", ask: "여기 온 김에 벌레랑 조개 좀 모아 볼까요?" },
@@ -6197,7 +6261,7 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
     function add(v, it, L, x, y, low, big) {
       const d = R.THINGS[it.k], c = it.c || 0, m = x + 8 * (d.w || 1), calm = A.calm(), who = [[w.me, "me"], [w.pal?.on ? w.pal : null, "pal"], ...(w.crew || []).map((p) => [p, p.key])  ].filter(([p]) => p?.sit?.it === it).sort((a, b) => a[0].sit.i - b[0].sit.i), lying = who.some(([p]) => p.sit.lie), sw = lying && d.lie.sway ? sway(v.clock, calm) : 0;
       if (!PIC[it.k]) { need([it.k]); return; } const near = d.gate && [w.me, w.pal?.on ? w.pal : null, ...(w.folks || [])].some((p) => p && Math.abs(p.x - m) < 26 && Math.abs(p.y - y - 10) < 20), tn = d.swing && !calm && (!d.seats || who.length) ? turn(v, it) : 0  , n = lying && d.lie.pic ? d.lie.pic : near ? it.k + "-open" : lampOn(it, v.night) || it.k, F = lying ? d.lie.foot : d.foot, x0 = m - F[0], y0 = y + 13 - F[1];
-      const man = (p, id) => { const B = A.body()[id], q = R.posOf(p), i = p.sit.i, D = v.D; if (p.sit.lie) { const im = B.lie?.[breath(v.clock, i, calm)] || B.f[0]; v.g.drawImage(im, v.X(q.x - 12), v.Y(q.y - 29 + sw), 24 * D, 30 * D); if (!p.mood && !p.emo) { const t = calm ? 0.3 : (v.clock / 2.4 + i * 0.6) % 1, x = Math.round(q.x + 5 + t * 6), y = Math.round(q.y - 30 + sw - t * 8); if (t < 0.85) { v.g.fillStyle = v.night > 0.3 ? "#fff" : "#86aee0"; for (const [a, b, W] of [[0, 0, 4], [2, 1, 1], [1, 2, 1], [0, 3, 4]]) v.g.fillRect(v.X(x + a), v.Y(y + b), W * D, D); } } return; } const dy = d.swing ? tn : d.soak && !calm ? Math.round(Math.sin(v.clock * 1.6 + i * 1.9) * 0.9) : 0, dir = d.dir || "f"; v.g.drawImage(A.seated(id, p, dir, !!d.soak), v.X(q.x - 12), v.Y(q.y - 29 + dy), 24 * D, 30 * D); A.mien(id, p, dir, q.x, q.y + dy); if (!d.soak) A.meal(id, p, dir, q.x, q.y + dy, true); };
+      const man = (p, id) => { const B = A.body()[id], q = R.posOf(p), i = p.sit.i, D = v.D; if (p.sit.lie) { const im = B.lie?.[breath(v.clock, i, calm)] || B.f[0]; v.g.drawImage(im, v.X(q.x - 12), v.Y(q.y - 29 + sw), 24 * D, 30 * D); if (id === "me") A.ink?.(v, "f", q.x, q.y + sw - (B.lie && !breath(v.clock, i, calm) ? 1 : 0));   if (!p.mood && !p.emo) { const t = calm ? 0.3 : (v.clock / 2.4 + i * 0.6) % 1, x = Math.round(q.x + 5 + t * 6), y = Math.round(q.y - 30 + sw - t * 8); if (t < 0.85) { v.g.fillStyle = v.night > 0.3 ? "#fff" : "#86aee0"; for (const [a, b, W] of [[0, 0, 4], [2, 1, 1], [1, 2, 1], [0, 3, 4]]) v.g.fillRect(v.X(x + a), v.Y(y + b), W * D, D); } } return; } const dy = d.swing ? tn : d.soak && !calm ? Math.round(Math.sin(v.clock * 1.6 + i * 1.9) * 0.9) : 0, dir = d.dir || "f"; v.g.drawImage(A.seated(id, p, dir, !!d.soak), v.X(q.x - 12), v.Y(q.y - 29 + dy), 24 * D, 30 * D); A.mien(id, p, dir, q.x, q.y + dy); if (!d.soak) A.meal(id, p, dir, q.x, q.y + dy, true); };
       const thing = () => { if (!d.flat && !d.soak && big !== "small") { if (d.legs) for (const b of d.legs) v.shade(m + b[0] + b[2] / 2, low + 13, b[2] / 2 + 2, 0.14); else v.shade(m, low + 13, Math.max(5, (d.box ? d.box[2] : 16 * (d.w || 1) - 4) / 2 + 1), 0.13); } const im = img(n, c); if (!im) return; if (lying && d.lie.sway) v.g.drawImage(im, 99 * (sw + 2), 0, 99, im.height, v.X(x0), v.Y(y0), 99 * v.D, im.height * v.D); else if (d.swing) v.g.drawImage(im, d.swing * (tn + 2), 0, d.swing, im.height, v.X(x0), v.Y(y0), d.swing * v.D, im.height * v.D); else if (d.frames) { const W = im.width / d.frames; v.g.drawImage(im, W * root.IslandGifts.frame(w, it, v.clock, calm), 0, W, im.height, v.X(x0), v.Y(y0), W * v.D, im.height * v.D); } else v.pic(im, x0, y0); };
       if (d.flat) { L.push([y - 1e4, thing]); for (const [p, id] of who) L.push([R.posOf(p).y, () => man(p, id)]); return; }
       L.push([low + 12, () => { thing(); for (const [p, id] of who) man(p, id);
@@ -6307,49 +6371,6 @@ if (!L.lay || L.layRev !== L.rev) { L.layRev = L.rev; L.lay = shadeMap((x, y) =>
   }
   const X = { text, make, SHOW, hour }; root.IslandOnionGuide = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
-
-}).call(window);
-(function () {
-(function (root) {
-  "use strict";
-  const O = root.IslandOnion, S = root.IslandShop;
-  function make(A) {
-    const { w, H, toast } = A, num = (n) => n.toLocaleString("ko-KR"), coin = S.NAME.coin, B = (text, fn, main) => H("button", { type: "button", className: "chip btn" + (main ? " main" : ""), textContent: text, on: { click: fn } });
-    const who = () => A.pal?.() || "상대", pic = (im, z = 2, name = "") => { const c = H("canvas", { width: im?.width || 1, height: im?.height || 1, className: "px", ariaLabel: name }); if (im) { c.getContext("2d").drawImage(im, 0, 0); c.style.width = im.width * z + "px"; c.style.height = im.height * z + "px"; } return c; };
-    const face = () => { const c = H("canvas", { width: 24, height: 27, className: "face" }); c.style.width = "48px"; c.style.height = "54px";   let n = 0; const go = () => { const im = A.TOWN().sheet("seller"); if (im) c.getContext("2d").drawImage(im, 0, 0, 24, 30, 0, 0, 24, 30); else if (n++ < 60) setTimeout(go, 100); }; go(); return c; };
-    const purse = () => { const c = H("canvas", { width: 16, height: 16, className: "coin" }), im = A.TOWN().PIC.money; if (im) c.getContext("2d").drawImage(im, Math.floor((16 - im.width) / 2), Math.floor((16 - im.height) / 2)); return H("p", { className: "purse" }, c, H("b", { textContent: num(w.rest.purse.c) }), H("span", { textContent: coin })); };
-    function count(n, max, set, name) { const b = (d) => { const e = B((d > 0 ? "+" : "−") + Math.abs(d), () => set(Math.max(0, Math.min(max, n + d)))); e.disabled = d < 0 ? !n : n >= max; e.setAttribute("aria-label", `${name} ${Math.abs(d)}개 ${d < 0 ? "빼기" : "더"}`); return e; }; return H("div", { className: "many" }, b(-10), b(-1), H("output", { textContent: n + "개", ariaLabel: `${name} 고른 수` }), b(1), b(10)); }
-    const cost = (h) => `${h.n}개 있음${h.n ? ` · 산 값 ${num(h.each)}` : ""}`, wait = (d) => (d <= 1 ? "내일" : `${d}일 뒤에`);
-    const mates = (v) => H("p", { className: "small", textContent: `${who()}: ${cost(v.pal)}` });
-    const HOW = root.IslandOnionGuide.make({ ...A, face, pic, board: (v) => board(v) });
-    function stall() {
-      let n = 0; const box = H("div", { className: "store onion" }), draw = () => {
-        const v = O.view(w); if (!v.here) { box.replaceChildren(H("p", { textContent: `${O.NAME.man}은 떠났어요. ${wait(v.left)} 다시 와요.` })); return; } const most = Math.max(0, Math.min(v.cap - v.me.n, Math.floor(w.rest.purse.c / v.base))); n = Math.min(n, most);
-        const go = B(n ? `양파 ${n}개 사기 · ${num(n * v.base)} ${coin}` : v.me.n >= v.cap ? `${v.cap}개를 다 채웠어요` : most ? "몇 개 살지 골라요" : "조가비가 모자라요", () => { const no = O.buy(w, n); if (no) toast(no, 2.4); else { A.saveNow(); A.beep(784, 0.12, 0.05, "triangle", 1175, 0, "buy"); toast(`양파 ${n}개를 샀어요`); n = 0; } draw(); }, true); go.disabled = !n; go.classList.add("wide");
-        box.replaceChildren(H("div", { className: "keeper" }, face(), H("div", {}, H("b", { textContent: O.NAME.man }), H("p", { textContent: "훌쩍… 양파 좀 보고 가요. 아침부터 이거 까느라 얼마나 울었는데 그냥 가면 어떡해요." })), purse()), H("div", { className: "sale first" }, pic(A.img("onion-3"), 2, "양파 자루"), H("div", {}, H("b", { textContent: `양파 한 개 ${num(v.base)}` }), H("p", { className: "small", textContent: cost(v.me) })), H("span", { className: "small", textContent: `${v.cap}개까지` })), count(n, most, (x) => { n = x; draw(); }, "양파"), H("p", { className: "small", textContent: "내일 아침부터 상점에서 팔 수 있어요. 값은 하루에 두 번 바뀌어요. 다음 장날이 되면 상해서 산 값의 4분의 1만 돌아와요." }), mates(v), HOW.button(stall), H("div", { className: "foot" }, go));
-      }; A.sheet("양파 장수", box); draw();
-    }
-    function board(v) {
-      const im = A.img("board"), c = H("canvas", { className: "px board", width: im?.width || 49, height: im?.height || 46, role: "img", ariaLabel: v.past.length ? `이번 묶음 양파 값: ${v.past.join(", ")} · 산 값 ${v.base}` : "아직 값이 없어요" }), g = c.getContext("2d"); if (im) g.drawImage(im, 0, 0);
-      const top = Math.max(v.base * 1.3, ...v.past), low = Math.min(v.base * 0.7, ...v.past), X = (i) => 7 + Math.round((i * 34) / (v.turns - 1)), Y = (p) => 32 - Math.round(((p - low) / (top - low)) * 16), dot = (x, y, col) => { g.fillStyle = col; g.fillRect(x, y, 1, 1); };
-      for (let x = 6; x <= 42; x += 2) dot(x, Y(v.base), "#c9b48a"); let a = null; v.past.forEach((p, i) => { const b = [X(i), Y(p)]; if (a) for (let k = 0, m = Math.max(b[0] - a[0], Math.abs(b[1] - a[1])); k <= m; k++) dot(Math.round(a[0] + ((b[0] - a[0]) * k) / m), Math.round(a[1] + ((b[1] - a[1]) * k) / m), "#7a8fb8"); a = b; }); v.past.forEach((p, i) => { g.fillStyle = i === v.past.length - 1 ? "#d4606c" : "#4f6796"; g.fillRect(X(i) - 1, Y(p) - 1, 2, 2); }); return c;
-    }
-    let pick = 0;
-    function tab(redraw) {
-      const v = O.view(w), seen = v.now, head = (...kids) => H("div", { className: "boardbox" }, board(v), H("div", {}, ...kids)), mine = H("p", {}, H("span", { className: "small", textContent: "나 " }), v.me.n ? `${v.me.n}개 · 산 값 ${num(v.me.each)}` : "양파 없음"), theirs = H("p", {}, H("span", { className: "small", textContent: who() + " " }), v.pal.n ? `${v.pal.n}개 · 산 값 ${num(v.pal.each)}` : "양파 없음");
-      if (!v.now) { pick = 0; return [head(H("b", { textContent: "오늘은 장날" }), mine, theirs), H("p", { className: "mid", textContent: v.here ? `${O.NAME.man}이 상점 앞에 와 있어요. 값은 내일 아침부터 나와요.` : "값은 내일 아침부터 나와요." }), HOW.button(A.shop)]; }
-      const was = v.past.length > 1 ? v.past.at(-2) : v.base, d = v.now - was; pick = Math.min(pick, v.me.n); const gain = pick * (v.now - v.me.each);
-      const out = [head(H("div", { className: "nowp" }, H("b", { textContent: `지금 ${num(v.now)}` }), d ? pic(A.img(d > 0 ? "up" : "down"), 1, d > 0 ? "오름" : "내림") : "", H("span", { className: "small", textContent: d ? `${num(Math.abs(d))} ${d > 0 ? "올랐어요" : "내렸어요"}` : "그대로예요" })), mine, theirs, H("p", { className: "days" + (v.days === 1 ? " now" : ""), textContent: v.days === 1 ? (root.IslandRules.real(w) ? "내일 새벽 5시까지 팔아요" : `오늘 밤 ${S.N.close - 12}시까지 팔아요`) : `상하기까지 ${v.days}일 남음` }))];
-      if (v.me.n) { const go = B(pick ? `${pick}개 팔기 · ${num(pick * v.now)} ${coin}` : "몇 개 팔지 골라요", () => { if (O.price(w) !== seen) { toast("그사이 값이 바뀌었어요. 다시 봐 주세요.", 2.6); redraw(); return; } const n = pick, no = O.sell(w, n); if (no) toast(no, 2.4); else { pick = 0; A.saveNow(); [660, 880].forEach((f, i) => A.beep(f, 0.12, 0.05, "triangle", f, i * 0.08, "sell")); toast(`양파 ${n}개를 팔아 ${num(n * seen)} ${coin}를 받았어요${seen >= v.me.each * 2 ? ` · ${Math.round((seen / v.me.each) * 10) / 10}배!` : ""}`, 3); } redraw(); }, true), low = () => { redraw(); const b = document.getElementById("sheetB"); if (pick) b.scrollTop = b.scrollHeight; }  , all = B("모두 고르기", () => { pick = v.me.n; low(); }); go.disabled = !pick; go.classList.add("wide"); all.disabled = pick >= v.me.n; out.push(count(pick, v.me.n, (x) => { pick = x; low(); }, "양파"), H("div", { className: "all" }, H("p", { className: "gain", textContent: pick ? (gain > 0 ? `${num(gain)} 벌어요` : gain < 0 ? `${num(-gain)} 잃어요` : "산 값 그대로예요") : "" }), HOW.button(A.shop, true), all), H("div", { className: "foot" }, go)); }
-      else out.push(H("p", { className: "mid", textContent: `${O.NAME.man}에게 양파를 사 두면 여기서 팔 수 있어요.` }), HOW.button(A.shop)); return out;
-    }
-    const joy = () => { A.feel("sparkle", "me"); A.feel("laugh", "pal"); [523, 659, 784, 1047, 1319].forEach((f, i) => A.beep(f, 0.16, 0.06, "triangle", f, i * 0.09, "joy")); };
-    let hush = 0; const now = () => A.w.day * 600 + A.w.t;
-    const event = (e) => { if (e.k === "onionrot" && e.who === "me") hush = now() + 4; if (e.k === "onion" && e.who === "pal" && now() < hush) return; if (e.k === "onion" && e.joy) joy(); if (e.k === "stall") stall(); else if (e.k === "onionrot") { if (e.who === "me") toast(`양파 ${e.n}개가 상했어요 · ${num(e.sum)} ${coin}를 돌려받았어요`, 4); } else if (e.k === "onionlast") { const on = !!A.pal?.(), t = e.end ? "이게 마지막 값이야! 안 팔면 상해!" : "양파 오늘까지야!"; if (on) A.feel("surprise", "pal"); toast(on ? `${who()} · 「${t}」` : e.end ? "양파의 마지막 값이에요. 안 팔면 상해요." : "양파는 오늘까지만 팔 수 있어요", 4); } else if (e.k === "onionnews") toast(`양파 값이 크게 ${e.up ? "올랐어요" : "내렸어요"} · 지금 ${num(e.each)}${e.x >= 2 ? ` · ${e.x}배!` : ""}`, 3.2); else if (e.k === "onion" && e.who === "pal") toast(`${who()} · 양파 ${e.n}개를 ${e.act === "buy" ? "샀어요" : `팔았어요${e.gain > 0 ? ` · ${num(e.gain)} 벌었어요` : ""}`}`, 2.8); };
-    return { stall, tab, board, event, reset: () => { pick = 0; } };
-  }
-  root.IslandMarket = { make };
-})(window);
 
 }).call(window);
 }

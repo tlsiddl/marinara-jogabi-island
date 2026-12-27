@@ -269,6 +269,7 @@ function gameCode1(location) {
         "nacre-chest": 240000,
         "giant-bunny": 200000, "small-lighthouse": 220000, "air-balloon": 240000, "star-stage": 240000, "shell-slide": 260000, observatory: 280000, carousel: 320000, "ferris-wheel": 320000,
     },
+    MOVE: { home: 8000  , villa: 3000  , shop: 8000, hall: 8000, wear: 8000, glass: 6000, atm: 2000, airport: 12000, most: 100000   },
     RING: 720000,
     WED: { dress: 45000, suit: 40000, veil: 15000, bouquet: 10000, arch: 40000, aisle: 20000, bell: 20000, cake: 35000, chair: 2500   },
   };
@@ -300,14 +301,15 @@ function gameCode1(location) {
 (function () {
 (function (root) {
   "use strict";
-  const T = 16, COLS = 48, ROWS = 40, W = COLS * T, H = ROWS * T,   VIEW = { cols: 48, rows: 40, w: 48 * 16, h: 40 * 16 }, SEA = 0, SAND = 1, GRASS = 2;
+  const T = 16, COLS = 72, ROWS = 60  , W = COLS * T, H = ROWS * T,   VIEW = { cols: 48, rows: 40, w: 48 * 16, h: 40 * 16 }, SEA = 0, SAND = 1, GRASS = 2;
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
-  const ISLE = { x: 24 * T, y: 19.6 * T, rx: 17.6 * T, ry: 14.4 * T, pow: 2.6, wob: [0.032, 0.022, 0.008], turn: 0 }, POND = { x: 36, y: 21.4, rx: 2.9, ry: 2.2 };
+  const ISLE = { x: 24 * T, y: 19.6 * T, rx: 17.6 * T, ry: 14.4 * T, pow: 2.6, wob: [0.032, 0.022, 0.008], turn: 0 }, POND = { x: 36, y: 21.4, rx: 2.9, ry: 2.2 }, MORE = []  ;
   const edgeOf = (I, x, y) => { const dx = Math.abs(x - I.x) / I.rx, dy = Math.abs(y - I.y) / I.ry, a = Math.atan2(y - I.y, x - I.x) + I.turn, [p, q, r] = I.wob; return Math.pow(Math.pow(dx, I.pow) + Math.pow(dy, I.pow), 1 / I.pow) * (1 + p * Math.sin(3 * a + 0.8) + q * Math.sin(5 * a + 2.1) + r * Math.sin(17 * a)); };
   const pondOf = (P, x, y) => { const dx = (x - P.x * T) / (P.rx * T), dy = (y - P.y * T) / (P.ry * T); return Math.hypot(dx, dy) * (1 + 0.05 * Math.sin(3 * Math.atan2(dy, dx) + 1)); };
-  const shape = (I, P) => ({ water: (x, y) => edgeOf(I, x, y) >= 1 || pondOf(P, x, y) < 1, turf: (x, y) => edgeOf(I, x, y) < 0.885 + 0.008 * Math.sin(x * 0.11) + 0.008 * Math.sin(y * 0.13 + 1) && pondOf(P, x, y) > 1.3 + 0.03 * Math.sin(x * 0.2 + y * 0.16) });
-  const edge = (x, y) => edgeOf(ISLE, x, y), pondQ = (x, y) => (CHART.room ? 99 : pondOf(POND, x, y)), LAND = shape(ISLE, POND);
+  const coastOf = (I, M, x, y) => { let e = edgeOf(I, x, y); for (const m of M) e = Math.min(e, 1 - (1 - edgeOf(m, x, y)) * m.k); return e; };
+  const shape = (I, P, M = []) => ({ water: (x, y) => coastOf(I, M, x, y) >= 1 || pondOf(P, x, y) < 1, turf: (x, y) => coastOf(I, M, x, y) < 0.885 + 0.008 * Math.sin(x * 0.11) + 0.008 * Math.sin(y * 0.13 + 1) && pondOf(P, x, y) > 1.3 + 0.03 * Math.sin(x * 0.2 + y * 0.16) });
+  const edge = (x, y) => coastOf(ISLE, MORE, x, y), pondQ = (x, y) => (CHART.room ? 99 : pondOf(POND, x, y)), LAND = shape(ISLE, POND, MORE);
   const water = (x, y) => !CHART.room && LAND.water(x, y), turf = (x, y) => !CHART.room && LAND.turf(x, y);
   const PIER = { x: 0, w: 32, y0: 0, y1: 0 };
   const onPier = (x, y) => x >= PIER.x + 2 && x < PIER.x + PIER.w - 2 && y >= PIER.y0 && y < PIER.y1 - 2;
@@ -322,10 +324,15 @@ function gameCode1(location) {
   const START = { x: 24 * T, y: 21.5 * T };
   const HOME = JSON.stringify({ id: "home", isle: ISLE, pond: POND, trees: TREES, rocks: ROCKS, houses: HOUSES, start: START }), CHART = { id: "home", room: null, wide: "" }; lay();
   const WIDE = { y: 18.8 * T, rx: 21.2 * T, ry: 16.2 * T }, WKIND = ["apple", "orange", "pear", "peach"]; let wideSpec = null;
-  const home = () => { const m = JSON.parse(HOME); if (wideSpec) { Object.assign(m.isle, WIDE); wideSpec.trees.forEach(([cx, cy], i) => m.trees.push({ id: "w" + (i + 1), kind: WKIND[i % 4], x: cx * T + 8, y: cy * T + 12 })); wideSpec.rocks.forEach(([cx, cy, big]) => m.rocks.push({ x: cx * T + 8, y: cy * T + 10, ...(big ? { big: true } : {}) })); } return m; };
-  const wideOf = (o) => { if (!o || typeof o !== "object" || Array.isArray(o)) return null; const cells = (L, n, big) => (Array.isArray(L) ? L : []).filter((c) => Array.isArray(c) && Number.isInteger(c[0]) && Number.isInteger(c[1]) && c[0] > 0 && c[1] > 0 && c[0] < COLS - 1 && c[1] < ROWS - 1).slice(0, n).map((c) => (big ? [c[0], c[1], c[2] ? 1 : 0] : [c[0], c[1]])); return { v: 1, d: Math.max(1, Math.floor(Number(o.d) || 1)), trees: cells(o.trees, 8), rocks: cells(o.rocks, 4, true), ...(o.dock === "old" ? { dock: "old" } : {}) }; };
-  function widen(spec) { const q = wideOf(spec), sig = q ? JSON.stringify([q.trees, q.rocks]) : ""; if (sig === CHART.wide) return false; wideSpec = q; CHART.wide = sig; if (CHART.id === "home") { CHART.id = ""; use(null); } return true; }
-  function use(map) { const m = map || home(); if (CHART.id === m.id) return false; CHART.id = m.id; CHART.room = m.room || null; Object.assign(ISLE, m.isle); Object.assign(POND, m.pond); { const [cols, rows] = m.view || [48, 40]; Object.assign(VIEW, { cols, rows, w: cols * T, h: rows * T }); } lay(); for (const [L, N] of [[TREES, m.trees], [ROCKS, m.rocks], [HOUSES, m.houses]]) L.splice(0, L.length, ...N.map((x) => ({ ...x }))); SOLID.splice(0, SOLID.length, ...solidOf()); treeSig = "{}"; Object.assign(START, m.start || { x: ISLE.x, y: PIER.y0 - 6 }); for (const f of LATER) f(); return true; }
+  const bit = (x, y, rx, ry, pow, wob, turn) => ({ x: x * T, y: y * T, rx: rx * T, ry: ry * T, pow, wob, turn, k: ry / 16.2 }), EAST = bit(47, 23.6, 22.4, 18.6, 2.4, [0.045, 0.035, 0.006], 2.6), SOUTH = bit(36.6, 29.2, 33.6, 26.2, 2.7, [0.034, 0.03, 0.006], 1.9), LANDS = { 2: { view: [72, 48], more: [EAST], far: 1.9 }, 3: { view: [72, 60], more: [EAST, SOUTH], far: 2.2 } };
+  let siteSpec = {}; const siteAt = (h) => { const m = siteSpec[h.who]; return m ? { x: m[0] * T + 32, y: m[1] * T + 30 } : {}; }, siteOf = (who) => (siteSpec[who] ? { cx: siteSpec[who][0], cy: siteSpec[who][1] } : { cx: -1, cy: -1 }  );
+  const cleanSite = (o) => { const S = {}; if (o && typeof o === "object") for (const who of ["me", "pal"]) { const m = o[who]; if (!Array.isArray(m) || !m.every(Number.isInteger) || m.length !== 2) continue; let good = true; for (let x = m[0]; x < m[0] + 4; x++) if (cell(x, m[1]) !== GRASS || cell(x, m[1] + 1) !== GRASS || cell(x, m[1] + 2) === SEA) good = false; if (good) S[who] = [m[0], m[1]]; } return S; };
+  function setHouses(site) { const S = cleanSite(site); if (JSON.stringify(S) === JSON.stringify(siteSpec)) return S; siteSpec = S; if (CHART.id === "home") { const L = home().houses; for (const h of HOUSES) { const q = L.find((x) => x.id === h.id); Object.assign(h, { x: q.x, y: q.y }); } SOLID.splice(0, SOLID.length, ...solidOf()); } return S; }
+  const home = () => { const m = JSON.parse(HOME); for (const h of m.houses) Object.assign(h, siteAt(h)); if (wideSpec) { Object.assign(m.isle, WIDE); const L = LANDS[wideSpec.s]; if (L) Object.assign(m, { view: L.view, more: L.more }); wideSpec.trees.forEach(([cx, cy], i) => m.trees.push({ id: "w" + (i + 1), kind: WKIND[i % 4], x: cx * T + 8, y: cy * T + 12 })); wideSpec.rocks.forEach(([cx, cy, big]) => m.rocks.push({ x: cx * T + 8, y: cy * T + 10, ...(big ? { big: true } : {}) })); } return m; };
+  const wideOf = (o) => { if (!o || typeof o !== "object" || Array.isArray(o)) return null; const cells = (L, n, big) => (Array.isArray(L) ? L : []).filter((c) => Array.isArray(c) && Number.isInteger(c[0]) && Number.isInteger(c[1]) && c[0] > 0 && c[1] > 0 && c[0] < COLS - 1 && c[1] < ROWS - 1).slice(0, n).map((c) => (big ? [c[0], c[1], c[2] ? 1 : 0] : [c[0], c[1]])); return { v: 1, d: Math.max(1, Math.floor(Number(o.d) || 1)), trees: cells(o.trees, 8), rocks: cells(o.rocks, 4, true), ...(o.dock === "old" ? { dock: "old" } : {}), ...(LANDS[o.s] ? { s: +o.s   } : {}) }; };
+  function widen(spec) { const q = wideOf(spec), sig = q ? JSON.stringify([q.trees, q.rocks, ...(q.s ? [q.s] : [])]) : ""; if (sig === CHART.wide) return false; wideSpec = q; CHART.wide = sig; if (CHART.id === "home") { CHART.id = ""; use(null); } return true; }
+  const landNo = () => (wideSpec ? wideSpec.s || 1 : 0);
+  function use(map) { const m = map || home(); if (CHART.id === m.id) return false; CHART.id = m.id; CHART.room = m.room || null; Object.assign(ISLE, m.isle); Object.assign(POND, m.pond); { const [cols, rows] = m.view || [48, 40]; Object.assign(VIEW, { cols, rows, w: cols * T, h: rows * T }); MORE.splice(0, MORE.length, ...(m.more || [])); } lay(); for (const [L, N] of [[TREES, m.trees], [ROCKS, m.rocks], [HOUSES, m.houses]]) L.splice(0, L.length, ...N.map((x) => ({ ...x }))); SOLID.splice(0, SOLID.length, ...solidOf()); treeSig = "{}"; Object.assign(START, m.start || { x: ISLE.x, y: PIER.y0 - 6 }); for (const f of LATER) f(); return true; }
   let treeSig = "{}"; const homeTree = (id) => home().trees.find((t) => t.id === id);
   function setTrees(moved) { if (CHART.id !== "home") return; const M = moved && typeof moved === "object" ? moved : {}, sig = JSON.stringify(M); if (sig === treeSig) return; treeSig = sig; for (const h of home().trees) { const t = TREES.find((x) => x.id === h.id), m = M[h.id]; Object.assign(t, m ? { x: m[0] * T + 8, y: m[1] * T + 14 } : { x: h.x, y: h.y }); } SOLID.splice(0, SOLID.length, ...solidOf()); }
   function cleanMoved(o) { const out = {}, seen = new Set(), B = solidOf().slice(TREES.length); if (o && typeof o === "object" && !Array.isArray(o)) for (const { id } of home().trees) { const m = o[id]; if (!Array.isArray(m) || !Number.isInteger(m[0]) || !Number.isInteger(m[1]) || cell(m[0], m[1]) !== GRASS || seen.has(m.join())) continue; const x = m[0] * T - 1, y = m[1] * T + 6; if (B.some((b) => x < b.x + b.w && x + 18 > b.x && y < b.y + b.h && y + 9 > b.y)) continue; seen.add(m.join()); out[id] = [m[0], m[1]]; } return out; }
@@ -421,7 +428,9 @@ function gameCode1(location) {
   const nearDoor = (cx, cy, w) => [...HOUSES.map(doorOf), ...(w?.lots || []).map((l) => l.door)].some((d) => { return Math.abs(cx * T + 8 - d.x) < 20 && Math.abs(cy * T + 8 - d.y) < 14; });
   const solids = (w) => (w?.lots?.length ? [...SOLID, ...lotBoxes(w)] : SOLID), onSolid = (cx, cy, w) => { const x = cx * T, y = cy * T; return solids(w).some((s) => x + T > s.x && x < s.x + s.w && y + T > s.y && y < s.y + s.h); };
   const standing = (w, cx, cy) => [w.me, w.pal].some((p) => p && p.on !== false   && p.x + BODY > cx * T && p.x - BODY < cx * T + T && p.y > cy * T && p.y - DEEP < cy * T + T);
+  const marked = (w, cx, cy) => !!w?.marks?.length && w.marks.some((m) => cx * T + T > m.pad.x && cx * T < m.pad.x + m.pad.w && cy * T + T > m.pad.y && cy * T < m.pad.y + m.pad.h), MARK = "내일 건물이 옮겨 올 자리예요";
   function cantPut(w, k, cx, cy, mv = null) {
+    if (w.marks?.length && !w.in && (PATHS[k] || ITEMS[k])) { const d = ITEMS[k] || {}; for (let i = 0; i < (d.w || 1) * (d.h || 1); i++) if (marked(w, cx + (i % (d.w || 1)), cy - Math.floor(i / (d.w || 1)))) return MARK; }
     if (CHART.room && w.in) { if (PATHS[k] || (OUTSIDE.has(k) && !root.IslandGifts?.indoor(w, k))) return "집 밖에만 놓을 수 있어요"; if (root.IslandHome.guest(w)) return "내 집에서만 놓을 수 있어요"; const d = ITEMS[k]; if (d) for (let i = 0; i < (d.w || 1) * (d.h || 1); i++) { const x = cx + (i % (d.w || 1)), y = cy - Math.floor(i / (d.w || 1)); if (cell(x, y) === SEA) return "바닥 위에만 놓을 수 있어요"; if (!d.flat && root.IslandHome.keepClear(w.rest.home, w.in.at, x - CHART.room.x, y - CHART.room.y)) return "문 앞은 비워 두세요"; } } else if (ITEMS[k]?.home) return "집 안에만 놓을 수 있어요";
     if (PATHS[k]) return cell(cx, cy) === SEA ? "땅 위에만 놓을 수 있어요" : onSolid(cx, cy, w) && !nearDoor(cx, cy, w) ? "여기는 막혀 있어요" : w.flowers.some((f) => f.x === cx && f.y === cy) ? "꽃이 있는 자리예요" : root.IslandFarm?.at(w, cx, cy) ? "밭이 있는 자리예요" : "";
     if (!ITEMS[k]) return "모르는 물건이에요"; if (!mv && gift(k) && !(owns(w, k) && more(w, k))) return owns(w, k) ? "하나뿐인 선물이에요 · 벌써 놓아 두었어요" : `${ITEMS[k].from || "크리스마스"}에 받을 수 있어요`; if (!mv && !owns(w, k)) return HAND[k] ? "작업대에서 먼저 만들어야 해요" : "상점에서 먼저 사야 해요"; if (!mv && !more(w, k)) return WARES[k] ? "가진 것을 다 놓았어요 · 치우거나 상점에서 더 사요" : "만든 것을 다 놓았어요 · 작업대에서 더 만들 수 있어요"; const wd = ITEMS[k].w || 1, bottom = cy; for (let i = 0; i < wd * (ITEMS[k].h || 1); i++) { const x = cx + (i % wd), cy = bottom - Math.floor(i / wd); if (cell(x, cy) === SEA) return "땅 위에만 놓을 수 있어요"; if (nearDoor(x, cy, w) && !ITEMS[k].flat) return "문 앞은 비워 두세요"; if (onSolid(x, cy, w)) return "여기는 막혀 있어요"; { const o = (ITEMS[k].flat ? w.under : w.at).get(key(x, cy)); if (o && o !== mv?.it) return "다른 물건이 있어요"; } if (w.flowers.some((f) => f.x === x && f.y === cy)) return "꽃이 있는 자리예요"; if (root.IslandFarm?.at(w, x, cy)) return "밭이 있는 자리예요"; if (!mv && (ITEMS[k].box || k === "fence") && standing(w, x, cy)) return "사람이 서 있어요"; } if (mv && ITEMS[k].box) { const s = root.IslandMoves.area({ k, x: cx, y: cy }); if ([w.me, w.pal, ...(w.folks || [])].some((p) => p && p.on !== false && !mv.skip?.includes(p) && root.IslandMoves.hits(p, s))) return "사람이 서 있어요"; } return "";
@@ -447,7 +456,7 @@ function gameCode1(location) {
   const FLOWERS = { yellow: "노란 꽃", pink: "분홍 꽃", white: "하얀 꽃", purple: "보라 꽃", teal: "물빛 꽃" };
   const flowerAt = (w, cx, cy) => w.flowers.find((f) => f.x === cx && f.y === cy);
   const nearSolid = (cx, cy, w) => { const x = cx * T, y = cy * T; return solids(w).some((s) => x + T > s.x && x < s.x + s.w && y + T > s.y && y < s.y + s.h); };
-  const canPlant = (w, cx, cy, wild = false) => (wild || !w.trip)   && cell(cx, cy) === GRASS && !flowerAt(w, cx, cy) && !root.IslandFarm?.at(w, cx, cy)   && !nearSolid(cx, cy, w) && !w.at.has(key(cx, cy)) && !w.under.has(key(cx, cy)) && !w.ground.has(key(cx, cy)) && !nearDoor(cx, cy, w);
+  const canPlant = (w, cx, cy, wild = false) => (wild || !w.trip)   && cell(cx, cy) === GRASS && !flowerAt(w, cx, cy) && !root.IslandFarm?.at(w, cx, cy)   && !nearSolid(cx, cy, w) && !w.at.has(key(cx, cy)) && !w.under.has(key(cx, cy)) && !w.ground.has(key(cx, cy)) && !nearDoor(cx, cy, w) && !marked(w, cx, cy);
   function plant(w, cx, cy, kind = w.seed, by = "me") {
     if ((by === "me" && !(w.bag["s_" + kind] > 0)) || !canPlant(w, cx, cy)) return false;
     if (by === "me") take(w, "s_" + kind); w.flowers.push({ x: cx, y: cy, k: kind, s: 0, wet: false, by }); w.ev.push({ k: "plant", x: cx, y: cy, f: kind, by }); return true;
@@ -579,7 +588,7 @@ function gameCode1(location) {
     let s = raw; if (typeof raw === "string") try { s = JSON.parse(raw); } catch { s = null; } if (!s || s.game !== "island") return null;
     return { links: linkRoom(links, room, newId), id: newId, save: toSave(create(JSON.stringify(s))) };
   }
-  const CAN = 16;
+  const CAN = 18;
   const NF = () => root.IslandNewFurni;
   const VER = 5;
   const UP = {     1: (s) => { const { ground, items, ...rest } = s.rest && typeof s.rest === "object" ? s.rest : {}, look = firstLook();   return { ...s, v: 2, ground: Array.isArray(ground) && ground.length ? ground : look.ground, items: Array.isArray(items) && items.length ? items : look.items.filter((i) => i.k !== "sign"),   theme: { base: "pack" }, name: "", rest }; } };
@@ -593,14 +602,14 @@ function gameCode1(location) {
     for (const k of ["stock", "purse", "wallet"]) if (rest[k] && typeof rest[k] === "object") rest[k] = JSON.parse(JSON.stringify(rest[k])); const rot = root.IslandOver?.join(rest) || [];
     const past = pastOf(s); if (!past) delete rest.past; else rest.past = { ...past };
     { const q = wideOf(rest.wide); if (q) rest.wide = q; else delete rest.wide; if (CHART.id === "home" || !CHART.id) widen(q); }
-    if (CHART.id === "home") { const M = cleanMoved(rest.moved); if (Object.keys(M).length) rest.moved = M; else delete rest.moved; setTrees(M); }
+    if (CHART.id === "home") { const M = cleanMoved(rest.moved); if (Object.keys(M).length) rest.moved = M; else delete rest.moved; setTrees(M); const S = setHouses(rest.site); if (Object.keys(S).length) rest.site = S; else delete rest.site; }
     const seen = new Set(), flowers = (Array.isArray(s.flowers) ? s.flowers : []).filter((f) => { if (!f || typeof f !== "object") return false; if (!FLOWERS[f.k]) { (rest.oldFlowers ||= []).push(f); return false; } const at = f.x + "," + f.y; if (cell(f.x, f.y) === GRASS && !nearSolid(f.x, f.y) && !seen.has(at)) return seen.add(at); bag["s_" + f.k] = (bag["s_" + f.k] || 0) + 1; if (num(f.s) >= 2) bag["f_" + f.k] = (bag["f_" + f.k] || 0) + 1; return false; }).map((f) => ({ x: f.x, y: f.y, k: f.k, s: clamp(Math.floor(num(f.s)), 0, 2), wet: !!f.wet, by: f.by === "char" ? "char" : "me" }));
     const fresh = !s.game, lay = fresh ? firstLook() : s, ground = new Map(), items = []; for (const g of Array.isArray(lay.ground) ? lay.ground : []) if (Array.isArray(g) && PATHS[g[2]] && cell(g[0], g[1]) !== SEA) ground.set(key(g[0], g[1]), g[2]); else if (Array.isArray(g) && !PATHS[g[2]]) (rest.oldGround ||= []).push(g);
-    { const top = new Set(), low = new Set(); for (const it of [...(Array.isArray(lay.items) ? lay.items : []), ...(NF()?.back(rest.oldItems) || [])  ]) { if (!it || typeof it !== "object") continue; if (!ITEMS[it.k]) { (rest.oldItems ||= []).push(it); continue; } const o = { k: it.k, x: Math.floor(num(it.x, -1)), y: Math.floor(num(it.y, -1)), by: it.by === "char" ? "char" : "me", ...(ITEMS[it.k].fire ? { on: !!it.on } : {}), ...(Math.floor(num(it.c, 0)) > 0 && Math.floor(num(it.c, 0)) < (ITEMS[it.k].vars || 1) ? { c: Math.floor(num(it.c, 0)) } : {}) }, C = cellsOf(o), used = ITEMS[it.k].flat ? low : top; if (o.x < 0 || C.some((k) => used.has(k) || cell(k % COLS, Math.floor(k / COLS)) === SEA || onSolid(k % COLS, Math.floor(k / COLS)))) continue; C.forEach((k) => used.add(k)); items.push(o); } if (rest.oldItems && !rest.oldItems.length) delete rest.oldItems; }
+    const shoved = []  ; { const top = new Set(), low = new Set(); for (const it of [...(Array.isArray(lay.items) ? lay.items : []), ...(NF()?.back(rest.oldItems) || [])  ]) { if (!it || typeof it !== "object") continue; if (!ITEMS[it.k]) { (rest.oldItems ||= []).push(it); continue; } const o = { k: it.k, x: Math.floor(num(it.x, -1)), y: Math.floor(num(it.y, -1)), by: it.by === "char" ? "char" : "me", ...(ITEMS[it.k].fire ? { on: !!it.on } : {}), ...(Math.floor(num(it.c, 0)) > 0 && Math.floor(num(it.c, 0)) < (ITEMS[it.k].vars || 1) ? { c: Math.floor(num(it.c, 0)) } : {}) }, C = cellsOf(o), used = ITEMS[it.k].flat ? low : top; if (o.x < 0 || C.some((k) => used.has(k) || cell(k % COLS, Math.floor(k / COLS)) === SEA || onSolid(k % COLS, Math.floor(k / COLS)))) { shoved.push(o.k); continue; } C.forEach((k) => used.add(k)); items.push(o); } if (rest.oldItems && !rest.oldItems.length) delete rest.oldItems; }
     for (const r of Object.values(rest.home?.rooms || {})) { const L = NF()?.back(r?.old) || []; if (!L.length) continue; r.items = [...(Array.isArray(r.items) ? r.items : []), ...L]; if (!r.old.length) delete r.old; }
-    for (let i = flowers.length - 1; i >= 0; i--) { const f = flowers[i], k = key(f.x, f.y); if (items.some((it) => cellsOf(it).includes(k)) || ground.has(k)) { if (items.some((it) => cellsOf(it).includes(k))) items.splice(items.findIndex((it) => cellsOf(it).includes(k)), 1); ground.delete(k); } }
+    for (let i = flowers.length - 1; i >= 0; i--) { const f = flowers[i], k = key(f.x, f.y); if (items.some((it) => cellsOf(it).includes(k)) || ground.has(k)) { if (items.some((it) => cellsOf(it).includes(k))) shoved.push(...items.splice(items.findIndex((it) => cellsOf(it).includes(k)), 1).map((it) => it.k)); ground.delete(k); } }
     const me = { x: num(s.me?.x, START.x), y: num(s.me?.y, START.y), dir: DV[s.me?.dir] ? s.me.dir : "f", sp: 0, vx: 0, vy: 1, walk: 0, moving: false }; if (blocked(me.x, me.y)) { me.x = START.x; me.y = START.y; }
-    const w = { v: VER, name: cleanName(s.name), named: !!s.named, look: cleanLook(s.look), theme: themeOf(s.theme, fresh ? "aqua" : "pack"), season: s.season === "winter" ? "winter" : s.rest?.season === "summer" || s.rest?.season === "autumn" ? s.rest.season   : "spring", snow: s.snow !== false, ground, items, pal: null, pace: PACE[s.pace] ? s.pace : "mid", day: Math.max(1, Math.floor(num(s.day, 1))), t: past ? past.t : clamp(num(s.t, fresh ? 71 : 40), 0, DAY - 0.01)  , me, bag, dex, seed: FLOWERS[s.seed] ? s.seed : "yellow", flowers, trees: TREES.map((t) => ({ n: t.kind ? clamp(Math.floor(num(s.trees?.[t.id]?.n, 3)), 0, 3) : 0, day: Math.floor(num(s.trees?.[t.id]?.day, 0)), shake: 0 })), drops: (Array.isArray(s.drops) ? s.drops : []).filter((d) => d && FRUITS[d.it] && !blocked(num(d.x), num(d.y))).map((d) => ({ it: d.it, x: num(d.x), y: num(d.y), x0: num(d.x), h: 0, t: 9 })), rest, since: (Array.isArray(s.since) ? s.since : []).filter((x) => x && (x.who === "me" || x.who === "pal") && /^[a-z]{2,12}$/.test(x.k) && /^([a-z_][a-z0-9_-]{0,19}|v\d{2,3}|c:[A-Za-z0-9_-]{1,80}|)$/.test(x.it ?? "")  ).slice(-40).map((x) => ({ who: x.who, k: x.k, it: x.it ?? "", n: clamp(Math.floor(num(x.n, 1)), 1, 999), ...(num(x.cm) > 0 ? { cm: num(x.cm) } : {}), ...(typeof x.c === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x.c) ? { c: x.c } : {})   })), turn: s.turn && typeof s.turn.id === "string" && s.turn.bag && s.turn.gifts && Array.isArray(s.turn.plants) ? s.turn : null, fish: null, show: null, ev: rot.map((x) => ({ k: "onionrot", ...x })), rev: 0 };   rebuild(w); if (blocked(w.me.x, w.me.y, w)) { w.me.x = START.x; w.me.y = START.y; } w.pal = root.IslandPal ? root.IslandPal.create(w, s.pal) : null; w.palSaved = s.pal || null; root.IslandHome?.back(w);   root.IslandTally?.fit(w, s);   return w;
+    const w = { v: VER, ...(shoved.length ? { shoved } : {})  , name: cleanName(s.name), named: !!s.named, look: cleanLook(s.look), theme: themeOf(s.theme, fresh ? "aqua" : "pack"), season: s.season === "winter" ? "winter" : s.rest?.season === "summer" || s.rest?.season === "autumn" ? s.rest.season   : "spring", snow: s.snow !== false, ground, items, pal: null, pace: PACE[s.pace] ? s.pace : "mid", day: Math.max(1, Math.floor(num(s.day, 1))), t: past ? past.t : clamp(num(s.t, fresh ? 71 : 40), 0, DAY - 0.01)  , me, bag, dex, seed: FLOWERS[s.seed] ? s.seed : "yellow", flowers, trees: TREES.map((t) => ({ n: t.kind ? clamp(Math.floor(num(s.trees?.[t.id]?.n, 3)), 0, 3) : 0, day: Math.floor(num(s.trees?.[t.id]?.day, 0)), shake: 0 })), drops: (Array.isArray(s.drops) ? s.drops : []).filter((d) => d && FRUITS[d.it] && !blocked(num(d.x), num(d.y))).map((d) => ({ it: d.it, x: num(d.x), y: num(d.y), x0: num(d.x), h: 0, t: 9 })), rest, since: (Array.isArray(s.since) ? s.since : []).filter((x) => x && (x.who === "me" || x.who === "pal") && /^[a-z]{2,12}$/.test(x.k) && /^([a-z_][a-z0-9_-]{0,19}|v\d{2,3}|c:[A-Za-z0-9_-]{1,80}|)$/.test(x.it ?? "")  ).slice(-40).map((x) => ({ who: x.who, k: x.k, it: x.it ?? "", n: clamp(Math.floor(num(x.n, 1)), 1, 999), ...(num(x.cm) > 0 ? { cm: num(x.cm) } : {}), ...(typeof x.c === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x.c) ? { c: x.c } : {})   })), turn: s.turn && typeof s.turn.id === "string" && s.turn.bag && s.turn.gifts && Array.isArray(s.turn.plants) ? s.turn : null, fish: null, show: null, ev: rot.map((x) => ({ k: "onionrot", ...x })), rev: 0 };   rebuild(w); if (blocked(w.me.x, w.me.y, w)) { w.me.x = START.x; w.me.y = START.y; } w.pal = root.IslandPal ? root.IslandPal.create(w, s.pal) : null; w.palSaved = s.pal || null; root.IslandHome?.back(w);   root.IslandTally?.fit(w, s);   return w;
   }
   function keep(raw) {
     let s = raw; if (typeof raw === "string") try { s = JSON.parse(raw); } catch { return null; } if (!s || typeof s !== "object" || s.game !== "island") return null; const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : null), copy = (o) => JSON.parse(JSON.stringify(o)), who = (p) => (obj(p) ? copy({ name: p.name, cid: p.cid, tr: p.tr, look: p.look }) : null), old = obj(s.rest) || {}, lay = firstLook(), rest = { folk: [], purse: null, stock: null, born: 1   };
@@ -610,8 +619,8 @@ function gameCode1(location) {
     return { v: VER, ...(rest.crew ? { min: 3 } : {}), game: "island", name: "", named: false, theme: themeOf(null, "aqua"), ground: lay.ground, items: lay.items, ...(obj(s.pal) ? { pal: who(s.pal) } : {}), day: 1, t: 71, bag: { s_yellow: 3, s_pink: 3, s_white: 3 }, dex: {}, flowers: [], trees: {}, drops: [], since: [], rest };
   }
   const toSave = (w) => { const s = save0(w); return root.IslandOver ? root.IslandOver.split(s) : s; }, save0 = (w) => { if (w.in) root.IslandHome.keep(w); root.IslandCrew?.keep(w); const s = pack(w), H = (w.trip || w.in)?.home; if ((w.in?.late > 0 || w.in?.apart) && s.pal && !w.lead) s.pal = { ...s.pal, on: true };   return H ? { ...s, ground: H.ground, items: H.items, flowers: H.flowers, trees: H.trees, drops: H.drops, me: H.me, pal: s.pal && H.pal && !w.lead   ? { ...s.pal, x: H.pal.x, y: H.pal.y, dir: H.pal.dir } : s.pal } : s; };
-  const minOf = (w) => Math.max(real(w) ? 6 : 0, root.IslandGlass?.need(w) || 0, root.IslandWear?.need(w) || 0  , root.IslandDraw?.need(w) || 0  , root.IslandCloset?.need(w) || 0  , root.IslandUmbrella?.need(w) || 0  , root.IslandGifts?.need(w) || 0, root.IslandFeast?.need?.(w) || 0  , w.rest.wide ? 4 : 0, root.IslandCrew?.need(w) || 0, Object.keys(w.rest.moved || {}).length ? 2 : 0), pack = (w) => (root.IslandSeason?.keep(w), { v: VER, ...(minOf(w) ? { min: minOf(w) } : {})  , game: "island", name: w.name, named: w.named, look: w.look, theme: w.theme, ...(w.season === "winter" ? { season: "winter" } : {}), ...(w.snow === false ? { snow: false } : {}), pace: w.pace, ground: [...w.ground].map(([k, v]) => [k % COLS, Math.floor(k / COLS), v]), items: w.items.map(({ k, x, y, by, on, c }) => ({ k, x, y, by, ...(on ? { on: true } : {}), ...(c ? { c } : {}) })), pal: w.pal && root.IslandPal ? root.IslandPal.toSave(w.lead || w.pal)   : w.palSaved, day: w.day, t: real(w) ? root.IslandClock.saveT(w) : w.rest.past ? (w.rest.past.t = Math.round(w.t * 10) / 10, (w.rest.past.far = Math.round(w.rest.past.far * 1000) / 1000)) : Math.round(w.t * 10) / 10, me: { x: Math.round(w.me.x), y: Math.round(w.me.y), dir: w.me.dir }, bag: w.bag, dex: w.dex, seed: w.seed, flowers: w.flowers, trees: Object.fromEntries(w.trees.map((t, i) => [TREES[i].id, { n: t.n, day: t.day }])), since: (w.since || []).slice(-40), turn: w.turn || null, drops: w.drops.map((d) => ({ it: d.it, x: Math.round(d.x), y: Math.round(d.y) })), rest: short(w.rest) }), short = (rest) => {   const o = { ...rest }; for (const k of ["farm", "glass"]) if (typeof o[k]?.toJSON === "function") o[k] = o[k].toJSON(); if (typeof o.glassback?.toJSON === "function") { const L = o.glassback.toJSON(); if (L) o.glassback = L; else delete o.glassback; } const m = o.home?.rooms?.main; if (typeof m?.toJSON === "function") o.home = { ...o.home, rooms: { ...o.home.rooms, main: m.toJSON() } };   return o; };
-  const R = { VIEW, CAN, real, much, widen, wideOf, WIDE, STRIDE, INDOOR, FITS, OUTSIDE, away, GEAR, homeTree, setTrees, caught, SETS, DYES, WARES, HAND, THINGS, more, colorsOf, owns, lie, lieAt, alone, use, shape, CHART, LATER, benchAt, seatAt, posOf, taken, sitters, seatsOf, freeSeat, sit, together, near, ISLE, edge, pondQ, water, turf, HOUSES, doorOf, PATHS, ITEMS, cantPut, put, recolor, wipe, firstLook, rebuild, key, cellsOf, THEMES, SEASONS, shown, PARTS, themeOf, cleanName, cleanLook, BODY, DV, T, COLS, ROWS, W, H, SEA, SAND, GRASS, MAP, cell, PIER, POND, onPier, TREES, ROCKS, SOLID, START, FRUITS, FLOWERS, FISH, DAY, LIGHT, BITE, REGROW, PACE, paceOf, blocked, move, step, newDay, today, shownOf, hourOf, isNight, plant, canPlant, wet, pick, flowerAt, shake, give, take, cast, castSpot, press, stepFish, rollFish, action, act, ahead, create, toSave, keep, KEY, keyOf, readLinks, islandOf, linkRoom, roomKey, openRoom, copyIsland, VER, look };
+  const minOf = (w) => Math.max(real(w) ? 6 : 0, root.IslandGlass?.need(w) || 0, root.IslandWear?.need(w) || 0  , root.IslandDraw?.need(w) || 0  , root.IslandCloset?.need(w) || 0  , root.IslandUmbrella?.need(w) || 0  , root.IslandGifts?.need(w) || 0, root.IslandFeast?.need?.(w) || 0  , w.rest.wide ? (w.rest.wide.s > 1 ? 18 : 4) : 0, w.rest.site ? 18   : 0, root.IslandCrew?.need(w) || 0, Object.keys(w.rest.moved || {}).length ? 2 : 0), pack = (w) => (root.IslandSeason?.keep(w), { v: VER, ...(minOf(w) ? { min: minOf(w) } : {})  , game: "island", name: w.name, named: w.named, look: w.look, theme: w.theme, ...(w.season === "winter" ? { season: "winter" } : {}), ...(w.snow === false ? { snow: false } : {}), pace: w.pace, ground: [...w.ground].map(([k, v]) => [k % COLS, Math.floor(k / COLS), v]), items: w.items.map(({ k, x, y, by, on, c }) => ({ k, x, y, by, ...(on ? { on: true } : {}), ...(c ? { c } : {}) })), pal: w.pal && root.IslandPal ? root.IslandPal.toSave(w.lead || w.pal)   : w.palSaved, day: w.day, t: real(w) ? root.IslandClock.saveT(w) : w.rest.past ? (w.rest.past.t = Math.round(w.t * 10) / 10, (w.rest.past.far = Math.round(w.rest.past.far * 1000) / 1000)) : Math.round(w.t * 10) / 10, me: { x: Math.round(w.me.x), y: Math.round(w.me.y), dir: w.me.dir }, bag: w.bag, dex: w.dex, seed: w.seed, flowers: w.flowers, trees: Object.fromEntries(w.trees.map((t, i) => [TREES[i].id, { n: t.n, day: t.day }])), since: (w.since || []).slice(-40), turn: w.turn || null, drops: w.drops.map((d) => ({ it: d.it, x: Math.round(d.x), y: Math.round(d.y) })), rest: short(w.rest) }), short = (rest) => {   const o = { ...rest }; for (const k of ["farm", "glass"]) if (typeof o[k]?.toJSON === "function") o[k] = o[k].toJSON(); if (typeof o.glassback?.toJSON === "function") { const L = o.glassback.toJSON(); if (L) o.glassback = L; else delete o.glassback; } const m = o.home?.rooms?.main; if (typeof m?.toJSON === "function") o.home = { ...o.home, rooms: { ...o.home.rooms, main: m.toJSON() } };   return o; };
+  const R = { VIEW, CAN, siteOf, setHouses, marked, MARK, real, much, widen, wideOf, landNo, WIDE, LANDS, MORE, STRIDE, INDOOR, FITS, OUTSIDE, away, GEAR, homeTree, setTrees, caught, SETS, DYES, WARES, HAND, THINGS, more, colorsOf, owns, lie, lieAt, alone, use, shape, CHART, LATER, benchAt, seatAt, posOf, taken, sitters, seatsOf, freeSeat, sit, together, near, ISLE, edge, pondQ, water, turf, HOUSES, doorOf, PATHS, ITEMS, cantPut, put, recolor, wipe, firstLook, rebuild, key, cellsOf, THEMES, SEASONS, shown, PARTS, themeOf, cleanName, cleanLook, BODY, DV, T, COLS, ROWS, W, H, SEA, SAND, GRASS, MAP, cell, PIER, POND, onPier, TREES, ROCKS, SOLID, START, FRUITS, FLOWERS, FISH, DAY, LIGHT, BITE, REGROW, PACE, paceOf, blocked, move, step, newDay, today, shownOf, hourOf, isNight, plant, canPlant, wet, pick, flowerAt, shake, give, take, cast, castSpot, press, stepFish, rollFish, action, act, ahead, create, toSave, keep, KEY, keyOf, readLinks, islandOf, linkRoom, roomKey, openRoom, copyIsland, VER, look };
   if (typeof module === "object" && module.exports) { module.exports = R; require("./newfurni.js");   } else root.IslandRules = R;
 })(typeof window === "object" ? window : globalThis);
 
@@ -1058,7 +1067,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     for (const f of ["fish", "rest"]) { const a = s.fav?.[f]; if (Array.isArray(a) && Number.isFinite(a[0]) && Number.isFinite(a[1]) && R.DV[a[2]]) m.fav[f] = [Math.round(a[0]), Math.round(a[1]), a[2]]; } const q = s.fav?.sit; if (Array.isArray(q) && typeof q[0] === "string" && Number.isFinite(q[1]) && Number.isFinite(q[2])) m.fav.sit = [q[0].slice(0, 40), Math.floor(q[1]), Math.floor(q[2])];
     if (Object.keys(L).length < 40 || Object.hasOwn(L, k)) L[k] = m; p.mate = { k, box: w.rest, m }; return m;
   }
-  const FAR = () => (R.CHART.wide ? 1.2 : 1);
+  const FAR = () => (R.CHART.wide ? R.LANDS[R.landNo()]?.far || 1.2 : 1);
   const lean = (w) => ((w.pal?.nearNow ?? mate(w).near) - 50) / 50  , STAY = (w) => (lean(w) < 0 ? 1.5 : lean(w) > 0.5 ? 2 : lean(w) > 0 ? 6 : Infinity);
   function fav(w, k, L, rnd, ok) { if (R.away(w) || !L.length) return null; const m = mate(w), a = m.fav[k], hit = a && L.find((s) => ok(s, a)); if (hit) return hit; const near = L.filter((s) => k === "sit" || dist(s, R.START) < 210 * FAR())  , B = near.length ? near : L, s = B[Math.floor(rnd() * B.length)]; m.fav[k] = k === "sit" ? [s.k, s.x, s.y] : [Math.round(s.x), Math.round(s.y), s.dir]; return s; }
   const sameSpot = (s, a) => Math.abs(s.x - a[0]) < 2 && Math.abs(s.y - a[1]) < 2, sameSeat = (i, a) => i.k === a[0] && i.x === a[1] && i.y === a[2];
@@ -1462,7 +1471,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     music: { name: "신나", face: 0, back: "music" }, idea: { name: "좋은 생각", face: 0, back: "sparkle" }, sparkle: { name: "반짝반짝", face: 0, back: "sparkle" }, dots: { name: "할 말 잃음", face: 4, back: "question" },
     sulk: { name: "삐짐", face: 3, back: "question", own: true }  ,
   };
-  const PICK = Object.keys(EMOTE).filter((k) => !EMOTE[k].own), LONG = 2.6, FEEL = { note: "music", heart: "heart", bang: "surprise", dots: "dots", zzz: "sleep" };
+  const PICK = Object.keys(EMOTE).filter((k) => !EMOTE[k].own), LONG = 2.6, FEEL = { note: "music", heart: "heart", bang: "surprise", dots: "dots", sad: "sad"  , zzz: "sleep" };
   function emote(w, k, who = "me") { const p = who === "me" ? w.me : w.pal; if (!EMOTE[k] || !p || (who !== "me" && !p.on)) return false; p.mood = { k, t: 0 }; if (who === "me") { w.ev.push({ k: "emote", by: "me", it: k }); const q = w.pal; if (q?.on && Math.hypot(q.x - p.x, q.y - p.y) < 90 && q.rod?.st !== "fight") w.reply = { k: EMOTE[k].back, t: 1 }; } return true; }
   const mood = (p) => (p?.mood ? p.mood : p?.emo && FEEL[p.emo] ? { k: FEEL[p.emo], t: 1 } : null);
   function cheer(w, wow) { const p = w.pal, q = w.me; if (!p?.on || p.rod || p.show || Math.hypot(q.x - p.x, q.y - p.y) > 90) return false; w.reply = { k: wow ? "surprise" : "laugh", t: 0.5 }; return true; }
@@ -1797,7 +1806,8 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     const wide = () => (shown ? `${said}|${up.hidden ? "" : up.textContent}` : ""), beside = (left) => !shown || left >= (up.hidden ? el : up).getBoundingClientRect().right + 6;
     return { step, box, wide, beside, get on() { return on; } };
   }
-  const X = { N, KEY, read, keep, have, sign, tally, make }; root.IslandCoins = X; if (node) module.exports = X;
+  const priced = (b, H, im, n) => { const c = H("canvas", { width: 16, height: 16, className: "coin" }), name = b.textContent; if (im) c.getContext("2d").drawImage(im, Math.floor((16 - im.width) / 2), Math.floor((16 - im.height) / 2)); b.classList.add("priced"); b.setAttribute("aria-label", `${name} · 조가비 ${num(n)}`); b.replaceChildren(H("span", { textContent: name }), H("span", { className: "cost" }, c, num(n))); return b; };
+  const X = { priced, N, KEY, read, keep, have, sign, tally, make }; root.IslandCoins = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -1872,7 +1882,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   function spot(w, rnd) {
     for (let i = 0; i < 400; i++) { const x = Math.round(rnd() * R.VIEW.w), y = Math.round(rnd() * R.VIEW.h); if (R.edge(x, y) < 0.86 || R.edge(x, y) > 0.99 || R.blocked(x, y, w)) continue; if (w.rest.make.sea.every((e) => Math.hypot(e[0] - x, e[1] - y) > 24)) return [x, y]; } return null;
   }
-  const add = (w, k, n, from, x, y) => { const M = w.rest.make; M.have[k] = Math.min(TOP, (M.have[k] || 0) + n); w.ev.push({ k: "mat", it: k, n, from, x, y }); if (!M.gift) { M.gift = true; w.ev.push({ k: "bench" }); }   return { [k]: n }; };
+  const add = (w, k, n, from, x, y) => { const M = w.rest.make; M.have[k] = Math.min(TOP, (M.have[k] || 0) + n); const T = obj(w.rest.tips), first = !T["m_" + k]; if (first) w.rest.tips = { ...T, ["m_" + k]: 1 };   w.ev.push({ k: "mat", it: k, n, from, x, y, ...(first ? { first } : {}) }); if (!M.gift) { M.gift = true; w.ev.push({ k: "bench" }); }   return { [k]: n }; };
   function chop(w, i) { today(w); const M = w.rest.make, t = R.TREES[i], n = M.tree[i] || 0; if (w.trip || !t || n >= most(w, "tree")) return null; M.tree[i] = n + 1; return add(w, N.tree[n % N.tree.length], 1, "tree", t.x, t.y); }
   function dig(w, i) { today(w); const M = w.rest.make, t = R.ROCKS[i], n = M.rock[i] || 0; if (w.trip || !t || n >= most(w, "rock")) return null; M.rock[i] = n + 1; return add(w, N.rock[n % N.rock.length], 1, "rock", t.x, t.y); }
   const refill = (w, rnd = Math.random) => { w.rest.make.d = 0; return today(w, rnd); };
@@ -1968,7 +1978,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const home = (w, id) => { const l = (w.lots || []).find((q) => q.k === "villa" && q.id === id); return l ? l.x + "," + l.y : ""; }, lives = (w, id) => !!w.rest.folk?.homes.some((h) => h.id === id);
   function pack(w, why) { const b = w.bang, p = w.folks?.find((q) => q.id === b?.id); w.bang = null; if (b && why !== "away") w.ev.push({ k: "tokend", x: b.x, y: b.y }); if (p) Object.assign(p, { idle: 1, path: [], moving: false }); if (why !== "away") R.rebuild(w); }
   function hammer(w, dt, rnd) {
-    const r = rec(w), h = R.hourOf(w.t), day = (h >= N.from && h < N.to) || (R.real(w) && (h >= N.to || h < 1))  , b = w.bang;
+    const r = rec(w), h = R.hourOf(w.t), day = (h >= N.from && h < N.to) || (R.real(w) && (h >= N.to || h < 1))  , b = w.bang, off = w.rest.mull?.go <= w.day ? w.rest.mull.id : ""; if (b && b.id === off) { pack(w, "mull"); return; }
     if (b) {
       const p = w.folks.find((q) => q.id === b.id); if (!p || !lives(w, b.id)) { pack(w); return; } if (b.rev !== w.rev) { b.rev = w.rev; if ((w.lots || []).some((l) => over(l.box, b.box) || (l.side && over(l.side, b.box))) || home(w, b.id) !== b.at) { pack(w); return; } }
       Object.assign(p, { x: b.me.x, y: b.me.y, dir: "f", moving: false, path: [], home: false, bed: false, idle: 1 }); if (b.bye > 0) { if ((b.bye -= dt) <= 0) pack(w); return; } if (!day) { pack(w); return; }
@@ -1976,7 +1986,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     }
     if (!r.bang || r.bang.done || !day || w.tour || w.gab   || (w.bangT = (w.bangT || 0) - dt) > 0) return; w.bangT = N.again;
     const H = w.rest.folk.homes.map((x) => x.id), others = H.filter((x) => x !== r.bang.id); for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
-    for (const id of [...(H.includes(r.bang.id) ? [r.bang.id] : []), ...others]) { const q = spotOf(w, id); if (!q) continue; r.bang.id = r.who = id; w.bang = { ...q, id, t: 0, at: home(w, id) }; const p = w.folks.find((x) => x.id === id); if (p) Object.assign(p, { x: q.me.x, y: q.me.y, dir: "f", home: false }); R.rebuild(w); w.bang.rev = w.rev; return; }
+    for (const id of [...(H.includes(r.bang.id) ? [r.bang.id] : []), ...others]) { const q = id !== off && spotOf(w, id); if (!q) continue; r.bang.id = r.who = id; w.bang = { ...q, id, t: 0, at: home(w, id) }; const p = w.folks.find((x) => x.id === id); if (p) Object.assign(p, { x: q.me.x, y: q.me.y, dir: "f", home: false }); R.rebuild(w); w.bang.rev = w.rev; return; }
   }
   const over = (a, b) => !!a && a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const pose = (b) => { const t = b.t % (N.beat * N.hits + N.rest), k = t % N.beat; return t >= N.beat * N.hits || b.bye > 0 ? 0 : k < N.up ? 0 : 1; }, busy = (b) => !(b.bye > 0) && b.t % (N.beat * N.hits + N.rest) < N.beat * N.hits;
@@ -1993,6 +2003,26 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     if (!w.named || !w.rest.make?.have || !w.rest.folk?.homes) return; if (R.away(w)) { if (w.bang) pack(w, "away"); return; } today(w, rnd); if (w.bang || !w.vt?.p) hammer(w, dt, rnd);   if (!w.fish && !w.lift) jar(w, rnd); idea(w, rnd);
   }
   const X = { N, LIKE, SAY, NEW, open, rec, known, left, learn, choose, today, spotOf, step, pose, busy, near, talk, line, star }; root.IslandRecipe = X; if (node) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
+
+}).call(window);
+(function () {
+(function (root) {
+  "use strict";
+  const node = typeof module === "object" && module.exports, C = () => (node ? require("./craft.js") : root.IslandCraft), CK = () => (node ? require("./cook.js") : root.IslandCook);
+  const list = (w) => Object.entries(C().MATS).map(([k, name]) => ({ k, name, n: w.rest.make?.have?.[k] || 0 }));
+  function uses(w, k) { const L = C().list(w).filter((x) => x.need.some((m) => m.k === k)); return { make: L.filter((x) => x.learned).map((x) => x.name), hid: L.filter((x) => !x.learned).length, cook: CK().menu(w).filter((x) => x.need.some((m) => m.k === k)).map((x) => x.name) }; }
+  const hello = (e) => `${C().MATS[e.it]} ${e.n}개를 얻었어요 · 작업대에서 만들기에 써요`;
+  function view(A) {
+    const { w, H } = A, box = H("div", { className: "stuff" }); let at = "";
+    const pic = (k) => { const c = H("canvas", { width: 16, height: 16 }), im = A.icon(k); if (im) c.getContext("2d").drawImage(im, 0, 0); return c; }, line = (t, s) => H("p", {}, H("b", { textContent: t }), H("span", { textContent: s }));
+    function draw() {
+      const x = at && uses(w, at), tell = x ? [line("얻는 곳", C().WHERE[at]), line("만들기", [...x.make, ...(x.hid ? [`아직 모르는 것 ${x.hid}가지`] : [])].join(" · ") || "쓰는 것이 없어요"), ...(x.cook.length ? [line("요리", x.cook.join(" · "))] : [])] : [H("p", { className: "small", textContent: "재료를 누르면 얻는 곳과 쓰는 곳을 알려 줘요" })];
+      box.replaceChildren(H("h3", { textContent: "재료" }), H("div", { className: "mats", role: "group", ariaLabel: "가진 재료" }, ...list(w).map((m) => { const b = H("button", { type: "button", className: m.n ? "" : "none", "data-mat": m.k, "aria-pressed": String(at === m.k), on: { click: () => { at = at === m.k ? "" : m.k; draw(); } } }, pic(m.k), H("span", { textContent: m.name }), H("b", { textContent: "× " + m.n })); b.setAttribute("aria-label", `${m.name} ${m.n}개 · 얻는 곳과 쓰는 곳 보기`); return b; })), H("div", { className: "tell", role: "status", "data-tell": at }, ...tell));
+    }
+    draw(); return box;
+  }
+  const X = { list, uses, hello, view }; root.IslandStuff = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -2118,14 +2148,15 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const WR = () => root.IslandWear || (node ? require("./wear.js") : null), wearLot = (d) => { const { x, y, box, pad, door } = shopLot(d); return { k: "wear", x, y, box, pad, door }; };
   const BA = () => root.IslandBank || (node ? require("./bank.js") : null), atmLot = (d) => { const x = d.cx * T + 16, y = d.cy * T + 28; return { k: "atm", x, y, box: { x: x - 15, y: y - 9, w: 30, h: 9 }, pad: { x: d.cx * T, y: d.cy * T, w: 32, h: 48 }, door: { x, y: y + 13 } }; };
   const BIG = { shop: { lot: shopLot, w: 5, hid: "상점 앞이 가려져요", get: (w) => w.rest.folk.shop, set: (w, d) => { w.rest.folk.shop = d; } }, hall: { lot: hallLot, w: 7, hid: "동사무소 앞이 가려져요", get: (w) => (Number.isFinite(w.rest.hall?.at?.cx) && Number.isFinite(w.rest.hall.at.cy) ? w.rest.hall.at : null), set: (w, d) => { w.rest.hall = { ...w.rest.hall, at: d }; } }, glass: { lot: glassLot, w: 5, hid: "온실 앞이 가려져요", get: (w) => GL()?.spot(w), set: (w, d) => GL().setSpot(w, d) }, wear: { lot: wearLot, w: 5, hid: "옷가게 앞이 가려져요", get: (w) => WR()?.spot(w), set: (w, d) => WR().setSpot(w, d) }, atm: { lot: atmLot, w: 2, hid: "ATM 앞이 가려져요", get: (w) => BA()?.spot(w), set: (w, d) => BA().setSpot(w, d) } };
-  const NS = () => (node ? require("./nest.js") : root.IslandNest), BK = (k) => BIG[k] || (String(k).startsWith("n:") ? NS().kind(k) : null), lotOf = (w, k) => w.lots.find((l) => l.k === k || (l.k === "nest" && "n:" + NS().cidOf(k) === l.id));
-  function lots(w) { const F = w.rest.folk; w.lots = [...F.homes.map(homeLot), ...(F.dock ? [dockLot(F.dock)] : []), ...(F.shop ? [shopLot(F.shop)] : []), ...(BIG.hall.get(w) ? [hallLot(w.rest.hall.at)] : []), ...(NS()?.lots(w) || [])  , ...(BIG.glass.get(w) ? [glassLot(BIG.glass.get(w))] : []), ...(BIG.wear.get(w) ? [wearLot(BIG.wear.get(w))] : []), ...(BIG.atm.get(w) ? [atmLot(BIG.atm.get(w))] : [])]; w.berth = F.dock ? berth(F.dock) : null; R.rebuild(w); const old = new Map((w.folks || []).map((p) => [p.id, p])); w.folks = F.homes.map((h) => { const d = homeLot(h).door, p = old.get(h.id); return p && !R.blocked(p.x, p.y, w) ? Object.assign(p, { path: [] }) : { id: h.id, x: d.x, y: d.y, dir: "f", walk: 0, moving: false, idle: 1, path: [], home: false }; }); if (w.guests?.length) w.folks.push(...w.guests.filter((p) => !F.homes.some((h) => h.id === p.id)));   }
+  const NS = () => (node ? require("./nest.js") : root.IslandNest),   houseLot = (k, d) => { const x = d.cx * T + 32, y = d.cy * T + 30; return { k: "house", id: k, x, y, box: { x: x - 26, y: y - 24, w: 52, h: 25 }, pad: { x: d.cx * T, y: d.cy * T, w: 64, h: 48 }, door: { x: x + 2, y: y + 7 } }; }, HK = (k) => ({ lot: (d) => houseLot(k, d), w: 4, hid: "집 앞이 가려져요", get: () => null, set: (w, d) => { w.rest.site = R.setHouses({ ...w.rest.site, [k.slice(2)]: [d.cx, d.cy] }); } }),
+    BK = (k) => BIG[k] || (String(k).startsWith("n:") ? NS().kind(k) : String(k).startsWith("h:") ? HK(k) : null), lotOf = (w, k) => (String(k).startsWith("h:") ? (() => { const i = R.HOUSES.findIndex((h) => "h:" + h.who === k), h = R.HOUSES[i]; return h ? { k: "house", id: k, x: h.x, y: h.y, box: R.SOLID[R.SOLID.length - R.HOUSES.length + i]  , door: R.doorOf(h) } : undefined; })() : null) || w.lots.find((l) => l.k === k || (l.k === "nest" && "n:" + NS().cidOf(k) === l.id));
+  function lots(w) { const F = w.rest.folk; w.lots = [...F.homes.map(homeLot), ...(F.dock ? [dockLot(F.dock)] : []), ...(F.shop ? [shopLot(F.shop)] : []), ...(BIG.hall.get(w) ? [hallLot(w.rest.hall.at)] : []), ...(NS()?.lots(w) || [])  , ...(BIG.glass.get(w) ? [glassLot(BIG.glass.get(w))] : []), ...(BIG.wear.get(w) ? [wearLot(BIG.wear.get(w))] : []), ...(BIG.atm.get(w) ? [atmLot(BIG.atm.get(w))] : [])]; w.marks = F.homes && (node ? require("./moving.js") : root.IslandMoving)?.marks(w) || [];   w.berth = F.dock ? berth(F.dock) : null; R.rebuild(w); const old = new Map((w.folks || []).map((p) => [p.id, p])); w.folks = F.homes.map((h) => { const d = homeLot(h).door, p = old.get(h.id); return p && !R.blocked(p.x, p.y, w) ? Object.assign(p, { path: [] }) : { id: h.id, x: d.x, y: d.y, dir: "f", walk: 0, moving: false, idle: 1, path: [], home: false }; }); if (w.guests?.length) w.folks.push(...w.guests.filter((p) => !F.homes.some((h) => h.id === p.id)));   }
   function berth(d) { const s = d.x < R.ISLE.x ? -1 : 1; for (let y = d.y + 54; y < R.VIEW.h - 8; y += 4) for (const x of [d.x, d.x + 12 * s, d.x + 26 * s, d.x + 44 * s]) if (x > 46 && x < R.VIEW.w - 46 && [-40, -20, 0, 20, 40].every((i) => [-14, -4, 4].every((j) => R.edge(x + i, y + j) > 1.02)) && Math.abs(x - R.ISLE.x) > 66) return { x, y }; return null; }
   const NEAR = 26, SPEED = { easy: 34, prank: 62, busy: 48, sweet: 42 };
   function step(w, dt, rnd = Math.random) {
     const L = w.folks; if (!L?.length || !root.IslandPal) return; const h = R.hourOf(w.t), LD = root.IslandLodge, others = (p) => [w.me, w.pal?.on ? w.pal : null, ...L.filter((q) => q !== p && !q.home)].filter(Boolean), far = (p, a, d) => others(p).every((q) => Math.hypot(q.x - a.x, q.y - a.y) >= d);
     for (const p of L) {
-      const lot = p.guest ? (p.wait > 0 ? null : p.lot)   : w.lots.find((l) => l.id === p.id); if (!lot || w.bang?.id === p.id   || p.hw  ) continue; if (root.IslandBelt?.folk(w, p, dt)) continue;   const D = lot.door, late = p.guest ? false : LD ? LD.asleep(w, p.id, h) : h >= 23 || h < 6; if (p.home) { if (!late && (p.stay = (p.stay || 0) - dt) <= 0 && far(p, D, 14)) Object.assign(p, { home: false, x: D.x, y: D.y, dir: "f", idle: 0.5 + rnd() * 3, path: [] }); continue; }
+      const lot = p.guest ? (p.wait > 0 ? null : p.lot)   : w.lots.find((l) => l.id === p.id); if (!lot || w.bang?.id === p.id   || p.mull   || p.hw  ) continue; if (root.IslandBelt?.folk(w, p, dt)) continue;   const D = lot.door, late = p.guest ? false : LD ? LD.asleep(w, p.id, h) : h >= 23 || h < 6; if (p.home) { if (!late && (p.stay = (p.stay || 0) - dt) <= 0 && far(p, D, 14)) Object.assign(p, { home: false, x: D.x, y: D.y, dir: "f", idle: 0.5 + rnd() * 3, path: [] }); continue; }
       if (!p.path.length && p.idle <= dt && (p.lost = p.moving ? 0 : p.lost || 0) >= 8) { Object.assign(p, { x: D.x, y: D.y, dir: "f", idle: 1, lost: 0, path: [] }); continue; }
       if (late && p.nap) p.nap = false; if (late && !p.bed) { p.bed = true; p.path = root.IslandPal.route(w, p, D) || []; p.idle = 0; } else if (!late) p.bed = !!p.nap;   if (p.bed && Math.hypot(p.x - D.x, p.y - D.y) < 5) { Object.assign(p, { home: true, bed: false, stay: p.nap ? p.nap : 0, nap: 0, moving: false, path: [] }); continue; }
       if (root.IslandRain?.folk(w, p, dt, rnd, info(w, p.id)?.type) || root.IslandRainbow?.folk(w, p, dt, rnd)) continue;   if (root.IslandHands?.folk(w, p, dt, rnd, info(w, p.id)?.type) || root.IslandBank?.folk(w, p, dt, rnd)  ) continue;
@@ -2135,59 +2166,70 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     }
   }
   const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-  const face = (l) => (l.k === "airport" ? { x: l.x - 43, y: l.y - 84, w: 87, h: 90 } : l.k === "shop" || l.k === "wear" ? { x: l.x - 38, y: l.y - 84, w: 77, h: 90 } : l.k === "hall" ? { x: l.x - 47, y: l.y - 99, w: 144, h: 104 }   : l.k === "nest" && !l.small ? { x: l.x - 29, y: l.y - 62, w: 58, h: 64 }   : l.k === "atm" ? { x: l.x - 16, y: l.y - 45, w: 32, h: 47 } : l.k === "glass" ? { x: l.x - 41, y: l.y - 92, w: 82, h: 96 } : { x: l.x - 22, y: l.y - 52, w: 45, h: 54 }), front = (l) => (l.k === "airport" ? { x: l.door.x - 11, y: l.door.y - 8, w: 22, h: 20 } : l.k === "shop" || l.k === "wear" ? { x: l.x - 34, y: l.y + 4, w: 70, h: 20 } : l.k === "hall" ? { x: l.x - 40, y: l.y + 5, w: 104, h: 20 } : l.k === "nest" && !l.small ? { x: l.x - 8, y: l.y + 2, w: 20, h: 18 } : l.k === "atm" ? { x: l.x - 16, y: l.y + 3, w: 32, h: 20 } : l.k === "glass" ? { x: l.x - 16, y: l.y + 3, w: 32, h: 22 } : { x: l.x - 14, y: l.y + 2, w: 28, h: 22 });
-  const HOUSE = R.HOUSES.map((h) => ({ face: { x: h.x - 31, y: h.y - 78, w: 62, h: 80 }, front: { x: h.x - 12, y: h.y + 2, w: 28, h: 22 } })), crown = (t) => ({ x: t.x - 20, y: t.y - 42, w: 40, h: 42 }), CROWNS = () => R.TREES.map(crown);
-  const faces = (w, but) => [...HOUSE.map((h) => h.face), ...w.lots.filter((l) => l !== but).map(face)], fronts = (w, but) => [...HOUSE.map((h) => h.front), ...w.lots.filter((l) => l !== but).map(front)];
-  const hidden = (w, p) => faces(w).some((b) => p.x > b.x - 4 && p.x < b.x + b.w + 4 && p.y > b.y + 12 && p.y < b.y + b.h - 8);
-  function traps(w, lot, but) { const go = reach({ solid: [...w.solid.filter((b) => !but || (b !== but.box && b !== but.side)), lot.box, ...(lot.side ? [lot.side] : [])] }), was = reach(w), can = (S, p) => { const cx = Math.floor(p.x / T), cy = Math.floor((p.y - 2) / T); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (S.has(R.key(cx + i, cy + j))) return true; return false; }; return [w.me, w.pal, ...(w.folks || []).filter((p) => !p.home), ...R.HOUSES.map(R.doorOf), ...w.lots.filter((l) => l !== but).map((l) => l.door)].some((p) => p && can(was, p) && !can(go, p)) || !(lot.talk ? lot.talk.some(([x, y]) => go.has(R.key(Math.floor(x / T), Math.floor(y / T)))) : BIG[lot.k] ? go.has(R.key(Math.floor(lot.door.x / T), Math.floor((lot.door.y - 2) / T))) : can(go, lot.door)); }
-  function cantTree(w, x, y, box, sure = false) { if (fronts(w).some((b) => hit(b, crown({ x, y })) || hit(b, box))) return "문 앞이 가려져요"; if (faces(w).some((b) => y < b.y + b.h && hit(b, { x: x - 12, y: y - 20, w: 24, h: 20 }))) return "건물에 가려지는 자리예요"; return sure && traps(w, { k: "tree", box, door: { x, y: y + 9 } }) ? "지나갈 길이 막혀요" : ""; }
+  const face = (l) => (l.k === "airport" ? { x: l.x - 43, y: l.y - 84, w: 87, h: 90 } : l.k === "shop" || l.k === "wear" ? { x: l.x - 38, y: l.y - 84, w: 77, h: 90 } : l.k === "hall" ? { x: l.x - 47, y: l.y - 99, w: 144, h: 104 }   : l.k === "house" ? { x: l.x - 31, y: l.y - 78, w: 62, h: 80 } : l.k === "nest" && !l.small ? { x: l.x - 29, y: l.y - 62, w: 58, h: 64 }   : l.k === "atm" ? { x: l.x - 16, y: l.y - 45, w: 32, h: 47 } : l.k === "glass" ? { x: l.x - 41, y: l.y - 92, w: 82, h: 96 } : { x: l.x - 22, y: l.y - 52, w: 45, h: 54 }), front = (l) => (l.k === "airport" ? { x: l.door.x - 11, y: l.door.y - 8, w: 22, h: 20 } : l.k === "shop" || l.k === "wear" ? { x: l.x - 34, y: l.y + 4, w: 70, h: 20 } : l.k === "hall" ? { x: l.x - 40, y: l.y + 5, w: 104, h: 20 } : l.k === "house" ? { x: l.x - 12, y: l.y + 2, w: 28, h: 22 } : l.k === "nest" && !l.small ? { x: l.x - 8, y: l.y + 2, w: 20, h: 18 } : l.k === "atm" ? { x: l.x - 16, y: l.y + 3, w: 32, h: 20 } : l.k === "glass" ? { x: l.x - 16, y: l.y + 3, w: 32, h: 22 } : { x: l.x - 14, y: l.y + 2, w: 28, h: 22 });
+  const HOUSE = (but) => R.HOUSES.filter((h) => "h:" + h.who !== but?.id).map((h) => ({ face: { x: h.x - 31, y: h.y - 78, w: 62, h: 80 }, front: { x: h.x - 12, y: h.y + 2, w: 28, h: 22 } }))  , crown = (t) => ({ x: t.x - 20, y: t.y - 42, w: 40, h: 42 }), CROWNS = () => R.TREES.map(crown);
+  const faces = (w, but, mk = true) => [...HOUSE(but).map((h) => h.face), ...w.lots.filter((l) => l !== but).map(face), ...(mk ? (w.marks || []).map(face) : [])], fronts = (w, but) => [...HOUSE(but).map((h) => h.front), ...w.lots.filter((l) => l !== but).map(front), ...(w.marks || []).map(front)];
+  const hidden = (w, p) => faces(w, null, false).some((b) => p.x > b.x - 4 && p.x < b.x + b.w + 4 && p.y > b.y + 12 && p.y < b.y + b.h - 8);
+  function traps(w, lot, but) { const go = reach({ solid: [...w.solid.filter((b) => !but || (b !== but.box && b !== but.side)), lot.box, ...(lot.side ? [lot.side] : [])] }), was = reach(w), can = (S, p) => { const cx = Math.floor(p.x / T), cy = Math.floor((p.y - 2) / T); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (S.has(R.key(cx + i, cy + j))) return true; return false; }; return [...(w.mvNow ? [] : [w.me, w.pal, ...(w.folks || []).filter((p) => !p.home)]), ...R.HOUSES.filter((h) => "h:" + h.who !== but?.id).map(R.doorOf), ...w.lots.filter((l) => l !== but).map((l) => l.door)].some((p) => p && can(was, p) && !can(go, p)) || !(lot.talk ? lot.talk.some(([x, y]) => go.has(R.key(Math.floor(x / T), Math.floor(y / T)))) : BIG[lot.k] ? go.has(R.key(Math.floor(lot.door.x / T), Math.floor((lot.door.y - 2) / T))) : can(go, lot.door)); }
+  function cantTree(w, x, y, box, sure = false) { if ((w.marks || []).some((m) => hit(m.pad, box))) return R.MARK; if (fronts(w).some((b) => hit(b, crown({ x, y })) || hit(b, box))) return "문 앞이 가려져요"; if (faces(w).some((b) => y < b.y + b.h && hit(b, { x: x - 12, y: y - 20, w: 24, h: 20 }))) return "건물에 가려지는 자리예요"; return sure && traps(w, { k: "tree", box, door: { x, y: y + 9 } }) ? "지나갈 길이 막혀요" : ""; }
   function cantBang(w, l, q) {
     const b = q.box, look = { x: q.x - 27, y: q.me.y - 30, w: 54, h: q.y - q.me.y + 30 }, wide = { x: b.x - 1, y: b.y - 1, w: b.w + 2, h: b.h + 2 }; for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h], [q.me.x, q.me.y], [q.x, b.y + b.h + 10]]) if (R.cell(Math.floor(x / T), Math.floor(y / T)) === R.SEA || R.onPier(x, y)) return true;
     if (R.blocked(q.me.x, q.me.y, w) || R.blocked(q.x, b.y + b.h + 9, w)   || w.solid.some((s) => hit(s, b)) || used(w, b)) return true; if (fronts(w, l).some((s) => hit(s, b))) return true;
     if ([...faces(w), ...CROWNS()].some((f) => f.y + f.h > q.y + 2 && hit(f, look))) return true;   return [w.me, w.pal?.on ? w.pal : null, ...(w.folks || []).filter((p) => !p.home && p.id !== l.id), ...w.drops].some((p) => p && hit({ x: p.x - 5, y: p.y - 6, w: 10, h: 8 }, wide));
   }
-  function used(w, b) { for (let cy = Math.floor(b.y / T); cy * T < b.y + b.h; cy++) for (let cx = Math.floor(b.x / T); cx * T < b.x + b.w; cx++) { const k = R.key(cx, cy); if (w.at.has(k) || w.under?.has(k)) return "물건이 있는 자리예요"; if (w.ground.has(k)) return "길이 있는 자리예요"; if (R.flowerAt(w, cx, cy)) return "꽃이 있는 자리예요"; if (root.IslandFarm?.at(w, cx, cy)) return "밭이 있는 자리예요";   } return ""; }
+  const gwa = (n) => { const c = n.charCodeAt(n.length - 1) - 0xac00; return n + (c >= 0 && c < 11172 && c % 28 ? "과" : "와"); }, MVN = () => (node ? require("./moving.js") : root.IslandMoving), lotName = (w, l) => MVN()?.name(w, l.k === "villa" ? "v:" + l.id : l.k === "nest" || l.k === "house" ? l.id : l.k) || "건물";
+  function stuck(w, pad, but) { const i = R.SOLID.findIndex((b) => b !== but?.box && hit(b, pad)); if (i >= 0) { const h = i - R.TREES.length - R.ROCKS.length; return h >= 0 ? `${gwa(R.HOUSES[h] ? lotName(w, { k: "house", id: "h:" + R.HOUSES[h].who }) : "다른 집")} 너무 가까워요` : i < R.TREES.length ? "나무가 있어요" : "바위가 있어요"; } const l = w.lots.find((l) => l !== but && [l.box, ...(l.side ? [l.side] : []), { x: l.door.x - 8, y: l.door.y - 6, w: 16, h: 14 }].some((b) => hit(b, pad))); return l ? `${gwa(lotName(w, l))} 너무 가까워요` : ""; }
+  const names = (w, but) => [...R.HOUSES.filter((h) => "h:" + h.who !== but?.id).map((h) => ({ k: "house", id: "h:" + h.who, x: h.x, y: h.y })), ...w.lots.filter((l) => l !== but)];
+  const shades = (w, but, fr, what) => { const l = names(w, but).find((l) => hit(face(l), fr)); if (l) return `${lotName(w, l)}에 ${what}`; return (w.marks || []).some((m) => hit(face(m), fr)) ? R.MARK : CROWNS().some((c) => hit(c, fr)) ? `나무에 ${what}` : ""; }, covers = (w, but, fc) => { const l = names(w, but).find((l) => hit(front(l), fc)); return l ? `${lotName(w, l)} 문 앞을 가려요` : (w.marks || []).some((m) => hit(front(m), fc)) ? R.MARK : ""; };
+  function used(w, b) { if ((w.marks || []).some((m) => hit(m.pad, b))) return R.MARK; for (let cy = Math.floor(b.y / T); cy * T < b.y + b.h; cy++) for (let cx = Math.floor(b.x / T); cx * T < b.x + b.w; cx++) { const k = R.key(cx, cy); if (w.at.has(k) || w.under?.has(k)) return "물건이 있는 자리예요"; if (w.ground.has(k)) return "길이 있는 자리예요"; if (R.flowerAt(w, cx, cy)) return "꽃이 있는 자리예요"; if (root.IslandFarm?.at(w, cx, cy)) return "밭이 있는 자리예요";   } return ""; }
   function cantHome(w, cx, cy, id = null) {
-    cx = int(cx, -9); cy = int(cy, -9); for (let y = cy; y < cy + 2; y++) for (let x = cx; x < cx + 3; x++) if (R.cell(x, y) !== R.GRASS) return "풀밭 위에만 지을 수 있어요"; for (let x = cx; x < cx + 3; x++) if (R.cell(x, cy + 2) === R.SEA) return "문 앞이 막혀요";
-    const all = { x: cx * T, y: cy * T, w: 48, h: 48 }, L = homeLot({ cx, cy }); if ([...R.SOLID, ...w.lots.filter((l) => !id || l.id !== id).flatMap((l) => [l.box, ...(l.side ? [l.side] : []), { x: l.door.x - 8, y: l.door.y - 6, w: 16, h: 14 }])].some((s) => hit(s, all))) return "여기는 막혀 있어요";
-    if (R.HOUSES.some((h) => { const d = R.doorOf(h); return hit({ x: d.x - 14, y: d.y - 8, w: 28, h: 18 }, all); })) return "문 앞은 비워 두세요";
-    const but = id ? w.lots.find((l) => l.id === id) : null; if ([...faces(w, but), ...CROWNS()].some((b) => hit(b, front(L)))) return "문 앞이 가려져요"; if (fronts(w, but).some((b) => hit(b, face(L)))) return "다른 집 문 앞을 가려요";
+    cx = int(cx, -9); cy = int(cy, -9); for (let y = cy; y < cy + 2; y++) for (let x = cx; x < cx + 3; x++) if (R.cell(x, y) !== R.GRASS) return "풀밭 위에만 지을 수 있어요"; for (let x = cx; x < cx + 3; x++) if (R.cell(x, cy + 2) === R.SEA) return "문 앞이 물이에요";
+    const all = { x: cx * T, y: cy * T, w: 48, h: 48 }, L = homeLot({ cx, cy }), but = id ? w.lots.find((l) => l.id === id) : null, near = stuck(w, all, but); if (near) return near;
+    { const h = R.HOUSES.find((h) => { const d = R.doorOf(h); return hit({ x: d.x - 14, y: d.y - 8, w: 28, h: 18 }, all); }); if (h) return `${lotName(w, { k: "house", id: "h:" + h.who })} 문 앞이에요`; }
+    const no = shades(w, but, front(L), "문 앞이 가려져요") || covers(w, but, face(L)); if (no) return no;
     const u = used(w, { x: cx * T, y: cy * T, w: 48, h: 32 }); if (u) return u; for (const [x, y] of [[cx, cy + 2], [cx + 1, cy + 2], [cx + 2, cy + 2], [cx + 1, cy + 3]]) { if (w.at.has(R.key(x, y))) return "문 앞에 물건이 있어요"; if (root.IslandFarm?.at(w, x, y)) return "문 앞에 밭이 있어요"; }
-    return [w.me, w.pal].some((p) => p && hit({ x: p.x - 5, y: p.y - 5, w: 10, h: 6 }, L.box)) ? "사람이 서 있어요" : "";
+    return !w.mvNow && [w.me, w.pal].some((p) => p && hit({ x: p.x - 5, y: p.y - 5, w: 10, h: 6 }, L.box)) ? "사람이 서 있어요" : "";
   }
   const anyHome = (w, id = null) => { for (let cy = 0; cy < ROWS - 2; cy++) for (let cx = 0; cx < COLS - 2; cx++) if (R.cell(cx, cy) === R.GRASS && !cantHome(w, cx, cy, id)) return true; return false; };
   const noHome = (w, cx, cy, id = null) => cantHome(w, cx, cy, id) || (traps(w, homeLot({ cx: int(cx), cy: int(cy) }), id ? w.lots.find((l) => l.id === id) : null) ? "지나갈 길이 막혀요" : "");
-  function invite(w, id, { cx, cy, roof, s, call = false } = {}) {
-    const F = w.rest.folk, m = F.met[id]; if (!m || !info(w, id)) return "아직 만난 적이 없어요"; if (m.st === "home") return "벌써 이 섬에 살아요"; if (F.homes.length >= MAX) return "full"; const no = noHome(w, cx, cy); if (no) return no; if (call && !pay(w)) return "비행기표가 없어요";
+  function invite(w, id, { cx, cy, roof, s, call = false, clear = false   } = {}) {
+    const F = w.rest.folk, m = F.met[id]; if (!m || !info(w, id)) return "아직 만난 적이 없어요"; if (m.st === "home") return "벌써 이 섬에 살아요"; if (F.homes.length >= MAX) return "full"; const no = clear ? homeOver(w, { cx, cy }).why : noHome(w, cx, cy); if (no) return no; if (call && !pay(w)) return "비행기표가 없어요"; if (clear) clearLot(w, yard(cx, cy));
     F.homes.push({ id, cx: int(cx), cy: int(cy), roof: ROOFS.includes(roof) ? roof : ROOFS[0], s: Math.min(SHAPES, Math.max(1, int(s, 1))) }); m.st = "home"; if (F.guest === id) F.guest = null; lots(w); w.ev.push({ k: "movein", id }); return "";
   }
   function leave(w, id) { const F = w.rest.folk, i = F.homes.findIndex((h) => h.id === id); if (i < 0) return false; F.homes.splice(i, 1); F.met[id].st = "sent"; lots(w); w.ev.push({ k: "moveout", id }); return true; }
   function moveHome(w, id, cx, cy) { const h = w.rest.folk.homes.find((x) => x.id === id); if (!h) return "이 섬에 살지 않아요"; const no = noHome(w, cx, cy, id); if (no) return no; h.cx = int(cx); h.cy = int(cy); lots(w); return ""; }
   function paint(w, id, roof, s) { const h = w.rest.folk.homes.find((x) => x.id === id); if (!h) return false; if (ROOFS.includes(roof)) h.roof = roof; if (s >= 1 && s <= SHAPES) h.s = int(s); w.rev++; return true; }
   const list = (w, st) => Object.entries(w.rest.folk.met).filter(([, m]) => !st || m.st === st).map(([id, m]) => ({ ...info(w, id), id, st: m.st, day: m.d })).filter((x) => x.name);
-  function reach(w) { const S = new Set(), Q = [[Math.floor(R.START.x / T), Math.floor(R.START.y / T)]], free = (x, y) => !R.blocked(x * T + 8, y * T + 10, w); if (!free(...Q[0])) return S; S.add(R.key(...Q[0])); while (Q.length) { const [x, y] = Q.pop(); for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const k = R.key(a, b); if (a < 0 || b < 0 || a >= COLS || b >= ROWS || S.has(k) || !free(a, b) || !free((a + x) / 2, (b + y) / 2)) continue; S.add(k); Q.push([a, b]); } } return S; }
+    const LAND = { sig: "", A: null }, NONE = { solid: [] };
+  const sea = (x, y) => { const px = x * T + 8, py = y * T + 10; if (R.CHART.id !== "home" || R.CHART.room) return R.blocked(px, py, NONE); const sig = R.CHART.id + "|" + R.CHART.wide; if (LAND.sig !== sig) { LAND.sig = sig; LAND.A = new Int8Array((COLS * 2 + 2) * (ROWS * 2 + 2)); } const i = (y * 2 + 1) * (COLS * 2 + 2) + x * 2 + 1; return x < 0 || y < 0 || x > COLS || y > ROWS ? true : (LAND.A[i] ||= R.blocked(px, py, NONE) ? 1 : 2) === 1; };
+  const stand = (x, y, w) => { if (sea(x, y)) return false; const px = x * T + 8, py = y * T + 10; for (const s of w.solid || R.SOLID) if (px + 4 > s.x && px - 4 < s.x + s.w && py > s.y && py - 4 < s.y + s.h) return false; return true; };
+  function reach(w) { const S = new Set(), Q = [[Math.floor(R.START.x / T), Math.floor(R.START.y / T)]], free = (x, y) => stand(x, y, w); if (!free(...Q[0])) return S; S.add(R.key(...Q[0])); while (Q.length) { const [x, y] = Q.pop(); for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const k = R.key(a, b); if (a < 0 || b < 0 || a >= COLS || b >= ROWS || S.has(k) || !free(a, b) || !free((a + x) / 2, (b + y) / 2)) continue; S.add(k); Q.push([a, b]); } } return S; }
   function cantDock(w, x, y, go = reach(w), clear = false) {
     const L = dockLot({ x, y }), b = L.box, land = (px, py) => !R.water(px, py); if (![[b.x, b.y], [b.x + b.w, b.y], [b.x + 6, y - 8], [b.x + b.w - 6, y - 8], [L.door.x, L.door.y], [L.door.x + 8, L.door.y]].every(([a, c]) => land(a, c))) return "땅이 모자라요";
     if (![10, 18, 26].some((d) => R.water(x, y + d) && R.edge(x, y + d) >= 1)) return "바닷가에만 놓을 수 있어요"; const pad = L.pad;
-    if ([...R.SOLID, ...w.lots.filter((l) => l.k !== "airport").flatMap((l) => [l.box, ...(l.side ? [l.side] : []), { x: l.door.x - 8, y: l.door.y - 6, w: 16, h: 14 }]), { x: R.PIER.x - 6, y: R.PIER.y0 - 20, w: R.PIER.w + 12, h: 100 }].some((s) => hit(s, pad))) return "여기는 막혀 있어요"; const u = used(w, pad); if (u) return u;
-    const but = w.lots.find((l) => l.k === "airport"); if (fronts(w, but).some((r) => hit(r, face(L)))) return "다른 집 문 앞을 가려요"; if ([...faces(w, but), ...CROWNS()].some((r) => hit(r, front(L)))) return "안내원이 가려져요";
-    if ([w.me, w.pal, ...(w.folks || [])].some((p) => p && hit({ x: p.x - 5, y: p.y - 5, w: 10, h: 6 }, b))) return "사람이 서 있어요"; if (clear && used(w, face(L))) return "꾸민 것을 가려요"; return go.has(R.key(Math.floor(L.door.x / T), Math.floor((L.door.y - 2) / T))) ? "" : "걸어서 갈 수 없는 자리예요";
+    const but = w.lots.find((l) => l.k === "airport"), near = stuck(w, pad, but) || (hit({ x: R.PIER.x - 6, y: R.PIER.y0 - 20, w: R.PIER.w + 12, h: 100 }, pad) ? "선착장과 너무 가까워요" : ""); if (near) return near; const u = used(w, pad); if (u) return u;
+    const no = covers(w, but, face(L)) || shades(w, but, front(L), "안내원이 가려져요"); if (no) return no;
+    if (!w.mvNow && [w.me, w.pal, ...(w.folks || [])].some((p) => p && hit({ x: p.x - 5, y: p.y - 5, w: 10, h: 6 }, b))) return "사람이 서 있어요"; if (clear && used(w, face(L))) return "꾸민 것을 가려요"; return go.has(R.key(Math.floor(L.door.x / T), Math.floor((L.door.y - 2) / T))) ? "" : "걸어서 갈 수 없는 자리예요";
   }
-  function cantBig(w, k, cx, cy, go = reach(w), clear = false) { const B = BK(k);
-    cx = int(cx, -9); cy = int(cy, -9); for (let y = cy; y < cy + 2; y++) for (let x = cx; x < cx + B.w; x++) if (R.cell(x, y) !== R.GRASS) return "풀밭 위에만 놓을 수 있어요"; for (let x = cx; x < cx + B.w; x++) if (R.cell(x, cy + 2) === R.SEA) return "문 앞이 막혀요";
-    const L = B.lot({ cx, cy }), but = lotOf(w, k), rest = w.lots.filter((l) => l !== but); if ([...R.SOLID, ...rest.flatMap((l) => [l.box, ...(l.side ? [l.side] : []), { x: l.door.x - 8, y: l.door.y - 6, w: 16, h: 14 }])].some((s) => hit(s, L.pad))) return "여기는 막혀 있어요";
-    if (R.HOUSES.some((h) => { const d = R.doorOf(h); return hit({ x: d.x - 14, y: d.y - 8, w: 28, h: 18 }, L.pad); }) || fronts(w, but).some((r) => hit(r, face(L)))) return "다른 집 문 앞을 가려요"; if ([...faces(w, but), ...CROWNS()].some((r) => hit(r, front(L)))) return B.hid;
-    const u = used(w, L.pad); if (u) return u; if ([w.me, w.pal, ...(w.folks || []).filter((p) => !p.home), ...(w.crew || []).filter((p) => p.st === "here" && !p.off && !p.ride)].some((p) => p && hit({ x: p.x - 5, y: p.y - 5, w: 10, h: 6 }, L.box))) return "사람이 서 있어요"; if (clear && used(w, face(L))) return "꾸민 것을 가려요"; return go.has(R.key(Math.floor(L.door.x / T), Math.floor((L.door.y - 2) / T))) ? "" : "걸어서 갈 수 없는 자리예요";
+  function cantBig(w, k, cx, cy, go = null, clear = false) { const B = BK(k);
+    cx = int(cx, -9); cy = int(cy, -9); for (let y = cy; y < cy + 2; y++) for (let x = cx; x < cx + B.w; x++) if (R.cell(x, y) !== R.GRASS) return "풀밭 위에만 놓을 수 있어요"; for (let x = cx; x < cx + B.w; x++) if (R.cell(x, cy + 2) === R.SEA) return "문 앞이 물이에요";
+    const L = B.lot({ cx, cy }), but = lotOf(w, k), near = stuck(w, L.pad, but); if (near) return near; go ||= reach(but ? { solid: w.solid.filter((b) => b !== but.box && b !== but.side) } : w);
+    { const h = R.HOUSES.find((h) => { const d = R.doorOf(h); return "h:" + h.who !== k && hit({ x: d.x - 14, y: d.y - 8, w: 28, h: 18 }, L.pad); }); if (h) return `${lotName(w, { k: "house", id: "h:" + h.who })} 문 앞을 가려요`; const no = covers(w, but, face(L)) || shades(w, but, front(L), B.hid); if (no) return no; }
+    const u = used(w, L.pad); if (u) return u; if (!w.mvNow && [w.me, w.pal, ...(w.folks || []).filter((p) => !p.home), ...(w.crew || []).filter((p) => p.st === "here" && !p.off && !p.ride)].some((p) => p && hit({ x: p.x - 5, y: p.y - 5, w: 10, h: 6 }, L.box))) return "사람이 서 있어요"; if (clear && used(w, face(L))) return "꾸민 것을 가려요"; return go.has(R.key(Math.floor(L.door.x / T), Math.floor((L.door.y - 2) / T))) ? "" : "걸어서 갈 수 없는 자리예요";
   }
   const behind = (d) => { const f = face(d.k ? d : dockLot(d)); return R.TREES.some((t) => hit(f, { x: t.x - 20, y: t.y - 42, w: 40, h: 56 })); };
-  const twin = (w) => { const h = R.create(JSON.stringify(R.toSave(w))); h.rest.folk = JSON.parse(JSON.stringify(w.rest.folk)); if (w.rest.hall) h.rest.hall = JSON.parse(JSON.stringify(w.rest.hall)); lots(h); return h; };
+  const twin = (w) => { const h = R.create(JSON.stringify(R.toSave(w))); h.rest.folk = JSON.parse(JSON.stringify(w.rest.folk)); if (w.rest.hall) h.rest.hall = JSON.parse(JSON.stringify(w.rest.hall)); if (w.mvNow) h.mvNow = true; lots(h); return h; };
   function docks(w) { const h = twin(w), L = []; h.items = []; h.flowers = []; h.ground.clear(); delete h.rest.farm; R.rebuild(h); const go = reach(h); for (let x = 60; x < R.VIEW.w - 60; x += 8) for (let y = Math.round(R.ISLE.y); y < R.VIEW.h - 20; y += 8) if (R.edge(x, y) > 0.86 && R.edge(x, y) < 1.02 && !cantDock(h, x, y, go)) L.push({ x, y }); return L; }
-  const under = (w, L) => { const p = L.pad, inn = (x, y, n = 1, m = 1) => hit({ x: x * T, y: (y - m + 1) * T, w: n * T, h: m * T }, p); return { items: w.items.filter((i) => inn(i.x, i.y, R.ITEMS[i.k].w || 1, R.ITEMS[i.k].h || 1)), flowers: w.flowers.filter((q) => inn(q.x, q.y)), paths: [...w.ground.keys()].filter((k) => inn(k % COLS, Math.floor(k / COLS))), plots: (root.IslandFarm?.sync(w)?.plots || []).filter((q) => inn(q.x, q.y)) }; };
+  const under = (w, L) => { const p = L.pad, inn = (x, y, n = 1, m = 1) => hit({ x: x * T, y: (y - m + 1) * T, w: n * T, h: m * T }, p); const at = L.step && new Set(L.step.map(([x, y]) => w.at?.get(R.key(x, y))).filter(Boolean)); return { items: w.items.filter((i) => inn(i.x, i.y, R.ITEMS[i.k].w || 1, R.ITEMS[i.k].h || 1) || at?.has(i)), flowers: w.flowers.filter((q) => inn(q.x, q.y)), paths: [...w.ground.keys()].filter((k) => inn(k % COLS, Math.floor(k / COLS))), plots: L.step ? [] : (root.IslandFarm?.sync(w)?.plots || []).filter((q) => inn(q.x, q.y)) }; };
+  const yard = (cx, cy) => { cx = int(cx, -9); cy = int(cy, -9); return { ...homeLot({ cx, cy }), pad: { x: cx * T, y: cy * T, w: 48, h: 32 }, step: [[cx, cy + 2], [cx + 1, cy + 2], [cx + 2, cy + 2], [cx + 1, cy + 3]] }; };
   const sweep = (w, L) => { const u = under(w, L); w.items = w.items.filter((i) => !u.items.includes(i)); w.flowers = w.flowers.filter((q) => !u.flowers.includes(q)); for (const k of u.paths) w.ground.delete(k); root.IslandFarm?.clear(w, u.plots);   R.rebuild(w); return u; };
-  function over(w, L, cant) { const h = twin(w); if (h.me && w.me) Object.assign(h.me, { x: w.me.x, y: w.me.y }); const u = sweep(h, L), why = cant(h) || (traps(h, L, lotOf(h, L.k === "nest" ? L.id : L.k)) ? "지나갈 길이 막혀요" : ""); return { why, items: u.items.length, flowers: u.flowers.length, paths: u.paths.length, plots: u.plots.length }; }
+  function over(w, L, cant) { const h = twin(w); if (h.me && w.me) Object.assign(h.me, { x: w.me.x, y: w.me.y }); const u = sweep(h, L), why = cant(h) || (traps(h, L, L.but !== undefined ? h.lots.find((l) => l.id === L.but) : lotOf(h, L.k === "nest" || L.k === "house" ? L.id : L.k)) ? "지나갈 길이 막혀요" : ""), N = new Map(); for (const i of u.items) { const n = R.ITEMS[i.k].name; N.set(n, (N.get(n) || 0) + 1); } return { why, what: [...N], items: u.items.length, flowers: u.flowers.length, paths: u.paths.length, plots: u.plots.length }; }
+  const homeOver = (w, d, id = null) => over(w, { ...yard(d.cx, d.cy), but: id }, (h) => cantHome(h, d.cx, d.cy, id));
+  function yards(w, id = null) { const h = twin(w), L = []; h.items = []; h.flowers = []; h.ground.clear(); R.rebuild(h); for (let cy = 0; cy < ROWS - 2; cy++) for (let cx = 0; cx < COLS - 2; cx++) if (R.cell(cx, cy) === R.GRASS && !cantHome(h, cx, cy, id)) L.push({ cx, cy }); return L; }
   const dockOver = (w, d) => over(w, dockLot(d), (h) => cantDock(h, d.x, d.y)), bigOver = (w, k, d) => over(w, BK(k).lot(d), (h) => cantBig(h, k, d.cx, d.cy)), shopOver = (w, d) => bigOver(w, "shop", d), cantShop = (w, ...a) => cantBig(w, "shop", ...a);
-  const roomHint = (w, kind) => { const has = (k) => k !== kind && w.lots.some((l) => l.k === k), homes = w.rest.folk.homes.length > 0; const wide = root.IslandWide && !root.IslandWide.is(w) && w.lots.some((l) => l.k === "hall") ? `동사무소의 유자에게 섬 넓히기를 부탁하면 새 땅이 생겨요(조가비 ${root.IslandWide.N.cost.toLocaleString("ko-KR")}). ` : "";   if (kind === "nest" && !homes && !w.lots.some((l) => l.k === "hall" || l.k === "shop")) return ""; if (w.lots.some((l) => l.k === "hall")) { const L = [has("hall") && "동사무소", has("shop") && "상점", has("wear") && "옷가게", has("atm") && "ATM", homes && "이웃 집"].filter(Boolean); return wide + (L.length ? `동사무소 「집 옮기기」에서 ${L.join(" · ")}${L.at(-1) === "동사무소" ? "를" : "을"} 옮기면 자리가 날 수 있어요.` : ""); } return has("shop") ? "「섬」에서 상점을 먼저 옮기면 자리가 날 수 있어요." : ""; };
+  const roomHint = (w, kind) => { const has = (k) => k !== kind && w.lots.some((l) => l.k === k), homes = w.rest.folk.homes.length > 0; const wide = root.IslandWide?.next(w) && w.lots.some((l) => l.k === "hall") ? `동사무소의 유자에게 섬 넓히기를 부탁하면 새 땅이 생겨요(조가비 ${root.IslandWide.next(w).cost.toLocaleString("ko-KR")}). ` : "";   if (kind === "nest" && !homes && !w.lots.some((l) => l.k === "hall" || l.k === "shop")) return ""; if (w.lots.some((l) => l.k === "hall")) { const L = [has("hall") && "동사무소", has("shop") && "상점", has("wear") && "옷가게", has("atm") && "ATM", homes && "이웃 집"].filter(Boolean); return wide + (L.length ? `동사무소 「건물 옮기기」에서 ${L.join(" · ")}${L.at(-1) === "동사무소" ? "를" : "을"} 옮기면 자리가 날 수 있어요.` : ""); } return has("shop") ? "「섬」에서 상점을 먼저 옮기면 자리가 날 수 있어요." : ""; };
   const seeds = (w, u) => { for (const q of u.flowers) w.bag["s_" + q.k] = (w.bag["s_" + q.k] || 0) + 1; };
+    const clearLot = (w, L) => seeds(w, sweep(w, L));
   function dockAt(w, d) { d = { x: int(d.x), y: int(d.y) }; const o = dockOver(w, d); if (o.why) return o.why; seeds(w, sweep(w, dockLot(d))); w.rest.folk.dock = d; if (w.rest.wide?.dock) delete w.rest.wide.dock; lots(w); return ""; }
   function bigAt(w, k, d) { d = { cx: int(d.cx), cy: int(d.cy) }; const o = bigOver(w, k, d); if (o.why) return o.why; seeds(w, sweep(w, BK(k).lot(d))); BK(k).set(w, d); lots(w); return ""; }
   function findBig(w, k) { const B = BIG[k], go = reach(w), L = []; for (let cy = 0; cy < ROWS - 2; cy++) for (let cx = 0; cx <= COLS - B.w; cx++) if (!cantBig(w, k, cx, cy, go)) L.push([Math.hypot(cx * T + B.w * 8 - R.START.x, (cy * T + 30 - R.START.y) * 1.3), cx, cy]); L.sort((a, b) => a[0] - b[0]); for (const [clear, tree] of [[true, true], [true, false], [false, true], [false, false]]) for (const [, cx, cy] of L) if (!(tree && behind(B.lot({ cx, cy }))) && !(clear && cantBig(w, k, cx, cy, go, true)) && !traps(w, B.lot({ cx, cy }), w.lots.find((l) => l.k === k))) return { cx, cy }; return null; }
@@ -2195,12 +2237,99 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const findShop = (w) => findBig(w, "shop"), shop = (w) => big(w, "shop"), hall = (w) => big(w, "hall"), shopAt = (w, d) => bigAt(w, "shop", d);
   function clashBig(w, k) { const at = BIG[k].get(w); if (!at) return false; const L = BIG[k].lot(at); return w.lots.some((l) => l.k !== k && (hit(l.box, L.box) || (l.side && hit(l.side, L.box)))) || (() => { const u = under(w, { pad: L.box }); return u.items.some((i) => !R.ITEMS[i.k].flat) || u.flowers.length > 0; })(); }
   function clashHall(w) { const L = hallLot(w.rest.hall.at), F = w.rest.folk; return [...F.homes.map(homeLot), ...(F.dock ? [dockLot(F.dock)] : []), ...(F.shop ? [shopLot(F.shop)] : [])].some((l) => hit(l.box, L.box)) || (() => { const u = under(w, { pad: L.box }); return u.items.some((i) => !R.ITEMS[i.k].flat) || u.flowers.length > 0; })(); }
-  function bigs(w, k) { const B = BK(k), h = twin(w), L = []; h.items = []; h.flowers = []; h.ground.clear(); delete h.rest.farm; if (B.get(h)) B.set(h, null); lots(h); const go = reach(h); for (let cy = 0; cy < ROWS - 2; cy++) for (let cx = 0; cx <= COLS - B.w; cx++) if (!cantBig(h, k, cx, cy, go)) L.push({ cx, cy }); return L; }
+  function bigs(w, k) { const B = BK(k), h = twin(w), L = []; h.items = []; h.flowers = []; h.ground.clear(); delete h.rest.farm; if (B.get(h)) B.set(h, null); lots(h); const but = lotOf(h, k), go = reach(but ? { solid: h.solid.filter((b) => b !== but.box && b !== but.side) } : h); for (let cy = 0; cy < ROWS - 2; cy++) for (let cx = 0; cx <= COLS - B.w; cx++) if (!cantBig(h, k, cx, cy, go)) L.push({ cx, cy }); return L; }
   const shops = (w) => bigs(w, "shop");
   function findDock(w) { const go = reach(w), L = []; for (let x = 60; x < R.VIEW.w - 60; x += 4) for (let y = Math.round(R.ISLE.y); y < R.VIEW.h - 20; y += 4) if (R.edge(x, y) > 0.86 && R.edge(x, y) < 1.02) L.push([Math.abs(x - R.ISLE.x), x, y]); L.sort((a, b) => a[0] - b[0] || a[2] - b[2]); for (const [clear, tree] of [[true, true], [false, true], [true, false], [false, false]]) for (const [, x, y] of L) if (!(tree && behind({ x, y })) && !cantDock(w, x, y, go, clear) && !traps(w, dockLot({ x, y }), w.lots.find((l) => l.k === "airport"))) return { x, y }; return null; }
   function dock(w, at = null) { const F = w.rest.folk; if (!at && F.dock) return true; const d = at ? (cantDock(w, at.x, at.y) ? null : { x: int(at.x), y: int(at.y) }) : findDock(w); if (!d) return false; F.dock = d; lots(w); return true; }
-  const X = { front, face, faces, cantBang, cantTree, MAX, FREE, free, AGAIN, PITY, CARD, ROOFS, SHAPES, open, info, tickets, pay, roll, fly, invite, leave, moveHome, paint, list, cantHome, anyHome, noHome, traps, hidden, homeLot, dockLot, lots, reach, cantDock, findDock, dock, behind, docks, dockOver, dockAt, shopLot, hallLot, glassLot, cantBig, findBig, big, bigs, bigOver, bigAt, roomHint, hall, clashHall, clashBig, wearLot, atmLot, cantShop, findShop, shop, shops, shopOver, shopAt, berth, step };
+  const X = { kindOf: BK, lotOf, twin, under, yard, yards, homeOver, stand, clearLot, front, face, faces, cantBang, cantTree, MAX, FREE, free, AGAIN, PITY, CARD, ROOFS, SHAPES, open, info, tickets, pay, roll, fly, invite, leave, moveHome, paint, list, cantHome, anyHome, noHome, traps, hidden, homeLot, dockLot, lots, reach, cantDock, findDock, dock, behind, docks, dockOver, dockAt, shopLot, hallLot, glassLot, cantBig, findBig, big, bigs, bigOver, bigAt, roomHint, hall, clashHall, clashBig, wearLot, atmLot, cantShop, findShop, shop, shops, shopOver, shopAt, berth, step };
   root.IslandFolk = X; if (node) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
+
+}).call(window);
+(function () {
+(function (root) {
+  "use strict";
+  const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, F = () => (node ? require("./folk.js") : root.IslandFolk), NS = () => (node ? require("./nest.js") : root.IslandNest), CO = node ? require("./cost.js") : root.IslandCost;
+  const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : null), int = (v) => (Number.isFinite(+v) ? Math.floor(+v) : 0), purse = (w) => w.rest.purse?.c || 0, OUT = -999;
+  const NAME = { "h:me": "내 집", airport: "비행장", shop: "상점", hall: "동사무소", wear: "옷가게", atm: "ATM", glass: "온실" }, sort = (k) => (k in NAME && k !== "h:me" ? k : k[0] === "v" ? "villa" : "home");
+  const cost = (k) => CO.MOVE[sort(k)], known = (k) => k in NAME || k === "h:pal" || /^(n|v):./.test(k), vid = (k) => k.slice(2);
+  const name = (w, k) => (NAME[k] || (k === "h:pal" ? w.lead?.name || w.pal?.name || "상대" : k[0] === "n" ? NS().name(w, NS().cidOf(k)) || "상대" : F().info(w, vid(k))?.name || "이웃") + "네 집");
+  function now(w, k) {
+    if (k === "airport") return w.rest.folk.dock; if (k[0] === "v") return w.rest.folk.homes.find((h) => h.id === vid(k)) || null;
+    if (k[0] === "n") { const h = NS().home(w, NS().cidOf(k)); return h && !!h.s === NS().tiny(k) ? h : null; } if (k[0] === "h" && k[1] === ":") return R.siteOf(k.slice(2)); return F().kindOf(k)?.get(w) || null;
+  }
+  const lotAt = (k, d) => (k === "airport" ? F().dockLot(d) : k[0] === "v" ? { ...F().homeLot({ ...d, id: vid(k) }), pad: { x: d.cx * R.T, y: d.cy * R.T, w: 48, h: 48 } } : F().kindOf(k).lot(d));
+  const at = (w, k) => obj(obj(w.rest.mv)?.[k]), list = (w) => Object.keys(obj(w.rest.mv) || {}).filter((k) => known(k) && obj(w.rest.mv[k])), good = (k, m) => (k === "airport" ? [m.x, m.y] : [m.cx, m.cy]).every(Number.isFinite);
+  const marks = (w) => (R.away(w) ? [] : list(w).filter((k) => good(k, at(w, k)) && now(w, k)).map((k) => { const l = lotAt(k, at(w, k)); return { ...l, id: "mv:" + k, of: k, pad: l.pad || l.box }; }));
+  const same = (w, k, d) => { const a = now(w, k); return !!a && (k === "airport" ? a.x === d.x && a.y === d.y : a.cx === d.cx && a.cy === d.cy); };
+  function over(w, k, d) { const v = { ...w, mvNow: true }; if (k[0] === "v") return F().homeOver(v, d, vid(k)); return k === "airport" ? F().dockOver(v, d) : F().bigOver(v, k, d); }
+  const bye = (w, k) => k[0] === "v" && w.rest.mull?.id === vid(k) && w.rest.mull.go !== undefined;
+  const lack = (w, k) => Math.max(0, cost(k) - purse(w));
+  function order(w, k, d) {
+    if (R.away(w)) return "섬의 밖에 나가서 골라요"; if (!now(w, k)) return "아직 섬에 없어요"; if (at(w, k)) return "벌써 옮기기로 했어요"; if (bye(w, k)) return "곧 이사를 떠나는 이웃이에요"; if (same(w, k, d)) return "지금 있는 자리예요"; const o = over(w, k, d); if (o.why) return o.why; if (lack(w, k)) return `조가비가 ${lack(w, k).toLocaleString("ko-KR")} 모자라요`;
+    F().clearLot(w, k[0] === "v" ? F().yard(d.cx, d.cy) : lotAt(k, d)); const c = cost(k); w.rest.purse.c -= c; w.rest.mv = { ...obj(w.rest.mv), [k]: { ...(k === "airport" ? { x: int(d.x), y: int(d.y) } : { cx: int(d.cx), cy: int(d.cy) }), d: w.day, c } }; F().lots(w); w.rev = (w.rev || 0) + 1; return "";
+  }
+  function cancel(w, k) { const m = at(w, k); if (!m) return 0; const c = Math.min(CO.MOVE.most, Math.max(0, int(m.c))); delete w.rest.mv[k]; if (!Object.keys(w.rest.mv).length) delete w.rest.mv; if (w.rest.purse) w.rest.purse.c = Math.min(CO.TOP, w.rest.purse.c + c); F().lots(w); w.rev = (w.rev || 0) + 1; return c; }
+  const due = (w) => !R.away(w) && list(w).some((k) => at(w, k).d !== w.day || !now(w, k));
+  function morning(w) {
+    if (!due(w)) return null; const moved = [], back = [];
+    for (const k of list(w)) {
+      const m = at(w, k), n = name(w, k), was = now(w, k); if (m.d === w.day && was) continue; if (!was || !good(k, m)) { back.push({ name: n, why: "", c: cancel(w, k) }); continue; } if (bye(w, k)) { back.push({ name: n, why: "이사를 떠나요", c: cancel(w, k) }); continue; }
+      const d = k === "airport" ? { x: m.x, y: m.y } : { cx: m.cx, cy: m.cy }, door0 = lotDoor(w, k, was), paid = m.c; delete w.rest.mv[k]; F().lots(w); const o = over(w, k, d), gone = o.items + o.flowers + o.plots  ;
+      let why = o.why || (gone ? "그 자리에 놓인 것이 있어요" : ""); if (!why) { w.mvNow = true; try { why = k === "airport" ? F().dockAt(w, d) : k[0] === "v" ? F().moveHome(w, vid(k), d.cx, d.cy) : F().bigAt(w, k, d); } finally { delete w.mvNow; } }
+      if (why) { w.rest.mv[k] = { ...m, c: paid }; back.push({ name: n, why, c: cancel(w, k) }); continue; }
+      follow(w, door0, lotDoor(w, k, now(w, k))); moved.push(n);
+    }
+    if (w.rest.mv && !Object.keys(w.rest.mv).length) delete w.rest.mv; F().lots(w); NS().free(w); w.rev = (w.rev || 0) + 1; return moved.length || back.length ? { moved, back } : null;
+  }
+  const lotDoor = (w, k, d) => (k[1] === ":" && k[0] === "h" ? R.doorOf(R.HOUSES.find((h) => h.who === k.slice(2))) : lotAt(k, d).door);
+  function follow(w, a, b) { if (Math.hypot(w.me.x - a.x, w.me.y - a.y) > 18) return; const dx = b.x - a.x, dy = b.y - a.y; for (const p of [w.me, w.pal, ...(w.crew || []).filter((q) => q.st === "here" && !q.ride && !q.land)]) { if (!p || p.sit || Math.hypot(p.x - w.me.x + (p === w.me ? 0 : dx), p.y - w.me.y + (p === w.me ? 0 : dy)) > 48) continue; Object.assign(p, { x: p.x + dx, y: p.y + dy }); if (p !== w.me) Object.assign(p, { path: [], task: null }); } }
+  const all = (w) => ["h:me", "h:pal", ...NS().roll(w).filter((x) => x.home).map((x) => NS().key(w, x.cid)), ...w.rest.folk.homes.map((h) => "v:" + h.id), "shop", "hall", "wear", "atm", "glass", "airport"].filter((k) => now(w, k)).map((k) => ({ k, name: name(w, k), cost: cost(k), at: at(w, k) }));
+  const X = { cost, bye, name, now, lotAt, at, list, marks, over, lack, same, order, cancel, due, morning, all, known, OUT }; root.IslandMoving = X; if (node) module.exports = X;
+})(typeof window === "object" ? window : globalThis);
+
+}).call(window);
+(function () {
+(function (root) {
+  "use strict";
+  const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, F = () => (node ? require("./folk.js") : root.IslandFolk), T = R.T, GAP = 7;
+  const villa = (k) => !k || k.startsWith("v:"), idOf = (k) => (k ? k.slice(2) : null), wide = (k) => (villa(k) ? 3 : F().kindOf(k).w), lot = (k, d) => (villa(k) ? F().yard(d.cx, d.cy) : k === "airport" ? F().dockLot(d) : F().kindOf(k).lot(d));
+  const on = (k, d, x, y) => (k === "airport" ? Math.abs(d.x - x * T - 8) < 44 && y * T + 8 > d.y - 28 && y * T + 8 < d.y + 6 : x >= d.cx && x < d.cx + wide(k) && y >= d.cy && y < d.cy + 2);
+  const mid = (k, d) => (k === "airport" ? { x: d.x, y: d.y - 10 } : { x: (d.cx + wide(k) / 2) * T, y: (d.cy + 1) * T });
+  function pathOf(w, but) {
+    const v = { solid: w.solid.filter((b) => !but || (b !== but.box && b !== but.side)) }, seen = F().reach(v), body = (x, y, B) => B.some((s) => x + 4 > s.x && x - 4 < s.x + s.w && y > s.y && y - 4 < s.y + s.h), link = new Map(), free = (a, b, x, y) => { const k = a + "," + b + "," + x + "," + y; if (!link.has(k)) link.set(k, F().stand((a + x) / 2, (b + y) / 2, v)); return link.get(k); };
+    const cut = (L, far) => {
+      const B = [L.box, ...(L.side ? [L.side] : [])], x0 = Math.floor(Math.min(...B.map((b) => b.x)) / T) - far, x1 = Math.floor(Math.max(...B.map((b) => b.x + b.w)) / T) + far, y0 = Math.floor(Math.min(...B.map((b) => b.y)) / T) - far, y1 = Math.floor(Math.max(...B.map((b) => b.y + b.h)) / T) + far, S = new Set();
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < R.COLS && y < R.ROWS && seen.has(R.key(x, y)) && !body(x * T + 8, y * T + 10, B)) S.add(x + "," + y); if (body(Math.floor(R.START.x / T) * T + 8, Math.floor(R.START.y / T) * T + 10, B)) return true;   const dx = Math.floor(L.door.x / T), dy = Math.floor((L.door.y - 2) / T); if (!S.has(dx + "," + dy)) return true;
+      const Q = [[dx, dy]], got = new Set([dx + "," + dy]); while (Q.length) { const [x, y] = Q.pop(); for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const k = a + "," + b; if (!S.has(k) || got.has(k) || body(((a + x) / 2) * T + 8, ((b + y) / 2) * T + 10, B) || !free(Math.min(a, x), Math.min(b, y), Math.max(a, x), Math.max(b, y))) continue; got.add(k); Q.push([a, b]); } } return got.size !== S.size;
+    }; return (L) => cut(L, 2) && cut(L, 7);
+  }
+  function decor(w) { const D = new Uint8Array(R.COLS * R.ROWS); for (const M of [w.at, w.under, w.ground]) for (const c of M.keys()) D[c] |= 1; for (const q of w.flowers) D[R.key(q.x, q.y)] |= 1; for (const q of root.IslandFarm?.sync(w)?.plots || []) D[R.key(q.x, q.y)] |= 2; return D; }
+  function survey(w, k = "") {
+    const K = F(), id = idOf(k), v = { ...w, mvNow: true }, but = k ? (k === "airport" ? w.lots.find((l) => l.k === k) : villa(k) ? w.lots.find((l) => l.id === id) : K.lotOf(w, k)) : null, now = k && root.IslandMoving?.known(k) ? root.IslandMoving.now(w, k) : null, tight = pathOf(w, but); let h = null, spots = [];
+    const D = decor(w), dirty = (L) => { const p = L.pad; for (let y = Math.floor(p.y / T); y * T < p.y + p.h; y++) for (let x = Math.floor(p.x / T); x * T < p.x + p.w; x++) if (D[R.key(x, y)] & (L.step ? 1 : 3)) return true; return !!L.step && L.step.some(([x, y]) => w.at.has(R.key(x, y))); };
+    const list = villa(k) ? K.yards(v, id) : k === "airport" ? K.docks(v) : K.bigs(v, k);
+    for (const d of list) {
+      if (now && !villa(k) && (k === "airport" ? now.x === d.x && now.y === d.y : now.cx === d.cx && now.cy === d.cy)) continue;
+      const L = lot(k, d), st = dirty(L) ? 1 : 0;
+      if (tight(L)) { const u = st && K.under(w, L); h ||= K.twin(v); h.items = st ? h.items0 ||= [...h.items] : h.items0 || h.items; const cut = st ? new Set(u.items.map((i) => i.x + "," + i.y + "," + i.k)) : null; if (cut) h.items = h.items0.filter((i) => !cut.has(i.x + "," + i.y + "," + i.k)); R.rebuild(h); const b = but && h.lots.find((l) => l.k === but.k && l.id === but.id); const shut = K.traps(h, L, b); if (shut) continue; }
+      spots.push({ ...d, st, ...(villa(k) && now && now.cx === d.cx && now.cy === d.cy ? { stay: true } : {}) });
+    }
+    return { k, spots, ok: spots.filter((d) => !d.st && !d.stay).length, more: spots.filter((d) => d.st && !d.stay).length };
+  }
+  function cells(S) {
+    const A = new Uint8Array(R.COLS * R.ROWS).fill(2), put = (x, y, st) => { if (x >= 0 && y >= 0 && x < R.COLS && y < R.ROWS && A[R.key(x, y)] > st) A[R.key(x, y)] = st; };
+    for (const d of S.spots) if (S.k === "airport") { const cx = Math.floor(d.x / T), cy = Math.floor(d.y / T); for (let y = cy - 3; y <= cy + 1; y++) for (let x = cx - 4; x <= cx + 4; x++) if (on(S.k, d, x, y)) put(x, y, d.st); } else for (let y = d.cy; y < d.cy + 2; y++) for (let x = d.cx; x < d.cx + wide(S.k); x++) put(x, y, d.st); return (x, y) => A[R.key(x, y)];
+  }
+  function pick(S, cx, cy) {
+    const x = cx * T + 8, y = cy * T + 8, L = S.spots.filter((d) => on(S.k, d, cx, cy)).map((d) => { const m = mid(S.k, d); return [d.st, Math.hypot(m.x - x, m.y - y), d]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    return L[0]?.[2] || (S.k === "airport" ? { x, y: y + 8, st: 2 } : { cx: cx - Math.floor(wide(S.k) / 2), cy: cy - 1, st: 2 });
+  }
+  function tour(S, p) { const st = S.ok ? 0 : 1, L = S.spots.filter((d) => d.st === st && !d.stay).map((d) => ({ d, ...mid(S.k, d) })).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)), out = []; for (const q of L) if (out.every((o) => Math.hypot(o.x - q.x, o.y - q.y) > GAP * T)) out.push(q); return out; }
+  const NUM = ["", "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열"], ROW = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열"], end = (s) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 > 0; };
+  const count = (n) => NUM[n] || `${n}개`, wa = (s) => s + (end(s) ? "과" : "와"), eul = (s) => s + (end(s) ? "을" : "를");
+  function gone(o) { if (!o) return ""; const L = [...(o.flowers ? [`꽃 ${count(o.flowers)}`] : []), ...(o.what || []).map(([n, c]) => `${n} ${count(c)}`), ...(o.paths ? [`길 ${ROW[o.paths] || o.paths} 칸`] : []), ...(o.plots ? [`밭 ${ROW[o.plots] || o.plots} 칸`] : [])]; return L.length < 2 ? L[0] || "" : `${L.length > 2 ? L.slice(0, -2).join(", ") + ", " : ""}${wa(L.at(-2))} ${L.at(-1)}`; }
+  const X = { survey, cells, pick, tour, mid, on, gone, eul, wa, count }; root.IslandSite = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -2271,34 +2400,38 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
 (function (root) {
   "use strict";
   const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, F = node ? require("./folk.js") : root.IslandFolk, BK = () => (node ? require("./bank.js") : root.IslandBank);
-  const { T, COLS, ROWS } = R, N = { cost: (node ? require("./cost.js") : root.IslandCost).ISLE[0], trees: 8, rocks: 4 }, hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const { T, COLS, ROWS } = R, CO = node ? require("./cost.js") : root.IslandCost, N = { cost: CO.ISLE[0]  , trees: 8, rocks: 4, last: 2   }, hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
   const is = (w) => !!w.rest.wide;
-  const cant = (w, borrow = false  ) => (is(w) ? "벌써 넓혔어요" : w.trip ? "우리 섬에 돌아가서 넓혀요" : w.in ? "밖에 나가서 넓혀요" : w.lift ? "들고 있는 거 내려놓고 넓혀요" : borrow ? BK().cantLoan(w, "isle") : (w.rest.purse?.c || 0) < N.cost ? "조가비가 모자라요" : "");
+  const at = (w) => (w.rest.wide ? w.rest.wide.s || 1 : 0), next = (w) => { const n = at(w) + 1; return n <= N.last && CO.ISLE[n - 1] > 0 ? { n, cost: CO.ISLE[n - 1] } : null; };
+  const owed = (w) => BK().loan(w, "isle")?.left || 0;
+  const cant = (w, borrow = false  ) => (!next(w) ? "벌써 넓혔어요" : w.trip ? "우리 섬에 돌아가서 넓혀요" : w.in ? "밖에 나가서 넓혀요" : w.lift ? "들고 있는 거 내려놓고 넓혀요" : owed(w) ? "지난번 대출을 다 갚으면 넓힐 수 있어요" : borrow ? BK().cantLoan(w, "isle") : (w.rest.purse?.c || 0) < next(w).cost ? "조가비가 모자라요" : "");
   const people = (w) => [w.me, w.pal, w.lead, ...(w.crew || []), ...(w.folks || [])].filter(Boolean);
   function pick(w, old, nT, nR) {
     const g = (x, y) => R.cell(x, y) === R.GRASS, land = (x, y) => R.cell(x, y) !== R.SEA, was = (x, y) => old[y * COLS + x], busy = (x, y) => { const k = R.key(x, y); return w.at.has(k) || w.under.has(k) || w.ground.has(k) || w.flowers.some((f) => f.x === x && f.y === y) || !!root.IslandFarm?.at(w, x, y); };
-    const keep = [...w.lots.flatMap((l) => { const f = F.face(l); return [l.pad || { x: l.box.x - 4, y: l.box.y - 4, w: l.box.w + 8, h: l.box.h + 22 }, { x: l.door.x - 12, y: l.door.y - 10, w: 24, h: 26 }, { x: f.x - 14, y: f.y - 4, w: f.w + 28, h: f.h + 30 }  ]; }), ...w.solid, ...R.HOUSES.map((h) => ({ x: h.x - 40, y: h.y - 84, w: 80, h: 112 })), { x: R.PIER.x - 30, y: R.PIER.y0 - 40, w: R.PIER.w + 60, h: 140 }, { x: R.START.x - 24, y: R.START.y - 24, w: 48, h: 48 }, ...people(w).map((p) => ({ x: p.x - 22, y: p.y - 22, w: 44, h: 40 }))];
+    const keep = [...[...w.lots, ...(w.marks || [])].flatMap((l) => { const f = F.face(l); return [l.pad || { x: l.box.x - 4, y: l.box.y - 4, w: l.box.w + 8, h: l.box.h + 22 }, { x: l.door.x - 12, y: l.door.y - 10, w: 24, h: 26 }, { x: f.x - 14, y: f.y - 4, w: f.w + 28, h: f.h + 30 }  ]; }), ...w.solid, ...R.HOUSES.map((h) => ({ x: h.x - 40, y: h.y - 84, w: 80, h: 112 })), { x: R.PIER.x - 30, y: R.PIER.y0 - 40, w: R.PIER.w + 60, h: 140 }, { x: R.START.x - 24, y: R.START.y - 24, w: 48, h: 48 }, ...people(w).map((p) => ({ x: p.x - 22, y: p.y - 22, w: 44, h: 40 }))];
     const free = (cx, cy) => ![-1, 0, 1].some((d) => busy(cx + d, cy)) && !keep.some((s) => hit({ x: cx * T - 6, y: cy * T - 2, w: 28, h: 18 }, s)), four = (f, cx, cy) => f(cx - 1, cy) && f(cx + 1, cy) && f(cx, cy - 1) && f(cx, cy + 1);
     const A = [], B = [], S = []; for (let cy = 2; cy < ROWS - 2; cy++) for (let cx = 2; cx < COLS - 2; cx++) { if (!land(cx, cy) || !free(cx, cy)) continue; if (g(cx, cy) && four(g, cx, cy)) { if (was(cx, cy) !== R.GRASS) A.push([cx, cy]); else if (Math.hypot(cx * T + 8 - R.START.x, cy * T + 8 - R.START.y) > 150) B.push([cx, cy]);   } else if (!g(cx, cy) && was(cx, cy) === R.SEA && four(land, cx, cy)) S.push([cx, cy]); }
     const far = (c, L) => Math.min(...L.map((t) => Math.hypot(t[0] - c[0], (t[1] - c[1]) * 1.3))), base = [...R.TREES, ...R.ROCKS].map((t) => [t.x / T, t.y / T]);
-    const trees = [], rocks = [], take = (all, kind) => { for (;;) { const needT = trees.length < nT && kind !== "rock", needR = rocks.length < nR && kind !== "tree"; if (!needT && !needR) return; let best = null, bd = -1; for (const c of all) { const d = far(c, [...base, ...trees, ...rocks]); if (d > bd) { bd = d; best = c; } } if (!best || bd < take.gap) return; (needT && (!needR || (trees.length + rocks.length) % 3 !== 2) ? trees : rocks).push(best); } };
+    const trees = [], rocks = [], take = (all, kind) => { for (;;) { const needT = trees.length < nT && kind !== "rock", needR = rocks.length < nR && kind !== "tree"; if (!needT && !needR) return; let rock = !(needT && (!needR || (trees.length + rocks.length) % 3 !== 2)), best = null, bd = -1; const seek = () => { best = null; bd = -1; for (const c of all) { if (rock && [-1, 0, 1].some((d) => busy(c[0] + d, c[1] - 1))) continue;   const d = far(c, [...base, ...trees, ...rocks]); if (d > bd) { bd = d; best = c; } } return !!best && bd >= take.gap; }; if (!seek() && (!needT || !needR || ((rock = !rock), !seek()))) return; (rock ? rocks : trees).push(best); } };
     for (const [gap, ...pools] of [[3.4, A], [2.4, A], [3.4, B, S], [2.4, B, S], [1.8, A, B, S]]) { take.gap = gap; for (const L of pools) take(L, L === B ? "tree" : L === S ? "rock" : ""); }
     return { trees, rocks };
   }
+  const pay = (w, cost, borrow) => BK().fund(w, "isle", cost, borrow), refund = (w, cost, borrow) => BK().unfund(w, "isle", cost, borrow);
+  const ferry = (w, dy) => { if (dy) for (const b of w.boats || []) { b.y += dy; b.from.y += dy; b.to.y += dy; if (b.who?.ride) b.who.y += dy; } };
   function grow(w, borrow = false) {
-    const no = cant(w, borrow); if (no) return no; const old = new Uint8Array(COLS * ROWS); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) old[y * COLS + x] = R.cell(x, y);
-    const y1 = R.PIER.y1, Fk = w.rest.folk, dock0 = Fk.dock ? { ...Fk.dock } : null; w.widened = { y1, dock0, trees: w.trees.length, borrow };
+    const no = cant(w, borrow); if (no) return no; const { n, cost } = next(w), spec0 = w.rest.wide || null, old = new Uint8Array(COLS * ROWS); for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) old[y * COLS + x] = R.cell(x, y);
+    const y1 = R.PIER.y1, Fk = w.rest.folk, dock0 = Fk.dock ? { ...Fk.dock } : null; w.widened = { y1, dock0, trees: w.trees.length, borrow, spec0, cost };
     w.fish = null; w.show = null; for (const p of [w.pal, w.lead, ...(w.crew || [])]) if (p) Object.assign(p, { task: null, path: [], rod: null, moving: false });
-    R.widen({ d: w.day, trees: [], rocks: [] });
-    { const dy = R.PIER.y1 - y1; w.widenedY = R.PIER.y1; for (const b of w.boats || []) { b.y += dy; b.from.y += dy; b.to.y += dy; if (b.who?.ride) b.who.y += dy; } }
-    let stay = false; if (dock0) { Fk.dock = null; F.lots(w); const d = F.findDock(w);   if (d) Fk.dock = d; else { Fk.dock = dock0; stay = true; } } F.lots(w);
-    const P = pick(w, old, N.trees, N.rocks), spec = R.wideOf({ d: w.day, trees: P.trees, rocks: P.rocks.map(([x, y], i) => [x, y, i % 2 ? 0 : 1]), ...(stay ? { dock: "old" } : {}) });
+    R.widen(spec0 ? { ...spec0, s: n } : { d: w.day, trees: [], rocks: [] }); w.widenedY = R.PIER.y1; ferry(w, R.PIER.y1 - y1);
+      const same = !!dock0 && n > 1 && (() => { const cx = Math.floor(dock0.x / T), cy = Math.floor(dock0.y / T); for (let y = cy - 4; y <= cy + 6; y++) for (let x = cx - 6; x <= cx + 6; x++) if (x >= 0 && y >= 0 && x < COLS && y < ROWS && R.cell(x, y) !== old[y * COLS + x]) return false; return true; })();
+    let stay = false; if (dock0 && !same) { Fk.dock = null; F.lots(w); const d = F.findDock(w);   if (d) Fk.dock = d; else { Fk.dock = dock0; stay = true; } } F.lots(w);
+    let spec; if (spec0) { const { dock, ...rest } = spec0; spec = R.wideOf({ ...rest, s: n, ...(stay || (same && dock === "old") ? { dock: "old" } : {}) }); }   else { const P = pick(w, old, N.trees, N.rocks); spec = R.wideOf({ d: w.day, trees: P.trees, rocks: P.rocks.map(([x, y], i) => [x, y, i % 2 ? 0 : 1]), ...(stay ? { dock: "old" } : {}) }); }
     R.widen(spec); w.rest.wide = spec; while (w.trees.length < R.TREES.length) w.trees.push({ n: R.TREES[w.trees.length].kind ? 3 : 0, day: 0, shake: 0 });
-    R.setTrees(w.rest.moved); F.lots(w); BK().fund(w, "isle", N.cost, borrow); w.rev = (w.rev || 0) + 1; w.ev.push({ k: "wide", cost: N.cost, ...(borrow ? { loan: true } : {}), trees: spec.trees.length, rocks: spec.rocks.length, dock: stay ? "old" : dock0 ? "moved" : "" }); return "";
+    R.setTrees(w.rest.moved); F.lots(w); pay(w, cost, borrow); w.rev = (w.rev || 0) + 1; w.ev.push({ k: "wide", cost, ...(n > 1 ? { n } : {}), ...(borrow ? { loan: true } : {}), trees: n > 1 ? 0 : spec.trees.length, rocks: n > 1 ? 0 : spec.rocks.length, dock: stay ? "old" : dock0 && !same ? "moved" : "" }); return "";
   }
-  function undo(w) { const m = w.widened; if (!m || !w.rest.wide) return false; delete w.rest.wide; R.widen(null); { const back = m.y1 - w.widenedY; for (const b of w.boats || []) { b.y += back; b.from.y += back; b.to.y += back; if (b.who?.ride) b.who.y += back; } } w.trees.length = m.trees; w.rest.folk.dock = m.dock0; R.setTrees(w.rest.moved); F.lots(w); BK().unfund(w, "isle", N.cost, m.borrow); w.rev = (w.rev || 0) + 1; w.widened = null; return true; }
+  function undo(w) { const m = w.widened; if (!m || !w.rest.wide) return false; if (m.spec0) w.rest.wide = m.spec0; else delete w.rest.wide; R.widen(m.spec0); ferry(w, m.y1 - w.widenedY); w.trees.length = m.trees; w.rest.folk.dock = m.dock0; R.setTrees(w.rest.moved); F.lots(w); refund(w, m.cost, m.borrow); w.rev = (w.rev || 0) + 1; w.widened = null; return true; }
   const inland = (w, old) => w.items.filter((i) => old[i.y * COLS + i.x] === R.SAND && R.cell(i.x, i.y) === R.GRASS).length;
-  const X = { N, is, cant, grow, undo, pick, inland }; root.IslandWide = X; if (node) module.exports = X;
+  const X = { N, is, at, next, owed, cant, grow, undo, pick, inland }; root.IslandWide = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -2310,13 +2443,13 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const COLORS = ["노랑", "남색", "라일락", "산호", "민트", "하늘", "분홍"], DOORS = ["남색", "산호", "민트", "하늘", "분홍", "노랑", "라일락"];
   const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : null), int = (v, d = 0) => (Number.isFinite(+v) ? Math.floor(+v) : d), list = (w) => (obj(w.rest?.crew) && Array.isArray(w.rest.crew.list) ? w.rest.crew.list : []);
   const WHY = { me: "내 집이랑 가까운 자리가 좋대요", alone: "조용히 떨어진 자리가 좋대요", sea: "물가가 가까운 자리가 좋대요", edge: "탁 트인 섬 끝이 좋대요", work: "가게랑 가까운 자리가 좋대요", tree: "과일나무 옆이 좋대요", town: "마을 한가운데가 좋대요", near: "이웃 곁이 좋대요" };
-  function clean(h) { if (!obj(h) || !Number.isFinite(h.cx) || !Number.isFinite(h.cy)) return null; const cx = int(h.cx), cy = int(h.cy), { s: s0, ...rest } = h, s = int(s0) >= 1 && int(s0) <= 3 ? int(s0) : 0; if (cx < 0 || cy < 0 || cx + wide(s) > COLS || cy + 3 > ROWS) return null; return { ...rest, ...(s ? { s } : {}), cx, cy, roof: COLORS.includes(h.roof) ? h.roof : COLORS[0], door: COLORS.includes(h.door) ? h.door : DOORS[0], d: Math.max(0, int(h.d)), ...(WHY[h.why] ? {} : { why: "" }) }; }
+  function clean(h, [C, D] = [COLS, ROWS]  ) { if (!obj(h) || !Number.isFinite(h.cx) || !Number.isFinite(h.cy)) return null; const cx = int(h.cx), cy = int(h.cy), { s: s0, ...rest } = h, s = int(s0) >= 1 && int(s0) <= 3 ? int(s0) : 0; if (cx < 0 || cy < 0 || cx + wide(s) > C || cy + 3 > D) return null; return { ...rest, ...(s ? { s } : {}), cx, cy, roof: COLORS.includes(h.roof) ? h.roof : COLORS[0], door: COLORS.includes(h.door) ? h.door : DOORS[0], d: Math.max(0, int(h.d)), ...(WHY[h.why] ? {} : { why: "" }) }; }
   const rec = (w, cid) => list(w).find((s) => obj(s) && s.cid === cid) || null, home = (w, cid) => obj(rec(w, cid)?.home);
   const done = (w, cid) => { const h = home(w, cid); return !!h && (h.d < w.day || (R.real(w) && CK()?.homeLeft(w, cid) === 0)); };
   const when = (w, cid = "") => { const q = R.real(w) ? CK()?.homeLeft(w, cid) : null; return typeof q === "number" ? `${Math.max(1, Math.ceil(q / 60000))}분쯤 뒤에` : "내일 아침에"; };
   const any = (w) => list(w).some((s) => obj(s?.home));
   const lot = (cid, d, s = d.s) => { if (s) { const x = d.cx * T + 24, y = d.cy * T + 30; return { k: "nest", small: true, id: "n:" + cid, cid, x, y, box: { x: x - 20, y: y - 20, w: 40, h: 21 }, pad: { x: d.cx * T, y: d.cy * T, w: 48, h: 48 }, door: { x, y: y + 9 } }; } const x = d.cx * T + 32, y = d.cy * T + 30; return { k: "nest", id: "n:" + cid, cid, x, y, box: { x: x - 26, y: y - 24, w: 52, h: 25 }, pad: { x: d.cx * T, y: d.cy * T, w: 64, h: 48 }, door: { x: x + 2, y: y + 7 } }; };
-  function lots(w) { const out = []; for (const s of list(w)) { if (!obj(s) || !s.home) continue; const h = clean(s.home); const l = h && lot(s.cid, h); if (!l || out.some((o) => hit(o.box, l.box))) { delete s.home; continue; } s.home = h; out.push(l); } return out; }
+  function lots(w) { const out = [], size = R.LANDS[w.rest.wide?.s]?.view || [48, 40]; for (const s of list(w)) { if (!obj(s) || !s.home) continue; const h = clean(s.home, size); const l = h && lot(s.cid, h); if (!l || out.some((o) => hit(o.box, l.box))) { delete s.home; continue; } s.home = h; out.push(l); } return out; }
   const cidOf = (k) => String(k).slice(2).replace(/\/s$/, ""), tiny = (k) => String(k).endsWith("/s"), key = (w, cid) => "n:" + cid + (home(w, cid)?.s ? "/s" : ""), shape = (cid) => 1 + (hash(cid) % 3);
   const kind = (k, cid = cidOf(k), sm = tiny(k)) => ({ lot: (d) => lot(cid, d, sm ? 1 : 0), w: wide(sm), hid: "집 앞이 가려져요", get: (w) => home(w, cid), set: (w, d) => { const s = rec(w, cid); if (!s) return; if (!d) delete s.home; else { const { s: old, ...h } = obj(s.home) || fresh(w, s); s.home = { ...h, ...(sm ? { s: old || shape(cid) } : {}), cx: d.cx, cy: d.cy }; } } });
   function fresh(w, s) { const L = list(w).filter((x) => x !== s && obj(x.home)).map((x) => x.home), n = (k, v) => L.filter((h) => h[k] === v).length, best = (A, k, no) => A.filter((c) => c !== no).sort((a, b) => n(k, a) - n(k, b))[0], roof = best(COLORS, "roof"); return { roof, door: best(DOORS, "door", roof), d: w.day }; }
@@ -2490,7 +2623,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const calm = (w) => { for (const p of [w.me, w.pal]) if (p) { p.sit = null; p.moving = false; } if (w.pal) Object.assign(w.pal, { task: null, path: [], rod: null, idle: 1.5 }); w.me.sp = 0; w.fish = null; };
   function go(w, { cards = [], rnd = Math.random } = {}) {
     if (cant(w)) return null; calm(w); const home = JSON.parse(JSON.stringify(R.toSave(w))), c = F.fly(w, { cards, rnd }); if (!c) return null; const seed = 1 + Math.floor(rnd() * 2147483000), map = chart(seed); w.trip = { seed, id: c.id, first: c.first, met: false, name: map.name, home }; R.use(map);
-    w.items = []; w.ground = new Map(); w.drops = []; w.flowers = []; w.lots = []; w.berth = { x: R.PIER.x - 44, y: R.PIER.y1 - 8 }; w.trees = R.TREES.map((t) => ({ n: t.kind ? 3 : 0, day: w.day, shake: 0 })); R.rebuild(w);
+    w.items = []; w.ground = new Map(); w.drops = []; w.flowers = []; w.lots = []; w.marks = []; w.berth = { x: R.PIER.x - 44, y: R.PIER.y1 - 8 }; w.trees = R.TREES.map((t) => ({ n: t.kind ? 3 : 0, day: w.day, shake: 0 })); R.rebuild(w);
     const r = rng(seed + 7); for (let i = 0; i < 200 && w.flowers.length < 5; i++) { const cx = Math.floor(r() * R.VIEW.cols), cy = Math.floor(r() * R.VIEW.rows); if (Math.abs(cx * T + 8 - R.ISLE.x) > 24 && R.canPlant(w, cx, cy, true)) w.flowers.push({ x: cx, y: cy, k: w.flowers.length % 3 === 2 ? FLOWERS[Math.floor(r() * FLOWERS.length)] : map.flower, s: 2, wet: false, by: "wild" }); }
     Object.assign(w.me, { x: R.START.x, y: R.START.y, dir: "b" }); if (w.pal) Object.assign(w.pal, stand(w, R.START.x + 24, R.START.y + 4), { dir: "b" });
       const can = F.reach(w), L = [...can].map((k) => [k % COLS, Math.floor(k / COLS)]).filter(([x, y]) => R.cell(x, y) === R.GRASS && !R.flowerAt(w, x, y)).map(([x, y]) => ({ x: x * T + 8, y: y * T + 12 })).filter((p) => Math.hypot(p.x - w.me.x, p.y - w.me.y) > 70 && !R.TREES.some((t) => Math.abs(t.x - p.x) < 24 && p.y < t.y && p.y > t.y - 46)), at = L[Math.floor(r() * L.length)] || stand(w, R.ISLE.x, R.ISLE.y);
@@ -2549,7 +2682,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   }
   const hid = (w, o) => [...(w.in.den?.solid || []), ...w.items.filter((i) => !R.ITEMS[i.k]?.flat).map((i) => ({ x: i.x * T, y: i.y * T, w: (R.ITEMS[i.k]?.w || 1) * T, h: T }))].some((s) => o.x > s.x - 10 && o.x < s.x + s.w + 10 && s.y + s.h > o.y && s.y - o.y < 22);
   const row = (w) => { const L = [w.me, w.pal?.on ? w.pal : null].filter(Boolean); w.in.mates.forEach((q, i) => { const A = [[-30, 20], [34, 20], [-34, 40], [36, 40], [4, 48], [-30, 6], [40, 6]], up = w.in && low(w, w.me) ? -1 : 1  , at = [...(i ? [A[1], A[0]] : [A[0], A[1]]), ...A.slice(2)].map(([x, y]) => ({ x: w.me.x + x, y: w.me.y + y * up })), free = (o) => !R.blocked(o.x, o.y, w) && L.every((p) => Math.hypot(p.x - o.x, p.y - o.y) > 22), s = at.find((o) => free(o) && !hid(w, o)) || at.find(free) || stand(w, at[0]); Object.assign(q, s, { dir: "f", task: null, path: [], rod: null, show: null, sit: null, meet: null, homing: false, moving: false, idle: 0.8 + i }); L.push(q); }); };
-  function load(w, at) { const h = w.rest.home, r = w.in.den || h.rooms[at]; w.in.at = at; R.use(mapOf(h, at)); w.items = r.items.map((i) => ({ ...i, x: i.x + AT.x, y: i.y + AT.y })); w.ground = new Map(); w.drops = []; w.flowers = []; w.trees = []; w.lots = []; w.folks = []; w.bugs = []; w.at = w.under = null; R.rebuild(w); }
+  function load(w, at) { const h = w.rest.home, r = w.in.den || h.rooms[at]; w.in.at = at; R.use(mapOf(h, at)); w.items = r.items.map((i) => ({ ...i, x: i.x + AT.x, y: i.y + AT.y })); w.ground = new Map(); w.drops = []; w.flowers = []; w.trees = []; w.lots = []; w.marks = []; w.folks = []; w.bugs = []; w.at = w.under = null; R.rebuild(w); }
   const front = (i) => { const d = R.doorOf(R.HOUSES[i]); return { x: d.x, y: d.y + 5 }; };
   const cant = (w) => (w.in ? "벌써 집 안이에요" : w.trip ? "우리 섬에 돌아가서 들어가요" : w.lift ? "들고 있는 거 내려놓고 들어가요" : w.fish || w.show || w.tool ? "하던 일을 마치고 들어가요" : "");
   function enter(w) {
@@ -2596,8 +2729,10 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   function dyeHang(w, x, c) { const q = hangAt(w, x); if (!q || guest(w)) return false; q.c = color(q.k, c); return touch(w, { k: "put", it: q.k, wall: true }); }
   function plan(w) { const h = w.rest.home?.rooms ? w.rest.home : open(w); return { size: N.size[h.n], sides: h.sides, main: h.n < N.size.length - 1 ? { cost: N.cost[h.n + 1], to: N.size[h.n + 1] } : null, side: h.sides < 2 ? { cost: N.side, name: NAME[SIDES[h.sides]] } : null, wait: h.grew === w.day && !root.IslandClock?.isFirst(w)   }; }
   const BK = () => (node ? require("./bank.js") : root.IslandBank), cantGrow = (w, what, borrow = false  ) => { if (what !== "main" && what !== "side") return "그런 것은 없어요"; if (guest(w)) return "내 집에 돌아가서 넓혀요"; const p = plan(w), q = p[what]; return !q ? "다 넓혔어요" : p.wait ? "내일 아침부터 더 넓힐 수 있어요" : w.lift ? "들고 있는 거 내려놓고 넓혀요" : borrow ? BK().cantLoan(w, "home") : (w.rest.purse?.c || 0) < q.cost ? "조가비가 모자라요" : ""; };
-  function grow(w, what, borrow = false) { const no = cantGrow(w, what, borrow); if (no) return no; const h = w.rest.home, cost = plan(w)[what].cost; if (w.in) keep(w); BK().fund(w, "home", cost, borrow); h.grew = w.day; if (what === "main") h.n++; else { h.sides++; h.rooms[SIDES[h.sides - 1]] = blank(SIDES[h.sides - 1]); } if (w.in) { const who = [w.me, w.pal, ...(w.in.mates || [])], sat = who.map((p) => p?.sit && [w.items.indexOf(p.sit.it), p.sit]); load(w, w.in.at); who.forEach((p, i) => { if (sat[i] && w.items[sat[i][0]]) p.sit = { ...sat[i][1], it: w.items[sat[i][0]] }; }); w.in.rev = (w.in.rev || 0) + 1; } w.ev.push({ k: "grown", what, n: h.n, cost, ...(borrow ? { loan: true } : {}) }); return ""; }
-  const X = { porch, BACK, coming, outside, N, AT, DOOR, SIDES, NAME, sizeOf, doors, keepClear, open, back, clean: cleanRoom, doorX, guest, keep, count, room, spot, cant, enter, drop, refit, call, visit, arrive, follow, step, pass, leave, action, atDoor, hangAt, cantHang, hang, unhang, dyeHang, paint, plan, cantGrow, grow }; root.IslandHome = X; if (node) module.exports = X;
+  let LAST = null;   const again = (w) => { if (!w.in) return; const who = [w.me, w.pal, ...(w.in.mates || [])], sat = who.map((p) => p?.sit && [w.items.indexOf(p.sit.it), p.sit]); load(w, w.in.at); who.forEach((p, i) => { if (sat[i] && w.items[sat[i][0]]) p.sit = { ...sat[i][1], it: w.items[sat[i][0]] }; }); w.in.rev = (w.in.rev || 0) + 1; };
+  function ungrow(w) { if (!LAST) return false; const { cost, borrow, home } = LAST; LAST = null; w.rest.home = JSON.parse(home); BK().unfund(w, "home", cost, borrow); again(w); w.ev = w.ev.filter((e) => e.k !== "grown"); return true; }
+  function grow(w, what, borrow = false) { const no = cantGrow(w, what, borrow); if (no) return no; const h = w.rest.home, cost = plan(w)[what].cost; if (w.in) keep(w); LAST = { cost, borrow, home: JSON.stringify(h) }; BK().fund(w, "home", cost, borrow); h.grew = w.day; if (what === "main") h.n++; else { h.sides++; h.rooms[SIDES[h.sides - 1]] = blank(SIDES[h.sides - 1]); } again(w); w.ev.push({ k: "grown", what, n: h.n, cost, ...(borrow ? { loan: true } : {}) }); return ""; }
+  const X = { porch, BACK, coming, outside, N, AT, DOOR, SIDES, NAME, sizeOf, doors, keepClear, open, back, clean: cleanRoom, doorX, guest, keep, count, room, spot, cant, enter, drop, refit, call, visit, arrive, follow, step, pass, leave, action, atDoor, hangAt, cantHang, hang, unhang, dyeHang, paint, plan, cantGrow, grow, ungrow }; root.IslandHome = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -2657,6 +2792,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
       stands: [{ do: "talk", say: "말 걸기", at: [109, 72], r: 26 }, { do: "mirror", say: "거울 보기", at: [253, 74], r: 24 }, { do: "mirror", say: "입어 보기", at: [31, 46], r: 20 }, { do: "photo", say: "결혼사진", at: [225, 12], r: 20 }, { do: "look", say: "옷 보기", at: [21, 108], r: 17, slot: 0 }, { do: "look", say: "옷 보기", at: [49, 116], r: 17, slot: 1 }, { do: "look", say: "옷 보기", at: [233, 130], r: 20, slot: 2 }, { do: "look", say: "옷 보기", at: [259, 130], r: 20, slot: 3 }, { do: "look", say: "옷 보기", at: [233, 155], r: 15, slot: 2 }, { do: "look", say: "옷 보기", at: [259, 155], r: 15, slot: 3 }, { do: "hat", say: "장식 보기", at: [20, 140], r: 13, slot: 0 }, { do: "hat", say: "장식 보기", at: [45, 140], r: 15, slot: 1 }, { do: "hat", say: "장식 보기", at: [57, 146], r: 12, slot: 1 }, { do: "hat", say: "장식 보기", at: [74, 141], r: 13, slot: 2 }, { do: "hat", say: "장식 보기", at: [90, 155], r: 14, slot: 2 }] },
     glass: { name: "온실", size: [10, 7], wall: "greenhouse-wall", floor: "greenhouse-floor", door: "하늘색", hang: [], put: [], solid: [], stand: {} },
   };
+    const host = (w) => { const m = ROOMS[here(w)]?.man; return m ? { x: AT * T + m[1] + 1, y: AT * T - WALL + m[2] + 1 } : null; };
   const is = (at) => Object.hasOwn(ROOMS, at), here = (w) => (is(w.in?.at) ? w.in.at : ""), hash = (n) => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
   const item = ([k, x, y]) => { const d = KEPT[k] || R.ITEMS[k]; return { k, x: AT + (x + d.foot[0] - 8 * (d.w || 1)) / T, y: AT + (y - WALL + d.foot[1] - 13) / T }; };
   const wide = (k) => R.WARES[k].foot[0] * 2 + 1, fits = (most) => Object.keys(R.WARES).filter((k) => { const d = R.WARES[k]; return !d.flat && !d.soak && !d.gate && wide(k) <= most && d.foot[1] <= 66; });
@@ -2675,7 +2811,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
     return best?.a || null;
   }
   function step(w) { const at = here(w); if (!at) return; const q = w.in.den; if (q.day !== w.day) { q.day = w.day; if (at === "shop") q.goods = goods(w.day); w.in.rev = (w.in.rev || 0) + 1; } if (at === "shop") { const on = S().isOpen(w); if (q.on && !on) w.ev.push({ k: "closing" }); q.on = on; } }
-  const X = { KEPT, ROOMS, WALL, is, here, item, art, wide, fits, goods, room, front, atDoor, why, action, step }; root.IslandInside = X; if (node) module.exports = X;
+  const X = { KEPT, ROOMS, WALL, is, here, host, item, art, wide, fits, goods, room, front, atDoor, why, action, step }; root.IslandInside = X; if (node) module.exports = X;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -3082,7 +3218,7 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const room = (w) => left(w) > 0 && int(book(w)?.f) < Math.ceil(cap(w) * N.part);
   function folk(w, p, dt, rnd, type) {
     if (p.bed || p.home || p.path.length || w.trip || w.in) return false; const f = F();
-    if (p.chore) { const c = p.chore, v = mid(c); p.moving = false; if (dist(v, p) > 30) { p.chore = null; return false; } p.dir = Math.abs(v.x - p.x) > Math.abs(v.y - p.y) ? (v.x < p.x ? "l" : "r") : v.y < p.y ? "b" : "f"; c.t = (c.t || 0) + dt; if (c.look) { if (c.t < 2.6) return true; p.mood = { k: "sparkle", t: 0 }; } else { if (c.t < 0.5) return true; if (!c.wet) { c.wet = true; if (room(w) && f.water(w, c.x, c.y, p.id)) count(w, p.id, true); } if (c.t < 1.4) return true; p.mood = { k: "music", t: 0 }; } p.chore = null; p.idle = 2 + rnd() * 3; return true; }
+    if (p.chore) { const c = p.chore, v = mid(c); p.moving = false; if (dist(v, p) > 30) { p.chore = null; return false; } p.dir = Math.abs(v.x - p.x) > Math.abs(v.y - p.y) ? (v.x < p.x ? "l" : "r") : v.y < p.y ? "b" : "f"; c.t = (c.t || 0) + dt; if (c.look) { if (c.t < 2.6) return true; p.mood = { k: root.IslandMull?.soft(w, p, "sparkle") || "sparkle", t: 0 }; } else { if (c.t < 0.5) return true; if (!c.wet) { c.wet = true; if (room(w) && f.water(w, c.x, c.y, p.id)) count(w, p.id, true); } if (c.t < 1.4) return true; p.mood = { k: root.IslandMull?.soft(w, p, "music") || "music", t: 0 }; } p.chore = null; p.idle = 2 + rnd() * 3; return true; }
     if (p.idle > dt || !f.open(w)?.plots.length) return false;   const near = (q) => dist(mid(q), p) < N.see && !taken(w, p, q), D = room(w) && used(w, p.id) < N.folk ? f.thirsty(w).filter((q) => near(q) && dist(mid(q), w.me) > N.mine) : [], S = f.open(w).plots.filter((q) => f.ripe(q) && near(q)); if (!D.length && !S.length) return false;
     const r = rnd(), go = (L, look) => { const q = L[Math.floor(rnd() * L.length)], c = mid(q); for (let k = 0; k < 8; k++) { const a = rnd() * 6.283, to = { x: c.x + Math.cos(a) * 15, y: c.y + Math.sin(a) * 13 }; if (R.blocked(to.x, to.y, w) || dist(to, w.me) < 24) continue; const way = P()?.route(w, p, to); if (way) { p.path = way; p.idle = 0; p.lost = 0; p.chore = { x: q.x, y: q.y, look }; return true; } } return false; };
     if (D.length && r < (CHANCE[type] || 0.04)) return go(D, false); return S.length && r > 1 - N.look ? go(S, true) : false;
@@ -4234,17 +4370,17 @@ window.IslandFurniArt = {"from":"e5bad2398","png":["bakery-case","bakery-counter
   const shown = (w) => (!w.in && now(w) && X.fade > 0.3 ? { two: "쌍무지개", moon: "달무지개" }[kind(w)] || "무지개" : "");
   const FACE = ["sparkle", "surprise", "heart", "music"];
   const start = (w, p, rnd) => { const two = kind(w) === "two"; p.bow = { t: pick(two ? N.gaze : N.look, rnd), on: true, up: 0, two }; if (two) p.mood = { k: "surprise", t: 0 }; };
-  const gaze = (p, q, dt, rnd) => { p.path = []; p.moving = false; q.up += dt; q.hop = q.two && q.up < 0.9 ? Math.round(Math.abs(Math.sin((q.up / 0.45) * Math.PI)) * 5) : 0; if (q.t > 1.6) p.dir = "b"; else { p.dir = "f"; if (!q.say) { q.say = true; p.mood = { k: q.two ? (rnd() < 0.5 ? "sparkle" : "heart") : FACE[Math.floor(rnd() * FACE.length)], t: 0 }; } } };
+  const gaze = (w, p, q, dt, rnd) => { p.path = []; p.moving = false; q.up += dt; q.hop = q.two && q.up < 0.9 ? Math.round(Math.abs(Math.sin((q.up / 0.45) * Math.PI)) * 5) : 0; if (q.t > 1.6) p.dir = "b"; else { p.dir = "f"; if (!q.say) { q.say = true; const k = q.two ? (rnd() < 0.5 ? "sparkle" : "heart") : FACE[Math.floor(rnd() * FACE.length)]; p.mood = { k: root.IslandMull?.soft(w, p, k) || k, t: 0 }; } } };
   function folk(w, p, dt, rnd) {
     if (!now(w)) { if (p.bow) p.bow = null; return false; } if (p.bed || p.home || p.chore || (p.guest && p.path.length)) return false; const q = (p.bow ||= { t: 1 + rnd() * 6, on: false });
-    if ((q.t -= dt) > 0) { if (!q.on) return false; gaze(p, q, dt, rnd); return true; }
+    if ((q.t -= dt) > 0) { if (!q.on) return false; gaze(w, p, q, dt, rnd); return true; }
     if (q.on) { p.bow = { t: pick(N.again, rnd), on: false }; p.idle = 0.5; return false; } p.path = []; p.moving = false; start(w, p, rnd); return true;
   }
   function step(w, dt, rnd = Math.random) {
     const on = now(w) && !w.in; for (const p of [w.pal?.on ? w.pal : null, ...(w.crew || [])]) {
       if (!p || p.off || p.ride) continue; if (!on) { p.bow = null; continue; } const busy = p.sit || p.rod || p.come || p.eat || p.gag || p.task?.told || p.task?.tool || (p.task && !["follow", "walk", "wander", "look"].includes(p.task.k)), q = (p.bow ||= { t: 0.8 + rnd() * 3, on: false }); if (busy) { if (q.on) p.bow = { t: 4, on: false }; continue; }
       if ((q.t -= dt) <= 0) { if (q.on) p.bow = { t: pick(N.again, rnd), on: false }; else { start(w, p, rnd); p.path = []; p.task = null; p.idle = p.bow.t + 0.5; } continue; }
-      if (!q.on) continue; p.idle = Math.max(p.idle || 0, q.t + 0.3); gaze(p, q, dt, rnd);
+      if (!q.on) continue; p.idle = Math.max(p.idle || 0, q.t + 0.3); gaze(w, p, q, dt, rnd);
     }
   }
   const X = { N, plan, up, level, now, kind, shown, folk, step, fade: 1 }; root.IslandRainbow = X; if (node) module.exports = X;
@@ -5005,6 +5141,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const pay = (w, what, whose, who, n) => { const o = loan(w, what, whose); o.left -= n; o.by[who] = int(o.by[who]) + n; const left = o.left, done = left <= 0; if (done) set(w, what, whose, null); return { left, done }; };
   let wed = null, ring = null; const onWed = (fn) => { wed = fn; }, onRing = (fn) => { ring = fn; }, mates = (w, who) => (wed?.(w, who) || []).filter((k) => k !== who), minded = (w, p) => !!ring?.(w, p) || !!root.IslandWed?.aims?.(w, p)  , pays = (w, who, whose) => who === whose || mates(w, who).includes(whose);
   const mine = (w) => int(book(w)?.me), purse = (w) => int(w.rest.purse?.c), SAVE = "저장하지 못했어요. 조가비는 그대로예요", MANY = "그만큼은 없어요", self = (w, fn) => (X().commit(w, w.real || w.pal, fn, true) ? SAVE : "");
+    const room = (w) => Math.max(0, TOP - mine(w));
   const put = (w, n) => (!whole(n) ? "얼마인지 골라요" : n > purse(w) ? MANY : mine(w) + n > TOP ? "통장이 꽉 찼어요" : self(w, () => { w.rest.purse.c -= n; make(w).me = mine(w) + n; w.ev.push({ k: "bank", act: "put" }); }));
   const take = (w, n) => (!whole(n) ? "얼마인지 골라요" : n > mine(w) ? MANY : purse(w) + n > TOP ? "지갑이 꽉 차서 더 못 찾아요" : self(w, () => { w.rest.purse.c += n; make(w).me = mine(w) - n; w.ev.push({ k: "bank", act: "take" }); }));
   function repay(w, what, n, whose = "me") { const o = loan(w, what, whose); if (!o) return "갚을 것이 없어요"; if (what === "home" && !pays(w, "me", whose)) return "저마다 제 집 대출을 갚아요"; if (!whole(n)) return "얼마인지 골라요"; const m = Math.min(n, o.left); return m > purse(w) ? MANY : self(w, () => { w.rest.purse.c -= m; const r = pay(w, what, whose, "me", m); if (r.done && whose !== "me") calm(w, whose); w.ev.push({ k: "repaid", who: "me", what, ...(what === "home" && whose !== "me" ? { whose, done: r.done } : { n: m, ...r }) }); }); }
@@ -5048,7 +5185,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     if (p.bed || p.home || p.path.length || p.chore || w.trip || w.in) return false; const l = lot(w); if (p.atm) { if (!l || Math.hypot(l.x - p.x, l.y + 14 - p.y) > 30) { p.atm = null; return false; } p.moving = false; p.dir = "b"; if ((p.atm.t += dt) < N.stay) return true; p.atm = null; p.idle = 2 + rnd() * 3; return true; }
     if (!l || p.guest || p.idle > dt || Math.hypot(l.x - p.x, l.y - p.y) > N.see || rnd() >= N.folk) return false; if ([w.me, w.pal, ...(w.crew || []), ...(w.folks || [])].some((o) => o && o !== p && (o.atm || Math.hypot(l.x - o.x, l.y + 14 - o.y) < 30))) return false; const s = front(w, p); if (!s) return false; Object.assign(p, { path: s.way, idle: 0, lost: 0, atm: { t: 0 } }); return true;
   }
-  const Z = { HOUSE, priceOf, onHouse, onWed, onRing, mates, house, want, order, build, grow, N, WHAT, open, spot, setSpot, morning, ask, tell, lot, loan, loans, cantLoan, fund, unfund, mine, put, take, repay, help, acct, saved, forRing, kept, share, every, plan, due, visit, draw, front, near, folk }; root.IslandBank = Z; if (node) module.exports = Z;
+  const Z = { HOUSE, priceOf, onHouse, onWed, onRing, mates, house, want, order, build, grow, N, WHAT, open, spot, setSpot, morning, ask, tell, lot, loan, loans, cantLoan, fund, unfund, room, mine, put, take, repay, help, acct, saved, forRing, kept, share, every, plan, due, visit, draw, front, near, folk }; root.IslandBank = Z; if (node) module.exports = Z;
 })(typeof window === "object" ? window : globalThis);
 
 }).call(window);
@@ -5605,6 +5742,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
       const who = own(cid), p = T.man(w, who); if (!p) return base(max); const nm = String(p.name || "상대").slice(0, 20), you = String(name || "나").slice(0, 20), room = Math.floor(max * 0.4), L = []; let n = 0;
       for (const s of [thin?.cid === p.cid && !text ? thin.t : "", TT.line(w, who, you, nm, text), PT.line(w, who, you, nm), D.wearLine(w, p, you, nm), D.todoLine(w, who, you, nm), alone ? D.hushLine(w, who, you, nm) : ""]) if (s && n + s.length + 1 <= room) { L.push(s); n += s.length + 1; } return [base(max - n), ...L].filter(Boolean).join(" ");
     }
+    function facts(cid, text, name) { const who = own(cid), p = T.man(w, who); if (!p || !text) return ""; const nm = String(p.name || "상대").slice(0, 20), you = String(name || "나").slice(0, 20), t = TT.line(w, who, you, nm, text); return t ? [t, PT.line(w, who, you, nm)].filter(Boolean).join(" ") : ""; }
     function heard(m, toast) { const r = TT.heard(w, { ...m, c: own(m?.c) }); if (!r) return; if (r.why) { if (TT.WHY[r.why]) toast(TT.WHY[r.why], 2.8); } else save(); }
     function beg(cid, it, toast, plain) {
       if (begging) return true; let on = false; try { on = !!host.plan?.on?.(); } catch {   } const q = on && host.askBuy ? TT.ask(w, own(cid), it) : null; if (!q) return false; begging = true; thin = q.note ? { cid: q.cid, t: q.note } : null;
@@ -5616,7 +5754,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
       }); return true;
     }
     function about() { let on = false; try { on = host.autoOn ? host.autoOn() !== false : live(); } catch { on = true; } return `성격대로 알아서 놀아요. ${on ? "모델은 내가 말을 걸 때와 「대화」의 「설정」에서 켠 일에만 불러요." : "섬에서 노는 동안에는 모델을 부르지 않아요."}`; }
-    return { about, step, waiting, purse, note, can, scene, heard, beg, get busy() { return busy; } };
+    return { about, step, waiting, purse, note, can, scene, facts, heard, beg, get busy() { return busy; } };
   }
   root.IslandDayPlanUI = { make };
 })(window);
@@ -5741,6 +5879,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const CK = () => (node ? require("./cook.js") : root.IslandCook), BG = () => (node ? require("./bugs.js") : root.IslandBugs), nm = (k) => R.FISH[k]?.name || BG().BUGS[k]?.name || R.FRUITS[k] || CK()?.DISH[k]?.name || (/^f_/.test(k) ? R.FLOWERS[k.slice(2)] : /^s_/.test(k) ? (R.FLOWERS[k.slice(2)] || "") + " 씨앗" : R.ITEMS[k]?.name || R.FITS[k]?.name || (/^t_/.test(k) ? (R.FRUITS[k.slice(2)] ? R.FRUITS[k.slice(2)] + " 나무" : "꽃나무") : "")) || "무언가", of = (L, one, unit) => (L.length === 1 ? eul(nm(L[0])) : new Set(L).size === 1 ? `${nm(L[0])} ${eul(L.length + unit)}` : `${one} ${eul(L.length + unit)}`);
   const HP = () => (node ? require("./help.js") : root.IslandHelp), ON = () => (node ? require("./onion.js") : root.IslandOnion);
   const TEXT = {
+    mulled: (d) => (d.x ? `이사를 고민하던 ${eul(d.name)} 붙잡았어` : `이사 가고 싶어 하는 ${eul(d.name)} 보내 주기로 했어`),
     promised: (d) => `조가비를 벌어서 ${eul(d.name)} 사 주기로 약속했어`,
     treated: (d) => `상점에서 ${eul(d.name)} 사 줬어`, shells: (d) => `조가비 ${d.n.toLocaleString("ko-KR")}개를 줬어`, unwrapped: (d) => `선물로 받은 ${eul(d.name)} 풀었어`, palwear: (d) => `제 돈으로 ${eul(d.name)} 샀어`, palsold: (d) => `모은 것 ${d.n}개를 상점에 팔았어`,
     palbuy: (d) => `번 조가비로 집에 ${eul(d.L.length > 1 ? `가구 ${d.L.length}개` : nm(d.L[0]))} 새로 들였어`,
@@ -5755,7 +5894,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   };
   const CALL = new Set(["fish", "bug", "sit", "lie", "gift", "emote", "moved", "put", "movein", "made", "star", "learn", "idea", "replant", "onsell", "onnews", "onrot", "prank", "back", "sulk", "ate", "fed", "cooked", "present"]);
   function add(w, who, k, it, x = {}) {
-    const C = box(w), o = C.did.at(-1), join = o && o.who === who && o.k === k && !o.took && !o.cut && C.t - o.t < N.join && !["sit", "lie", "up", "meet", "movein", "onnews", "onrot", "isle", "treated", "shells", "unwrapped", "palwear"].includes(k), d = join ? o : { id: `${C.tag}-${++C.no}`, who, k, L: [], n: 0, cm: 0 };
+    const C = box(w), o = C.did.at(-1), join = o && o.who === who && o.k === k && !o.took && !o.cut && C.t - o.t < N.join && !["sit", "lie", "up", "meet", "movein", "onnews", "onrot", "isle", "treated", "shells", "unwrapped", "palwear", "mulled"].includes(k), d = join ? o : { id: `${C.tag}-${++C.no}`, who, k, L: [], n: 0, cm: 0 };
     if (!join) { C.did.push(d); if (C.did.length > N.keep) C.did.shift(); } if (k === "emote") d.L = [it]; else if (it) for (let i = 0; i < Math.min(99, x.all || 1); i++) d.L.push(it);   d.n += x.n || 1; d.cm = Math.max(d.cm, x.cm || 0); if (x.name) d.name = x.name; if (x.gain !== undefined) d.gain = (d.gain || 0) + x.gain; if (x.x) d.x = Math.max(d.x || 0, x.x); d.t = C.t; d.text = TEXT[k](d).slice(0, N.line); (C.out ||= []).includes(d) || C.out.push(d); return d;
   }
   function watch(w, e, deco = false) {
@@ -5765,6 +5904,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     else if (e.k === "put" && R.ITEMS[e.it]) { if (deco) (box(w).deco ||= []).push([e.it, e.x, e.y]); else add(w, "me", "put", e.it); } else if (e.k === "moved" && e.moved) add(w, "me", "moved", e.it); else if (e.k === "emote" && e.by === "me") add(w, "me", "emote", e.it); else if (e.k === "seek" && e.first) add(w, "me", "seek", "", { name: F(e.id) }); else if (e.k === "sent") add(w, "me", "sent", "", { name: e.name }); else if (e.k === "skip" && e.back !== undefined) add(w, "me", "back", "", { name: e.back ? (e.back === 1 ? "하루" : e.back + "일") + " 전으로" : "아침으로" }); else if (e.k === "skip") { const d = add(w, "me", "skip", "", { name: e.to === "eve" ? "저녁" : "밤" }); d.n += e.n - 1; d.text = TEXT.skip(d); } else if (e.k === "movein") add(w, "me", "movein", "", { name: F(e.id) }); else if (e.k === "ate") add(w, "me", "ate", e.it, e.both ? { name: w.pal?.name || "상대" } : {}); else if (e.k === "fed") add(w, "me", "fed", e.it, { name: w.pal?.name || "상대" }); else if (e.k === "share") add(w, "me", "share", e.it, { name: F(e.id) }); else if (e.k === "cooked") add(w, "me", "cooked", e.it, { all: e.n }); else if (e.k === "present") add(w, "me", e.to === "pal" ? "present" : "given", e.it, { name: e.to === "pal" ? w.pal?.name || "상대" : e.to === "clerk" ? "유자" : e.to === "keeper" ? "단잠" : (w.crew || []).find((q) => q.id === e.to)?.name || F(e.to), x: e.level }); else if (e.k === "prank") { if (e.by === "pal") add(w, "pal", "back", e.it); else add(w, "me", "prank", e.it, { name: e.who === "pal" ? w.pal?.name || "상대" : (w.crew || []).find((q) => q.id === e.who)?.name || F(e.who) }); } else if (e.k === "sulk") add(w, "pal", "sulk"); else if (e.k === "meet" && e.first) add(w, "me", "meet", "", { name: F(e.id) });
     else if (e.k === "learn") add(w, e.by === "pal" ? "pal" : "me", e.by === "pal" ? "idea" : "learn", e.it, e.by === "folk" ? { name: F(e.id) } : {}); else if (e.k === "made") add(w, "me", "made", e.it, { all: e.n }); else if (e.k === "hit") add(w, "me", "star"); else if (e.k === "replant" && e.moved) add(w, "me", "replant", e.it); else if (e.k === "bought") add(w, "me", "buy", e.id, { name: e.name || (node ? require("./shop.js") : root.IslandShop).nameOf(e.id) }); else if (e.k === "sold") add(w, "me", "sell", "", { n: e.n }); else if (e.k === "unsold") { const C = box(w), d = [...C.did].reverse().find((x) => x.k === "sell" && !x.took); if (d) { d.n -= e.n; d.gone = d.n <= 0; d.text = d.gone ? "" : TEXT.sell(d); (C.out ||= []).includes(d) || C.out.push(d); } }
     else if (e.k === "onion") add(w, e.who, e.act === "buy" ? "onbuy" : "onsell", "", { n: e.n, gain: e.gain, x: e.x }); else if (e.k === "grown") add(w, "me", "grow", "", { name: e.what }); else if (e.k === "isle") add(w, "me", "isle", e.name, e.pal ? { name: e.pal } : {}); else if (e.k === "flag") add(w, "me", "flag", "", { name: e.m === "own" ? "직접 그린" : root.IslandHall?.MARKS[e.m] || "" }); else if (e.k === "onionrot") add(w, e.who, "onrot", "", { n: e.n, gain: e.sum }); else if (e.k === "onionnews") add(w, "me", "onnews", "", { name: e.up ? "up" : "low" });
+    else if (e.k === "mulled") add(w, "me", "mulled", "", { name: e.name, x: e.stay ? 1 : 0 });
     else if (e.k === "promised") add(w, "pal", "promised", "", { name: e.name });
     else if (e.k === "treated" || e.k === "palwear") add(w, "pal", e.k, "", { name: e.name }); else if (e.k === "unwrapped" && e.name) add(w, "me", "unwrapped", "", { name: e.name }); else if (e.k === "shells" || e.k === "palsold") add(w, "pal", e.k, "", { n: e.n });
     else if (e.k === "palbuy") add(w, "pal", "palbuy", e.it); else if (e.k === "palgot") add(w, "pal", "fruit", e.it); else if (e.k === "pal") { if (e.act === "fish") add(w, "pal", "fish", e.it, { cm: e.cm }); else if (e.act === "miss") add(w, "pal", "lost"); else if (e.act === "plant") add(w, "pal", "plant", "f_" + e.f); else if (e.act === "water") add(w, "pal", "water"); else if (e.act === "crop") add(w, "pal", "crop", "", { n: e.n }); else if (e.act === "gift") add(w, "pal", "gift", e.it); else if (e.act === "bug") add(w, "pal", "bug", e.it); else if (e.act === "chop" || e.act === "dig") add(w, "pal", e.act, "", { n: e.n }); else if (e.act === "hi") add(w, "me", "hi"); }
@@ -6250,6 +6390,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   const TYPE = { easy: "느긋한", prank: "장난기 많은", busy: "부지런한", sweet: "다정한" }, CLOSE = ["아직 서먹함", "조금 친해짐", "친해짐", "꽤 친함", "아주 친함", "더없이 친함"];
   const KIND = {
     move: { yes: "좋아!", no: "다음에", draft: (n, many) => `${ga(n)} 우리 섬에서 살고 싶대. ${many ? "다들 " : ""}어때?`, about: (n) => `${ga(n)} 이 섬에 이사 오고 싶다고 해서 받아들일지` },
+    stay: { yes: "붙잡기", no: "보내 주기", later: "나중에", still: "천천히 정해요 · 말을 걸면 다시 얘기해요", lives: true  , draft: (n, many) => `${ga(n)} 이사 갈까 고민 중이래. ${many ? "다들 " : ""}어때?`, about: (n) => `이 섬에 사는 ${ga(n)} 다른 섬으로 이사 갈지 고민하고 있어서, 붙잡을지 보내 줄지` },
   };
   const rec = (w, id) => (w.rest.visit?.id === id && w.rest.visit.h ? w.rest.visit : w.rest.council?.id === id ? w.rest.council : null), held = (w, id) => !!rec(w, id);
   const kept = (s) => ({ ...(Number.isInteger(s?.b) && s.b > 0 ? { b: s.b } : {}), ...(Array.isArray(s?.l) && s.l.length ? { l: s.l.filter((t) => typeof t === "string").map((t) => one(t, N.deed)).filter(Boolean).slice(-N.log) } : {}) });
@@ -6266,7 +6407,7 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
   function line(w, pal, me = "") {
     const c = w.council, K = c && KIND[c.kind]; if (!K) return ""; const f = facts(w, c.id), who = [f.animal, f.type && `${f.type} 성격`].filter(Boolean).join(" · "), I = one(me, 20) || "\uc0ac\uc6a9\uc790";
     return [`지금 ${c.who.length > 1 ? "다 같이" : "둘이"} ${K.about(f.name)} 의논하는 중.`, `${f.name}: ${f.card ? "다른 데서 온 손님" : who}.`, f.line && `소개: ${f.line}${/[.!?…]$/.test(f.line) ? "" : "."}`, !f.card && f.days > 1 && `섬에 ${f.days}일째 머무는 중.`, !f.card && f.did.length && `${f.days > 1 ? "며칠 지내는 동안 한 일" : "오늘"}: ${f.did.join(", ")}.`, !f.card && `${wa(I)}는 ${CLOSE[f.lv]}. 지금 사는 이웃 ${f.homes}명.`,
-      `${eun(pal)} 제 생각을 솔직히 말함(반겨도 망설여도 반대해도 됨${c.who.length > 1 ? " · 앞사람 말에 맞장구만 치지 않음" : ""}). 정하는 것은 ${I}이니 벌써 정해진 것처럼 말하지 않음.`].filter(Boolean).join(" ");
+      c.extra, `${eun(pal)} 제 생각을 솔직히 말함(반겨도 망설여도 반대해도 됨${c.who.length > 1 ? " · 앞사람 말에 맞장구만 치지 않음" : ""}). 정하는 것은 ${I}이니 벌써 정해진 것처럼 말하지 않음.`].filter(Boolean).join(" ");
   }
   function hold(w, id, watch = false  ) { const v = w.rest.visit, now = Math.max(1, w.day); if (v?.id === id) { v.h = 1; v.b ??= now; } else { const c = w.rest.council?.id === id ? w.rest.council : null; w.rest.council = { id, b: now, ...(c ? kept(c) : {}), ...(watch || c?.w ? { w: 1 } : {}) }; } }
   function free(w, id) { if (w.rest.visit?.id === id) for (const k of ["h", "b", "l"]) delete w.rest.visit[k]; if (w.rest.council?.id === id) delete w.rest.council; }
@@ -6296,15 +6437,15 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
     function button(kind, id, o) {
       if (!KIND[kind]) return { btn: null, note: null, more: null }; const btn = B("같이 의논하기", () => { if (!A.NAMING.why()) start(kind, id, o); }), note = H("p", { className: "why" }); live = { btn, note }; look(); return { ...live, more: B("더 지켜보기", () => watch(id)) };
     }
-    function watch(id) { stop(); frame(0); hold(w, id, true); A.hush(); A.toast("며칠 지내면서 천천히 정해요 · 말을 걸면 다시 물어봐요", 3.6); A.saveNow(); }
+    function watch(id) { const K = KIND[w.council?.kind]; stop(); frame(0); A.hush(); if (K?.lives) { A.toast(K.still, 3); return; } hold(w, id, true); A.toast("며칠 지내면서 천천히 정해요 · 말을 걸면 다시 물어봐요", 3.6); A.saveNow(); }
     const look = () => { const no = A.NAMING.why(); live.btn.disabled = !!no; live.note.textContent = no; live.note.hidden = !no; };
     function start(kind, id, o) {
-      const L = whom(), K = KIND[kind], n = one(FK().info(w, id)?.name, 20) || "이웃"; A.hush(); w.council = { kind, id, t: 0, beat: 0, who: L ? L.map((p) => p.name) : [w.pal?.name || "상대"], ask: o, intro: "" }; key = ""; hold(w, id); A.saveNow();
+      const L = whom(), K = KIND[kind], n = one(FK().info(w, id)?.name, 20) || "이웃"; A.hush(); w.council = { kind, id, t: 0, beat: 0, who: L ? L.map((p) => p.name) : [w.pal?.name || "상대"], ask: o, intro: "", ...(o.extra ? { extra: one(o.extra, 80) } : {}) }; key = ""; if (!K.lives) hold(w, id); A.saveNow();
       if (FK().info(w, id)?.card) { const c = w.council; try { Promise.resolve(host.cardIntro?.(FK().info(w, id).card)).then((t) => { c.intro = one(t, N.intro); }, () => {}); } catch {   } }
       A.come(L && L.map((p) => p.cid)); frame(0); const t = K.draft(n, L?.length > 1); let did = true; try { did = !L ? host.openTalk(t) : L.length > 1 ? host.openTalk(t, "", L.map((p) => p.cid)) : host.openTalk(t, L[0].cid); } catch { did = false; } if (did === false) { stop(); frame(0); }
     }
     const stop = () => { w.council = null; };
-    function settle(yes, go = null, who = "") { const c = w.council, id = who || c?.id || ""; if (!c && !go) return; const g = w.rest.folk.guest; if (yes && g && g !== id) { A.toast(`먼저 온다고 한 ${one(FK().info(w, g)?.name, 20) || "이웃"}의 집 자리부터 골라요`, 3.4); return; } if (!who || c?.id === who) stop(); frame(0); if (id) free(w, id); react(w, yes); try { host.hush?.();   } catch {   } (go || c.ask[yes ? "yes" : "no"])(); A.saveNow(); }
+    function settle(yes, go = null, who = "") { const c = w.council, id = who || c?.id || ""; if (!c && !go) return; const g = w.rest.folk.guest; if (yes && g && g !== id && !KIND[c?.kind]?.lives) { A.toast(`먼저 온다고 한 ${one(FK().info(w, g)?.name, 20) || "이웃"}의 집 자리부터 골라요`, 3.4); return; } if (!who || c?.id === who) stop(); frame(0); if (id) free(w, id); if (yes || !KIND[c?.kind]?.lives  ) react(w, yes); try { host.hush?.();   } catch {   } (go || c.ask[yes ? "yes" : "no"])(); A.saveNow(); }
     function frame(dt) {
       keep(w); if ((noteT += dt) > 1) { noteT = 0; note(w); } if (live && !live.btn.isConnected) live = null; if (live && (askT += dt) > 0.4) { askT = 0; look(); }
       const c = w.council; if (!c) { if (key) { key = ""; el.hidden = true; el.classList.remove("small"); } return false; }
@@ -6312,209 +6453,15 @@ window.IslandParts = {"from":"01815f496","colors":{"바다":{"#9bd4c3":["#c3ddf1
       c.t = A.hold() ? 0 : c.t + dt; if (c.t > N.idle) { stop(); return frame(0); }
       const on = !away && A.bar(); if (el.hidden === on) el.hidden = !on; if (key === c.kind + c.id) return true; key = c.kind + c.id; const K = KIND[c.kind], n = facts(w, c.id).name;
       el.classList.add("small");
-      el.replaceChildren(H("div", {}, H("b", { textContent: n })), H("div", { className: "row" }, B(K.yes, () => settle(true), true), B("더 지켜보기", () => watch(c.id)), B(K.no, () => settle(false)))); return true;
+      el.replaceChildren(H("div", {}, H("b", { textContent: n })), H("div", { className: "row" }, B(K.yes, () => settle(true), true), B(K.later || "더 지켜보기", () => watch(c.id)), B(K.no, () => settle(false)))); return true;
     }
     function calm(p, c, dt) {
       const m = R.posOf(w.me); p.path = []; p.moving = false; p.idle = Math.max(p.idle || 0, 1); p.dir = Math.abs(m.x - p.x) > Math.abs(m.y - p.y) ? (m.x < p.x ? "l" : "r") : m.y < p.y ? "b" : "f"; if (p.dir === "b") p.dir = "f"; if (p === w.visitor && p.mood && (p.mood.t += dt) > 2.6) p.mood = null; if ((c.beat -= dt) <= 0) { c.beat = N.beat; c.no = (c.no || 0) + 1; p.mood = { k: c.no % 3 ? "heart" : "sweat", t: 0 }; }
     }
     return { button, frame, settle, watch, busy: () => !!w.council };
   }
-  const X = { N, KIND, TYPE, facts, line, staying, held, kept, days, note, asks, roam, fetch, hold, free, keep, react, make }; if (node) module.exports = X; root.IslandCouncil = X;
+  const X = { N, KIND, TYPE, facts, line, staying, held, kept, days, note, asks, roam, walk, fetch, hold, free, keep, react, make }; if (node) module.exports = X; root.IslandCouncil = X;
 })(typeof window === "object" ? window : globalThis);
-
-}).call(window);
-(function () {
-(function (root) {
-  "use strict";
-  const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, two = (n) => String(n).padStart(2, "0"), part = (h) => (h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤");
-  const clock = (t) => { const h = Math.floor(R.hourOf(Number(t) || 0)); return `${part(h)} ${h % 12 || 12}시`; };
-  function when(at, today = new Date()) { if (!(at > 0)) return ""; const d = new Date(at * 60000), day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), ago = Math.round((day(today) - day(d)) / 864e5), h = d.getHours(); return `${ago === 0 ? "오늘" : ago === 1 ? "어제" : `${d.getMonth() + 1}월 ${d.getDate()}일`} ${h < 12 ? "오전" : "오후"} ${h % 12 || 12}:${two(d.getMinutes())}`; }
-  const calOf = (raw) => { const c = root.IslandClock?.read(raw); return c ? `${c.date} ${c.time}` : ""; };
-  const facts = (s, today) => [["마지막으로 논 때", s.now ? "지금" : when(s.at, today)], ["섬 날짜", s.cal || (s.day > 0 ? `${Math.floor(s.day)}일째 ${clock(s.t)}` : "")], ["조가비", Number.isFinite(s.shells) ? Math.floor(s.shells).toLocaleString("ko-KR") + "개" : ""]].map(([k, v]) => [k, v || "모름"]);
-  function swapped(host, w) { const from = host.spareFrom; if (!from) return ""; delete host.spareFrom; let s = null; try { s = host.spare?.(); } catch {   } return s && s.side !== from ? `${R.today(w)}일째 섬으로 바꿨어요 · 「섬」에서 다시 바꿀 수 있어요` : ""; }
-  function box({ H, host, w, save }) {
-    let s = null; try { s = host.takeSpare ? host.spare?.() : null; } catch {   } if (!s || (s.side !== "local" && s.side !== "server")) return null; s = { ...s, ...(s.data?.day ? R.shownOf(s.data) : {}), ...(calOf(s.data) ? { cal: calOf(s.data) } : {}), shells: s.data?.rest?.purse?.c, at: s.data?.rest?.at };
-    const el = H("div", { className: "spare" }), B = (n, fn, main) => H("button", { type: "button", className: "chip btn" + (main ? " main" : ""), textContent: n, on: { click: fn } }), card = (t, x) => H("div", { className: "one" }, H("b", { textContent: t }), ...facts(x).flatMap(([k, v]) => [H("span", { textContent: k }), H("p", { textContent: v })]));
-    const pair = () => H("div", { className: "pair" }, card("지금 섬", { now: true, day: R.today(w), t: w.t, ...(R.real(w) ? { cal: calOf({ rest: w.rest }) } : {}), shells: w.rest.purse?.c || 0 }), card(s.side === "local" ? "앞에서 놀던 섬" : "따로 남은 섬", s)), top = () => H("h3", { textContent: "따로 남겨 둔 섬" });
-    const rest = () => el.replaceChildren(top(), pair(), B("남겨 둔 섬으로 바꾸기", ask));
-    let went = false; const go = () => { if (went) return; went = true; save(); host.spareFrom = s.side; host.takeSpare(); };
-    const ask = () => el.replaceChildren(top(), pair(), H("p", { textContent: "지금 섬은 지우지 않고 대신 남겨 둬요. 바꿀까요?" }), H("div", { className: "row" }, B("그만두기", rest), B("네, 바꿔 주세요", go, true)));
-    rest(); return el;
-  }
-  const X = { when, facts, swapped, box }; if (node) module.exports = X; else root.IslandSpare = X;
-})(typeof window === "object" ? window : globalThis);
-
-}).call(window);
-(function () {
-(function (root) {
-  "use strict";
-  const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, get = (f, k) => (node ? require(f) : root[k]);
-  const O = () => get("./onion.js", "IslandOnion"), F = () => get("./folk.js", "IslandFolk"), D = () => get("./lodge.js", "IslandLodge");
-  const timeOf = (h) => (h < 18 ? ((h - 6) / 12) * R.LIGHT : R.LIGHT + ((h - 18) / 12) * (R.DAY - R.LIGHT));
-  const N = { eve: 17, night: 21, days: [2, 3, 7, 30], back: [1, 3, 7] };
-  const held = (w) => { const s = w.rest.stock; return { me: s?.me?.n || 0, pal: w.pal?.on ? s?.pal?.n || 0 : 0 }; }, last = (w) => (w.rest.stock ? O().days(w) - 1 : 0);
-  const list = (w) => [{ k: "eve", n: 0, h: N.eve, name: "저녁으로" }, { k: "night", n: 0, h: N.night, name: "밤으로" }, { k: "dawn", n: 1, h: 6, name: "내일 아침으로" }, ...N.days.map((n) => ({ k: "d" + n, n, h: 6, name: `${n}일 뒤 아침으로` })), ...(last(w) > 0 && (held(w).me || held(w).pal) ? [{ k: "last", n: last(w), h: 6, name: "장날 전날로" }] : [])].map((x) => ({ ...x, off: !x.n && w.t >= timeOf(x.h) - 1, rot: !!x.n && x.n > last(w) })).concat([{ k: "b0", b: 0, name: "오늘 아침으로" }, ...N.back.map((b) => ({ k: "b" + b, b, name: `${b === 1 ? "하루" : b + "일"} 전 아침으로` }))].map((x) => ({ ...x, n: 0, h: 6, back: true, off: R.today(w) - x.b < 1 || (!x.b && w.t < 2), rot: true })));
-  const cant = (w) => (w.trip ? "우리 섬에 돌아가서 할 수 있어요" : w.in && !["me", "pal"].includes(w.in.at) ? "밖으로 나가서 할 수 있어요" : w.lift ? "들고 있는 거 내려놓고 해요" : w.fish ? "낚시를 마치고 해요" : w.show || w.tool ? "하던 일을 마치고 해요" : "");
-  const onions = (w, k) => (list(w).find((q) => q.k === k)?.rot ? held(w) : { me: 0, pal: 0 });
-  const closing = (w, k) => { const x = list(w).find((q) => q.k === k), s = w.rest.stock; return !!s && !x?.back && !x?.n && x?.h >= get("./shop.js", "IslandShop").N.close && O().next(w) === 1 && s.me.n > 0; };
-  function go(w, k) {
-    const no = cant(w), x = list(w).find((q) => q.k === k); if (no) return no; if (!x) return "언제로 갈지 골라 주세요"; if (x.off) return "벌써 지난 시간이에요";
-    if (x.back) return turnBack(w, x); const from = w.day; pass(w, x.n, true, true); w.t = timeOf(x.h); w.stall0 = undefined;
-    rouse(w); w.ev.push({ k: "skip", from, n: x.n, to: x.k }); return "";
-  }
-  function pass(w, n, jump = true, tidy = n > 1 || jump) {
-    const mark = w.ev.length, had = w.rest.stock?.pal.c; for (let i = 0; i < n; i++) R.newDay(w); if (!tidy) return; const back = w.ev.slice(mark).filter((e) => e.k === "onionrot" && e.who === "pal").reduce((a, e) => a + e.sum, 0);
-    if (jump && n && w.rest.stock) w.rest.stock.pal.c = Math.min(w.rest.stock.pal.c, had + back);
-    const L = w.ev.splice(mark), paid = L.filter((e) => e.k === "paid").reduce((a, e) => a + e.sum, 0), last = L.filter((e) => e.k === "day").at(-1); w.ev.push(...L.filter((e) => e.k !== "day" && e.k !== "paid"), ...(last ? [{ ...last, skip: true }] : []), ...(paid ? [{ k: "paid", sum: paid }] : []));
-  }
-  function turnBack(w, x) { const p = (w.rest.past ||= { n: 0, t: w.t, d: w.day, far: Math.round(w.t * 10) / 10 }), from = w.day; p.n += x.b; p.d = w.day; w.t = p.t = timeOf(x.h); w.stall0 = undefined; if (w.rest.stock) O().rewind(w); rouse(w); w.ev.push({ k: "skip", from, n: 0, back: x.b, to: x.k }); return ""; }
-  function rouse(w) {
-    for (const p of [w.me, w.pal]) if (p) { p.sit = null; p.moving = false; } w.me.sp = 0; if (w.pal) Object.assign(w.pal, { task: null, path: [], rod: null, idle: 1.5 }); for (const p of w.crew || []) root.IslandCrew.stand1(p); w.bugs = w.in ? w.bugs : [];
-    if (!w.in && w.rest.folk) { w.folks = []; F().lots(w); for (const p of w.folks) if (!p.guest && D()?.asleep(w, p.id, R.hourOf(w.t))) Object.assign(p, { home: true, stay: 0 }); }
-  }
-  const X = { N, list, cant, onions, closing, go, timeOf, pass, rouse }; root.IslandSkip = X; if (node) module.exports = X;
-})(typeof window === "object" ? window : globalThis);
-
-}).call(window);
-(function () {
-(function (root) {
-  "use strict";
-  const node = typeof module === "object" && module.exports, R = node ? require("./rules.js") : root.IslandRules, get = (f, k) => (node ? require(f) : root[k]), T = R.T, F = () => get("./folk.js", "IslandFolk"), CN = () => get("./council.js", "IslandCouncil"), P = () => get("./pal.js", "IslandPal");
-  const N = { from: 8, to: 19, wait: 12, near: 30, speed: 52, bag: 22, room: 24   };
-  const obj = (o) => o && typeof o === "object" && !Array.isArray(o), rec = (w) => w.rest.visit;
-  function open(w) { const s = obj(w.rest.visit) ? w.rest.visit : {}, id = typeof s.id === "string" && s.id.length < 80 && ["here", "stay"].includes(s.st) ? s.id : ""; w.rest.visit = { d: Math.max(0, Math.floor(Number(s.d) || 0)), id, st: id ? s.st : "", ...(R.real(w) && s.s === 1 ? { s: 1 } : {}), ...(id && s.name ? { name: R.cleanName(s.name) || "손님" } : {}), ...(id && s.h === 1 ? { h: 1, ...CN().kept(s) } : {})   }; w.visitor = null; w.visitT = 0; return w.rest.visit; }
-  const turn = (w, h) => (R.real(w) && h >= N.to ? 1 : h < N.from || h >= N.to - 1 ? -1 : 0), late = (w, v, h) => (R.real(w) && v.s ? h < N.to : h >= N.to), came = (w, v, q) => v.d === w.day && (v.s || 0) >= q;
-  const roomy = (w) => w.rest.folk.homes.length < F().MAX;
-  const both = (w) => [w.me, w.pal?.on ? w.pal : null].filter(Boolean).map((p) => R.posOf(p)), far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  function exit(w, p) { const S = { x: R.START.x, y: R.START.y }, D = { x: R.PIER.x + R.PIER.w / 2, y: R.PIER.y1 - 14 }, two = both(w), L = [D, S]; for (const r of [30, 44]) for (let i = 0; i < 12; i++) L.push({ x: S.x + Math.cos((i * Math.PI) / 6) * r, y: S.y + Math.sin((i * Math.PI) / 6) * r }); return L.find((q) => !R.blocked(q.x, q.y, w) && two.every((m) => far(m, q) >= N.room) && P().route(w, p, q)) || S; }
-  const bare = (w, x, y, hard = true) => { for (let cy = Math.floor((y - (hard ? 24 : 10)) / T); cy <= Math.floor((y + (hard ? 12 : 0)) / T); cy++) for (let cx = Math.floor((x - 9) / T); cx <= Math.floor((x + N.bag + 9) / T); cx++) if (w.at.has(R.key(cx, cy))) return false; return true; };
-  function way(w, p) {
-    const E = exit(w, p), S = 8, one = P().route(w, p, E) || [], two = both(w).filter((q) => far(E, q) >= N.room - 1).map((q) => ({ q, d: far(p, q) })); if (!one.length) return one;
-    for (const hard of [true, false]) {
-      const free = new Map(), ok = (x, y) => { const k = Math.round(x) * 4096 + Math.round(y); let v = free.get(k); if (v === undefined) { const gone = Math.hypot(x - p.x, y - p.y); free.set(k, (v = (gone < 1 || !R.blocked(x, y, w)) && (gone < 14 || bare(w, x, y, hard)) && two.every(({ q, d }) => Math.hypot(x - q.x, y - q.y) >= Math.min(N.room, d - 1 + gone * 0.4)))); } return v; };
-      const seg = (m, n) => { const d = far(m, n), k = Math.ceil(d / 4) || 1; for (let i = 1; i <= k; i++) if (!ok(m.x + ((n.x - m.x) * i) / k, m.y + ((n.y - m.y) * i) / k)) return false; return true; };
-      if (seg(p, E)) return [E]; const id = (i, j) => (j + 512) * 1024 + i + 512, from = new Map([[id(0, 0), null]]), Q = [[0, 0]]; let end = null;
-      for (let h = 0; h < Q.length && h < 9000 && !end; h++) { const [i, j] = Q[h], m = { x: p.x + i * S, y: p.y + j * S }; if (far(m, E) < 10 && seg(m, E)) { end = [i, j]; break; } for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = id(i + di, j + dj); if (from.has(k)) continue; if (!seg(m, { x: m.x + di * S, y: m.y + dj * S })) continue; from.set(k, [i, j]); Q.push([i + di, j + dj]); } }
-      if (!end) continue; const L = [E]; for (let n = end; n; n = from.get(id(...n))) L.unshift({ x: p.x + n[0] * S, y: p.y + n[1] * S });
-      const out = []; for (let i = 0; i < L.length - 1; ) { let k = L.length - 1; while (k > i + 1 && !seg(L[i], L[k])) k--; out.push(L[k]); i = k; } return out;
-    }
-    return one;
-  }
-  function spot(w, rnd = Math.random) {
-    const go = F().reach(w), clear = (x, y) => { const cx = Math.floor(x / T), cy = Math.floor((y - 2) / T); return go.has(R.key(cx, cy)) && !R.blocked(x, y, w) && bare(w, x, y) && !R.flowerAt(w, cx, cy) && !R.onPier(x, y) && !F().hidden(w, { x, y }) && !R.water(x, y); };
-    const doors = [...R.HOUSES.map(R.doorOf), ...w.lots.map((l) => l.door)], folk = [...(w.folks || [])], two = both(w), L = [];
-    for (const k of go) { const x = (k % R.COLS) * T + 8, y = Math.floor(k / R.COLS) * T + 12, d = Math.hypot(x - R.START.x, y - R.START.y); if (d < 30 || d > 190 || !clear(x, y) || !clear(x + N.bag, y) || !clear(x, y + 12) || doors.some((q) => Math.hypot(q.x - x, q.y - y) < 34 || Math.hypot(q.x - x - N.bag, q.y - y) < 26) || folk.some((q) => Math.hypot(q.x - x, q.y - y) < 26) || two.some((q) => Math.hypot(q.x - x, q.y - y) < 44 || Math.hypot(q.x - x - N.bag, q.y - y) < 36) || R.TREES.some((t) => Math.abs(t.x - x) < 26 && y < t.y + 4 && y > t.y - 46)) continue; L.push({ x, y, d }); }
-    L.sort((a, b) => a.d - b.d); return L.length ? L[Math.floor(rnd() * Math.min(L.length, 14))] : null;
-  }
-  const stand = (w, id, at) => (w.visitor = { id, x: at.x, y: at.y, dir: "f", walk: 0, moving: false, idle: 2, path: [], bag: true });
-  function gone(w) { const v = rec(w); v.id = v.st = ""; delete v.name; delete v.h; delete v.b; delete v.l; w.visitor = null; }
-  function step(w, dt, { cards = X.cards?.() || [], rnd = Math.random } = {}) {
-    const v = rec(w); if (!v || w.trip || w.in) return; const h = R.hourOf(w.t), p = w.visitor, fk = w.rest.folk;
-    if (v.st === "stay" && fk.guest !== v.id) { gone(w); return; }
-    if (v.id && fk.homes.some((q) => q.id === v.id)) { gone(w); return; }
-    if (v.h && v.id && v.d !== w.day) { v.d = w.day; delete v.s; }
-    if (v.st === "here" && !v.h   && (v.d !== w.day || !roomy(w))) { if (p) p.bye = true; else gone(w); }
-    if (!w.visitor) {
-      if (v.id) { const at = spot(w, rnd); if (at) stand(w, v.id, at); return; }
-      const q = turn(w, h); if (q < 0 || came(w, v, q) || !roomy(w) || fk.guest || (w.day < 2 && !root.IslandClock?.isFirst(w)) || (w.visitT = (w.visitT || 0) + dt) < N.wait) return;
-      const at = spot(w, rnd), c = at && F().roll(w, cards, rnd); v.d = w.day; if (q) v.s = 1; else delete v.s; if (!c) return; v.id = c.id; v.st = "here"; if (c.name) v.name = c.name; fk.recent = [...fk.recent.filter((x) => x !== c.id), c.id].slice(-10); stand(w, c.id, at); w.ev.push({ k: "visitor", id: c.id }); return;
-    }
-    if (!p.bye && !v.h && v.st === "here" && late(w, v, h)) p.bye = true;
-    if (p.bye && !p.off && CN().fetch(w, p, dt)) return;
-    if (p.bye && !p.path.length && !p.off) { p.off = true; p.path = way(w, p); p.t = 0; p.held = 0; }
-    if (p.off) { p.t += dt; const q = p.path[0]; if (!q && p.t < 1.2) { p.moving = false; return; }   if (!q || p.t > 18) { gone(w); return; } const d = Math.hypot(q.x - p.x, q.y - p.y), s = N.speed * dt, to = { x: p.x + ((q.x - p.x) / (d || 1)) * s, y: p.y + ((q.y - p.y) / (d || 1)) * s }, by = both(w).find((m) => far(to, m) < 22 && far(to, m) < far(p, m));   if (by && (p.held += dt) < 1.5) { p.moving = false; if ((p.look = (p.look || 0) - dt) <= 0) { p.look = 0.4; p.path = way(w, p); } return; } if (!by) p.held = 0; p.moving = true; if (d <= s) { p.x = q.x; p.y = q.y; p.path.shift(); } else { p.dir = Math.abs(q.x - p.x) > Math.abs(q.y - p.y) ? (q.x < p.x ? "l" : "r") : q.y < p.y ? "b" : "f"; p.x += ((q.x - p.x) / d) * s; p.y += ((q.y - p.y) / d) * s; } p.walk += s; return; }
-    if (v.h && v.st === "here" && CN().roam(w, p, dt, rnd)) return;
-    if (Math.hypot(w.me.x - p.x, w.me.y - p.y) < 60) p.dir = Math.abs(w.me.x - p.x) > Math.abs(w.me.y - p.y) ? (w.me.x < p.x ? "l" : "r") : w.me.y < p.y ? "b" : "f"; else if ((p.idle -= dt) < 0) { p.idle = 2 + rnd() * 4; p.dir = ["f", "f", "l", "r"][Math.floor(rnd() * 4)]; }
-  }
-  const near = (w) => (!w.trip && !w.in && w.visitor && !w.visitor.off && Math.hypot(w.visitor.x - w.me.x, w.visitor.y - w.me.y) < N.near ? w.visitor : null);
-  const stays = (w) => rec(w)?.st === "stay";
-  function meet(w) { const p = near(w), v = rec(w); if (!p) return false; const m = w.rest.folk.met, first = !m[p.id]; m[p.id] ||= { d: w.day, st: "missed" }; if (v.name) m[p.id].name = v.name; w.ev.push({ k: "seek", id: p.id, first }); return true; }
-  function yes(w, { full = false   } = {}) { const v = rec(w), p = w.visitor, g = w.rest.folk.guest; if (!p || p.off || !w.rest.folk.met[p.id] || (!full && !roomy(w)) || (g && g !== v.id)  ) return ""; w.rest.folk.guest = v.id; v.st = "stay"; return v.id; }
-  function no(w) { const v = rec(w), p = w.visitor; if (!p || p.off) return false; if (w.rest.folk.guest === v.id) w.rest.folk.guest = null; v.st = "here"; p.bye = true; w.ev.push({ k: "sent", id: v.id, name: F().info(w, v.id)?.name || v.name || "이웃" }); return true; }
-  const line = (w) => { const p = w.visitor; return p && !p.off && !w.in && !w.trip && w.council?.id !== p.id   && !rec(w).h   ? `집을 보러 온 이웃 ${F().info(w, p.id)?.name || rec(w).name || "손님"}: 여행 가방을 들고 섬에 와 있음.` : ""; };
-  const X = { N, open, step, spot, way, bare, near, meet, yes, no, stays, line }; root.IslandVisit = X; if (node) module.exports = X;
-})(typeof window === "object" ? window : globalThis);
-
-}).call(window);
-(function () {
-(function (root) {
-  "use strict";
-  function make(A) {
-    const { w, H, sheet, shut, toast } = A, S = root.IslandSkip, R = root.IslandRules;
-    const B = (text, fn, main) => H("button", { type: "button", className: "chip btn" + (main ? " main" : ""), textContent: text, on: { click: fn } }), small = (t) => H("p", { className: "small", textContent: t });
-    const clock = (t = w.t) => { const h = Math.floor(R.hourOf(t)); return `${h < 5 ? "새벽" : h < 11 ? "아침" : h < 17 ? "낮" : h < 20 ? "저녁" : "밤"} ${h % 12 || 12}시`; };
-    let going = false;
-    const left = () => { const s = w.rest.stock; return s && (s.me.n || (w.pal?.on && s.pal.n)) ? root.IslandOnion.days(w) : 0; };
-    function open() {
-      const no = S.cant(w); if (no) { toast(no, 2.6); return; } const L = S.list(w), n = left(), row = (T) => H("div", { className: "row two" }, ...T.map((x) => { const b = B(x.name, () => pick(x)); if (n && x.rot && !x.off) b.append(H("span", { className: "small", textContent: "양파가 상해요" })); b.disabled = x.off; b.dataset.skip = x.k; return b; }));
-      sheet("시간 건너뛰기", H("p", { textContent: `지금은 ${R.today(w)}일째 ${clock()}예요. 언제로 갈까요?` }), n ? H("p", { className: "warn", textContent: n > 1 ? `양파가 상하기까지 ${n}일 남았어요. 그 전까지는 들고 가도 괜찮아요.` : "오늘이 양파를 팔 수 있는 마지막 날이에요." }) : null, H("h3", { textContent: "오늘" }), row(L.filter((x) => !x.n && !x.back)), H("h3", { textContent: "다음 날" }), row(L.filter((x) => x.n)), H("h3", { textContent: "뒤로" }), row(L.filter((x) => x.back)), small("뒤로 가도 가진 것은 그대로예요. 과일과 재료는 가장 멀리 간 날을 지나야 다시 생겨요."));
-    }
-    function pick(x) {
-      const o = S.onions(w, x.k), pal = (w.pal?.name || "상대").slice(0, 12), last = S.closing(w, x.k), rot = o.me || o.pal; if (!rot && !last) { run(x); return; }
-      sheet(x.back ? `${x.b ? `${R.today(w) - x.b}일째` : "오늘"} 아침으로 돌아갈까요?` : x.n ? `${R.today(w) + x.n}일째 아침으로 갈까요?` : "밤으로 갈까요?",
-        rot ? H("p", { className: "warn", textContent: `${x.back ? "뒤로 가면 " : ""}가진 양파가 모두 상해요. ${[o.me && `내 양파 ${o.me}개`, o.pal && `${pal}의 양파 ${o.pal}개`].filter(Boolean).join(", ")}예요. 산 값의 4분의 1만 돌려받아요.` }) : null, last ? H("p", { className: "warn", textContent: `오늘은 양파를 팔 수 있는 마지막 날이에요. 밤이 되면 상점이 문을 닫아서 내 양파 ${w.rest.stock.me.n}개를 못 팔아요.` }) : null,
-        H("div", { className: "row two ask" }, B("그래도 갈래요", () => run(x)), B("다시 고르기", open, true)));
-    }
-    function leap(name, work, done) {
-      if (going) return; const no = S.cant(w); if (no) { toast(no, 2.6); return; } going = true; A.still(); const e = H("div", { className: "leap" }, H("b", { textContent: name })); A.app.append(e); requestAnimationFrame(() => e.classList.add("on"));
-      setTimeout(() => { const why = work(); if (why) toast(why, 2.6); A.after(); A.saveNow(); setTimeout(() => { e.classList.remove("on"); setTimeout(() => { e.remove(); going = false; if (!why && !A.opened?.()) toast(done(), 2.4);   }, 420); }, 500); }, 420);
-    }
-    const run = (x) => { if (going) return; shut(); leap(x.name.replace(/으?로$/, ""), () => S.go(w, x.k), () => `${R.today(w)}일째 ${clock()}`); };
-    return { open, leap, busy: () => going };
-  }
-  root.IslandWhen = { make };
-})(window);
-
-}).call(window);
-(function () {
-(function (root) {
-  "use strict";
-  function make(A) {
-    const { w, H, shut, toast } = A, sheet = (...a) => { A.hush(); A.sheet(...a); }  , C = root.IslandClock, R = root.IslandRules, O = root.IslandOnion, S = root.IslandSeason, K = root.IslandSkip;
-    const B = (t, fn, main) => H("button", { type: "button", className: "chip btn" + (main ? " main" : ""), textContent: t, on: { click: fn } }), small = (t) => H("p", { className: "small", textContent: t }), say = (ms) => `${C.dateSay(ms, true)}요일 ${C.timeSay(ms)}`, pal = () => (w.pal?.name || "상대").slice(0, 12);
-    const rows = (L) => H("div", { className: "lines" }, ...L.filter(Boolean).map(([a, b]) => H("p", {}, H("b", { textContent: a }), H("span", { textContent: b })))), warn = (t) => H("p", { className: "warn", textContent: t }), holds = (o) => [o.me && `내 양파 ${o.me}개`, o.pal && `${pal()}의 양파 ${o.pal}개`].filter(Boolean).join(", ");
-    function dial(ms, onChange) {
-      const v = C.parts(ms), sel = (k, name, L) => { const s = H("select", { id: "clk-" + k, "aria-label": name }); const fill = (L2) => { s.replaceChildren(...L2.map((n) => H("option", { value: String(n), textContent: k === "h" ? `${n < 12 ? "오전" : "오후"} ${n % 12 || 12}` : k === "mi" ? String(n).padStart(2, "0") : String(n) }))); s.value = String(v[k]); }; fill(L); s.fill = fill; s.addEventListener("change", () => { v[k] = +s.value; if (k === "y" || k === "mo") { const m = C.days(v.y, v.mo); v.d = Math.min(v.d, m); D.fill(seq(1, m)); } onChange?.(C.from(v)); }); return s; }, seq = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
-      const Y = sel("y", "년", seq(...C.N.year)), M = sel("mo", "월", seq(1, 12)), D = sel("d", "일", seq(1, C.days(v.y, v.mo))), h = sel("h", "시", seq(0, 23)), m = sel("mi", "분", seq(0, 59)), cell = (s, n) => H("label", {}, s, H("span", { textContent: n }));
-      return { el: H("div", { className: "dial" }, H("div", {}, cell(Y, "년"), cell(M, "월"), cell(D, "일")), H("div", {}, cell(h, "시"), cell(m, "분"))), get: () => C.from(v) };
-    }
-    const open = () => { const no = R.real(w) ? K.cant(w) : ""; if (no) { toast(no, 2.6); return; } R.real(w) ? setBox() : pickBox(); };
-    function setBox() {
-      const now = C.cal(w), left = O.days(w), s = w.rest.stock, held = s && (s.me.n || (w.pal?.on && s.pal.n)), note = H("p", { className: "small mid" }), D = dial(now, (ms) => { note.textContent = `${C.dateSay(ms, true)}요일이에요`; }); note.textContent = `${C.dateSay(now, true)}요일이에요`;
-      const q = (L) => H("div", { className: "row two" }, ...L.map((x) => { const b = B(x.name, () => ask(x.ms, x.name)), k = C.peek(w, x.ms); if (!x.off && (k.rot.me || k.rot.pal)) b.append(H("span", { className: "small", textContent: "양파가 상해요" })); b.disabled = x.off; b.dataset.skip = x.k; return b; })), Q = C.quick(w);
-      sheet("시계 맞추기", H("p", { textContent: `지금 섬은 ${say(now)}이에요. 몇 년 몇 월 며칠이든 마음대로 맞출 수 있어요.` }), held ? warn(left > 1 ? `양파는 다음 일요일 새벽 5시에 상해요. ${left}일 남았어요.` : "오늘이 양파를 팔 수 있는 마지막 날이에요.") : null, D.el, note, H("div", { className: "row" }, B("이때로 맞추기", () => ask(D.get()), true)),
-        H("h3", { textContent: "빨리 넘기기" }), q(Q.filter((x) => !x.back)), H("h3", { textContent: "뒤로" }), q(Q.filter((x) => x.back)),
-        small("맞춘 때부터 진짜와 같은 빠르기로 가요. 섬을 닫아 둬도 가고, 날은 새벽 5시에 바뀌어요."), small("뒤로 가도 가진 것은 그대로예요. 뒤로 갔다가 다시 앞으로 맞춘 날에는 과일과 재료가 새로 안 생겨요."),
-        H("h3", { textContent: "섬 시계로 돌아가기" }), small("하루가 10분쯤이고, 섬을 열어 둘 때만 시간이 가요. 가진 것과 양파는 그대로예요."), B("섬 시계로 바꾸기", askStop));
-    }
-    function ask(ms, name) {
-      const k = C.peek(w, ms), what = name || say(ms); if (!k.rot.me && !k.rot.pal) { run(ms, what); return; }
-      sheet("이때로 맞출까요?", H("p", { textContent: `${say(ms)}으로 가요.` }), warn(`${k.back ? "뒤로 가면 " : "일요일을 지나서 "}가진 양파가 모두 상해요. ${holds(k.rot)}예요. 산 값의 4분의 1만 돌려받아요.`), H("div", { className: "row two ask" }, B("그래도 맞출래요", () => run(ms, what)), B("다시 고르기", setBox, true)));
-    }
-    function run(ms, name) { shut(); const no = K.cant(w); if (no) { toast(no, 2.6); return; } A.leap(name.replace(/으?로$/, ""), () => { const why = C.set(w, ms); A.dress(); return why; }, () => `${C.dateSay(C.cal(w))}요일 ${C.timeSay(C.cal(w))}`); }
-    function pickBox() {
-      const D = dial(C.phone());
-      sheet("섬의 시계", H("p", { textContent: "지금은 섬 시계예요. 하루가 10분쯤이고, 섬을 열어 둘 때만 시간이 가요." }), H("h3", { textContent: "진짜처럼 흐르는 시계" }), H("p", { textContent: "섬의 하루가 진짜 하루만큼 길어져요. 몇 년 몇 월 며칠 몇 시인지는 내가 정하고, 계절도 그 달에 맞춰 바뀌어요." }), D.el, small("날짜와 시각은 바꾼 뒤에도 언제든 다시 맞출 수 있고, 섬 시계로 돌아올 수도 있어요."), H("div", { className: "row two ask" }, B("달라지는 것 보기", () => askStart(D.get()), true), B("지금 이대로", shut)));
-    }
-    function askStart(ms) {
-      const no = K.cant(w); if (no) { toast(no, 2.6); return; } const s = w.rest.stock, n = (s?.me.n || 0) + (w.pal?.on ? s?.pal.n || 0 : 0), k = S.ofMonth(C.parts(ms - C.N.dawn * 36e5).mo);
-      sheet("진짜처럼 흐르는 시계로 바꿀까요?", rows([["섬의 때", `${say(ms)}부터 진짜와 같은 빠르기로 가요.`], ["하루", "새벽 5시에 바뀌어요. 섬을 닫아 둬도 날이 가요."], ["계절", w.season === k ? `${S.NAME[k]} 그대로예요. 달이 바뀌면 저절로 바뀌어요.` : `${S.NAME[w.season]}에서 ${S.to(k)} 바뀌어요. 계절만 따로 고를 수도 있어요.`], ["양파", n ? "가진 양파와 지금 값은 그대로예요. 일요일 오전에 사고, 다음 일요일 새벽 5시에 상해요." : "일요일 오전에 사고, 월요일부터 토요일까지 팔아요."], ["과일 · 재료", "하루가 길어지는 만큼 하루에 더 많이 나와요."], ["상점", "밤에도 열어요."]]), small("가방, 조가비, 꾸민 것, 이웃, 지낸 날 수는 하나도 안 바뀌어요."), H("div", { className: "row two ask" }, B("바꿀래요", () => begin(ms), true), B("그만두기", pickBox)));
-    }
-    function begin(ms) { shut(); const no = K.cant(w); if (no) { toast(no, 2.6); return false; } A.leap("시계를 맞춰요", () => { C.start(w, ms); K.rouse(w); A.dress(); A.saveNow(); return ""; }, () => `${C.dateSay(C.cal(w))}요일 ${C.timeSay(C.cal(w))}`); return true; }
-    function askStop() { sheet("섬 시계로 바꿀까요?", rows([["하루", "다시 10분쯤이 돼요. 섬을 열어 둘 때만 가요."], ["계절", "지금 계절 그대로예요. 손으로 골라요."], ["양파", "가진 양파와 지금 값은 그대로예요. 섬 6일이 한 묶음이에요."], ["과일 · 재료", "하루에 나오는 양이 예전만큼으로 돌아가요."]]), H("div", { className: "row two ask" }, B("바꿀래요", () => { shut(); C.stop(w); A.dress(); A.saveNow(); toast("섬 시계로 바꿨어요", 2.4); }, true), B("그만두기", setBox))); }
-    function back(e, L) {
-      const paid = L.filter((x) => x.k === "paid").reduce((a, x) => a + x.sum, 0), rot = L.filter((x) => x.k === "onionrot" && x.who === "me").reduce((a, x) => a + x.n, 0), s = w.rest.stock, t = C.many(e.n);
-      sheet(`${t} 만이에요`, H("p", { textContent: `오늘은 ${C.dateSay(C.cal(w))}요일이에요. 섬도 그만큼 지났어요.` }), rows([["과일 · 재료", "다시 생겼어요. 하루 치만 있어요."], paid ? ["바구니", `${paid.toLocaleString("ko-KR")} 조가비를 받았어요.`] : null, rot ? ["양파", `일요일이 지나서 내 양파 ${rot}개가 상했어요.`] : s?.me.n ? ["양파", `${s.me.n}개 그대로예요. 상하기까지 ${O.days(w)}일 남았어요.`] : null]), H("div", { className: "row two ask" }, B("좋아요", shut, true))); A.hush();
-    }
-    const event = (e, L) => { if (e.k === "returned") { back(e, L); return true; }   if (e.k === "again") { toast(e.what === "fruit" ? "첫날이라 과일이 벌써 다시 열렸어요" : "첫날이라 나무와 바위에 재료가 다시 생겼어요", 3); return true; } return false; };
-    let calm = 0; function hello(free, dt) { const c = w.rest.clock; if (free) calm += dt; if (!c?.hi || !free || calm < 10  ) return; delete c.hi; toast("유자 · 「섬의 하루는 진짜 하루만큼 길어요. 시계와 계절은 동사무소에서 언제든 바꿀 수 있어요.」", 7); }
-    const auto = (again) => { if (!R.real(w)) return null; const c = w.rest.clock, on = c.sea === "auto"; return H("div", {}, H("div", { className: "row two" }, ...[["달에 맞추기", true], ["내가 고르기", false]].map(([t, v]) => { const b = B(t, () => { if (on === v) return; c.sea = v ? "auto" : w.season; C.tick(w, 0); again(); }); b.setAttribute("aria-pressed", String(on === v)); return b; })), on ? small(`지금은 ${C.parts(C.cal(w)).mo}월이라 ${S.NAME[w.season]}이에요. 봄 3~5월 · 여름 6~8월 · 가을 9~11월 · 겨울 12~2월`) : null); };
-      const chose = (k) => { if (R.real(w)) w.rest.clock.sea = k; };
-    return { open, event, hello, auto, chose, begin };
-  }
-  const head = (w) => { const C = root.IslandClock, ms = C.cal(w); return [C.dateSay(ms), C.timeSay(ms)]; };
-  root.IslandClockUI = { make, head };
-})(window);
 
 }).call(window);
 }

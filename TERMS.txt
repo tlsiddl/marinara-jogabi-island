@@ -311,14 +311,27 @@ around/rain.mp3     https://opengameart.org/content/amb-rain-loop-1 (Kresiek The
 around/rain-in.mp3  https://opengameart.org/content/rain-on-window-loop (alxl · CC0 포함 여러 라이선스 가운데 CC0으로 씀)
 fx/step-puddle      https://opengameart.org/content/40-cc0-water-splash-slime-sfx (rubberduck · CC0)의 splash 14 · 03 · 12
 
-■ 새 가구 · 물고기
-piano-1 · piano-2: VCSL Grand Piano, Steinway B (CC0) · 하프와 마림바도 VCSL
-가락: 사티 짐노페디 1번(1888) · 쇼팽 녹턴 9-2(1832)는 저작권이 끝난 곡을 새로 편곡
+■ 새 가구 · 물고기 · 결혼
+piano-1 · piano-2 · wed-walk의 피아노: VCSL Grand Piano, Steinway B (CC0) · 하프와 마림바도 VCSL · wed-party의 기타는 위의 FreePats · wed-ask의 오르골은 직접 만든 소리
+가락: 사티 짐노페디 1번(1888) · 쇼팽 녹턴 9-2(1832) · 바그너 신부의 합창(1850)은 저작권이 끝난 곡을 새로 편곡 · wed-ask · wed-party와 wed-walk의 가운데는 새로 지음
 fountain: https://opengameart.org/content/40-cc0-water-splash-slime-sfx (rubberduck · CC0)와 직접 만든 물방울
 oven: 위의 fireplace-sound-loop와 fire-crackling
 swing: https://opengameart.org/content/100-cc0-metal-and-wood-sfx (rubberduck · CC0)의 wood_squeak
 fish-octopus: 위의 40-cc0-water-splash-slime-sfx와 직접 만든 소리
 fish-big: https://opengameart.org/content/fisheefects (여러 라이선스 가운데 CC0으로 씀)의 splash와 VCSL 하프 · 마림바 · 봉고
+ring-open: 위의 100-cc0-sfx의 plop과 직접 만든 오르골 · ring-on: 직접 만든 오르골
+wed-bell: VCSL Hand Bells, Nepalese · Hand Chimes · wed-clap: VCSL Claps
+
+■ 직접 만드는 땅 · 옥상 · 전설
+fall: 위의 park-ambiences(강)와 40-cc0-water-splash-slime-sfx의 loop_water_01
+brook: https://opengameart.org/content/100-cc0-sfx-2 (rubberduck · License(s): CC0)의 loop_water_02
+forest: 위의 forest-bird-sounds와 20-rustles-dry-leaves
+roof-wind: 위의 park-ambiences(바람)와 forest-bird-sounds · roof-bug: 위의 cricket-sounds와 park-ambiences(바람)
+land-water: 위의 shovel(삽질)과 step-puddle(찰박)을 이은 것 · land-hill: 위의 shovel 두 번
+land-bridge: 위의 100-cc0-metal-and-wood-sfx의 wood_falling과 Kenney Impact Sounds의 impactPlank
+step-stone: 위의 different-steps-on-wood-stone-leaves-gravel-and-mud의 stone과 40-cc0-water-splash-slime-sfx의 splash 14 · 03 · 12
+step-deck: Kenney Impact Sounds의 impactPlank · stair-up · stair-down: Kenney Impact Sounds의 footstep_wood
+comet: VCSL Mark Tree(CC0) · legend: VCSL 오카리나 · 마림바 · 하프(CC0) · 가락은 새로 지음
 
 
 글꼴
